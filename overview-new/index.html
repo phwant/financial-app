@@ -48,10 +48,10 @@
     .battery{border:1.5px solid #062b30;border-radius:4px;padding:1px 3px;font-size:10px;line-height:12px;position:relative}
     .battery:after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:6px;background:#062b30;border-radius:0 2px 2px 0}
     .topline{display:flex;align-items:center;justify-content:space-between;margin-top:29px}
-    .eyebrow{
+.eyebrow{
   font-size:12px;
-  color:rgba(255,255,255,.8);
-  font-weight:600;
+  color:#fff;
+  font-weight:750;
   margin-bottom:2px;
   display:flex;
   align-items:center;
@@ -78,7 +78,7 @@ h1{
   width:50px;
   height:50px;
   flex:0 0 50px;
-  border:1.5px solid rgba(255,255,255,.72);
+  border:1px solid rgba(255,255,255,.32);
   border-radius:50%;
   background:rgba(255,255,255,.17);
   color:#fff;
@@ -97,6 +97,9 @@ h1{
   height:100%;
   object-fit:cover;
   display:block;
+}
+.profile-button [hidden]{
+  display:none !important;
 }
 .period {
   height: 44px;
@@ -165,8 +168,12 @@ h1{
 .year-part{
   min-width:48px;
 }
-    .balance{text-align:center;color:#fff;margin-top:25px}
-    .balance-label{font-size:14px;font-weight:500;opacity:.95}
+.balance{text-align:center;color:#fff;margin-top:25px}
+.balance-label{
+  font-size:16px;
+  font-weight:750;
+  opacity:1;
+}
     .balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
     .start-button{border:0;border-radius:22px;background:#fff;color:#078c96;padding:8px 15px;margin-top:5px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,70,75,.06);cursor:pointer}
     .start-button svg{width:15px;height:15px}
@@ -182,10 +189,19 @@ h1{
   gap:17px;
   min-width:0;
 }
-    .total-row{display:flex;align-items:center;gap:11px}
-    .total-mark{height:28px;width:6px;border-radius:8px;flex:0 0 6px}
-    .total-copy{display:flex;flex-direction:column;gap:1px;line-height:1.2}
-    .total-name{font-size:11px;color:var(--muted)}
+.total-row{display:flex;align-items:center;gap:11px}
+.total-mark{
+  height:28px;
+  width:8px;
+  border-radius:8px;
+  flex:0 0 8px;
+}
+.total-copy{display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.total-name{
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+}
     .total-value{font-size:15px;font-weight:750;color:#173e49}
     .section-heading{margin:33px 2px 13px;display:flex;justify-content:space-between;align-items:flex-end}
     .section-heading h2{margin:0;font-size:18px;line-height:1.3;font-weight:800;color:#173e49}
@@ -204,8 +220,99 @@ h1{
     .nav-add svg{width:29px;height:29px;stroke-width:1.8}
     .toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
     .toast.show{opacity:1;transform:translate(-50%,0)}
-    @media(min-width:600px){.app{box-shadow:0 0 40px rgba(10,70,75,.08);min-height:100svh}.bottom-nav{position:absolute}}
-    @media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:92px;height:92px;flex-basis:92px}.donut-inner{width:70px;height:70px}.balance-value{font-size:43px}}
+.crop-modal{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:rgba(5,35,40,.72);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  padding-top:calc(20px + env(safe-area-inset-top));
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));
+}
+.crop-modal[hidden]{
+  display:none !important;
+}
+.crop-panel{
+  width:100%;
+  max-width:380px;
+  background:#fff;
+  border-radius:24px;
+  padding:22px 18px;
+  box-shadow:0 15px 50px rgba(0,0,0,.2);
+}
+.crop-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.crop-header h2{
+  margin:0;
+  font-size:18px;
+  font-weight:750;
+  color:var(--ink);
+}
+.crop-header button{
+  border:0;
+  background:none;
+  color:var(--teal);
+  font-size:14px;
+  font-weight:600;
+  padding:8px 0;
+}
+.crop-description{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  margin:8px 0 18px;
+}
+.crop-stage{
+  width:min(100%,280px);
+  aspect-ratio:1;
+  margin:0 auto;
+  overflow:hidden;
+  border-radius:50%;
+  background:#e7f1ef;
+  touch-action:none;
+  cursor:grab;
+}
+.crop-stage:active{
+  cursor:grabbing;
+}
+.crop-stage canvas{
+  width:100%;
+  height:100%;
+  display:block;
+}
+.zoom-control{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:22px 4px;
+  color:var(--muted);
+  font-size:20px;
+}
+.zoom-control input{
+  flex:1;
+  accent-color:var(--teal);
+  min-width:0;
+}
+.crop-save{
+  width:100%;
+  border:0;
+  border-radius:15px;
+  background:var(--teal);
+  color:#fff;
+  font-size:15px;
+  font-weight:700;
+  padding:14px;
+  cursor:pointer;
+}
+@media(min-width:600px){.app{box-shadow:0 0 40px rgba(10,70,75,.08);min-height:100svh}.bottom-nav{position:absolute}}
+@media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:92px;height:92px;flex-basis:92px}.donut-inner{width:70px;height:70px}.balance-value{font-size:43px}}
   </style>
 </head>
 <body>
@@ -282,13 +389,15 @@ h1{
 
       <section class="highlights">
         <div class="section-heading">
-          <div><h2>Highlights</h2><div class="section-subtitle">Activity in the Selected Month</div></div>
+          <div>
+            <h2>Highlights</h2>
+          </div>
           <button class="all-link" type="button" id="allButton">View All</button>
         </div>
         <div class="empty-card">
           <svg class="empty-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5A2.5 2.5 0 0 1 7.5 6H25a2 2 0 0 1 2 2v17H7.5A2.5 2.5 0 0 1 5 22.5z"/><path d="M5 10h19a3 3 0 0 1 3 3v3H17a3 3 0 0 0 0 6h10"/><path d="M18 19h.01"/></svg>
           <div class="empty-title">No Entries Yet</div>
-          <div class="empty-description">Add an entry or adjust your filters to see activity</div>
+          <div class="empty-description">Add your first entry to discover your financial highlights.</div>
         </div>
       </section>
     </div>
@@ -310,6 +419,35 @@ h1{
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span>This Month</span>
       </button>
     </nav>
+    <div class="crop-modal" id="cropModal" hidden>
+  <div class="crop-panel">
+    <div class="crop-header">
+      <h2>Adjust Profile Photo</h2>
+      <button type="button" id="cancelCrop">Cancel</button>
+    </div>
+    <p class="crop-description">
+      Drag the photo to reposition it. Pinch or use the slider to zoom.
+    </p>
+    <div class="crop-stage" id="cropStage">
+      <canvas id="cropCanvas" width="512" height="512"></canvas>
+    </div>
+    <div class="zoom-control">
+      <span>−</span>
+      <input
+        type="range"
+        id="cropZoom"
+        min="1"
+        max="3"
+        step="0.01"
+        value="1"
+      >
+      <span>+</span>
+    </div>
+    <button type="button" class="crop-save" id="saveCrop">
+      Use This Photo
+    </button>
+  </div>
+</div>
     <div class="toast" id="toast" role="status"></div>
   </main>
 <script>
@@ -391,6 +529,20 @@ const profileButton = document.getElementById('profileButton');
 const profileFile = document.getElementById('profileFile');
 const profileImage = document.getElementById('profileImage');
 const profilePlaceholder = document.getElementById('profilePlaceholder');
+const cropModal = document.getElementById('cropModal');
+const cropCanvas = document.getElementById('cropCanvas');
+const cropCtx = cropCanvas.getContext('2d');
+const cropStage = document.getElementById('cropStage');
+const cropZoom = document.getElementById('cropZoom');
+let cropImage = null;
+let cropScale = 1;
+let cropX = 0;
+let cropY = 0;
+let cropBaseScale = 1;
+let dragPointer = null;
+let pinchStartDistance = 0;
+let pinchStartZoom = 1;
+let pinchStartCenter = null;
 function showProfilePhoto(dataUrl) {
   profileImage.src = dataUrl;
   profileImage.hidden = false;
@@ -406,39 +558,162 @@ profileButton.addEventListener('click', () => {
 profileFile.addEventListener('change', () => {
   const file = profileFile.files && profileFile.files[0];
   if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    showToast('Please select an image');
+    return;
+  }
   const reader = new FileReader();
   reader.onload = () => {
     const image = new Image();
     image.onload = () => {
-      const canvas = document.createElement('canvas');
-      const maxSize = 512;
-      const scale = Math.min(
-        1,
-        maxSize / Math.max(image.width, image.height)
-      );
-      canvas.width = Math.round(image.width * scale);
-      canvas.height = Math.round(image.height * scale);
-      canvas.getContext('2d').drawImage(
-        image,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
-      const photoData = canvas.toDataURL('image/jpeg', 0.78);
-      try {
-        localStorage.setItem(
-          'financialAppProfilePhoto',
-          photoData
-        );
-        showProfilePhoto(photoData);
-      } catch (error) {
-        showToast('Unable to save this photo on your device');
-      }
+      cropImage = image;
+      openCropEditor();
+    };
+    image.onerror = () => {
+      showToast('Unable to open this image');
     };
     image.src = reader.result;
   };
   reader.readAsDataURL(file);
+});
+function openCropEditor() {
+  const canvasSize = cropCanvas.width;
+  cropBaseScale = Math.max(
+    canvasSize / cropImage.width,
+    canvasSize / cropImage.height
+  );
+  cropScale = 1;
+  cropX = (canvasSize - cropImage.width * cropBaseScale) / 2;
+  cropY = (canvasSize - cropImage.height * cropBaseScale) / 2;
+  cropZoom.value = '1';
+  cropModal.hidden = false;
+  drawCropImage();
+}
+function drawCropImage() {
+  const canvasSize = cropCanvas.width;
+  const scale = cropBaseScale * cropScale;
+  const width = cropImage.width * scale;
+  const height = cropImage.height * scale;
+  cropX = Math.min(0, Math.max(canvasSize - width, cropX));
+  cropY = Math.min(0, Math.max(canvasSize - height, cropY));
+  cropCtx.clearRect(0, 0, canvasSize, canvasSize);
+  cropCtx.fillStyle = '#e7f1ef';
+  cropCtx.fillRect(0, 0, canvasSize, canvasSize);
+  cropCtx.drawImage(
+    cropImage,
+    cropX,
+    cropY,
+    width,
+    height
+  );
+}
+cropZoom.addEventListener('input', () => {
+  const oldScale = cropScale;
+  const newScale = Number(cropZoom.value);
+  const center = cropCanvas.width / 2;
+  cropX = center - (center - cropX) * (newScale / oldScale);
+  cropY = center - (center - cropY) * (newScale / oldScale);
+  cropScale = newScale;
+  drawCropImage();
+});
+function getPointerDistance(a, b) {
+  return Math.hypot(
+    a.x - b.x,
+    a.y - b.y
+  );
+}
+function getCanvasPoint(event) {
+  const rect = cropCanvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * cropCanvas.width / rect.width,
+    y: (event.clientY - rect.top) * cropCanvas.height / rect.height
+  };
+}
+const activePointers = new Map();
+cropStage.addEventListener('pointerdown', event => {
+  event.preventDefault();
+  cropStage.setPointerCapture(event.pointerId);
+  activePointers.set(
+    event.pointerId,
+    getCanvasPoint(event)
+  );
+  if (activePointers.size === 1) {
+    dragPointer = getCanvasPoint(event);
+  }
+  if (activePointers.size === 2) {
+    const points = [...activePointers.values()];
+    pinchStartDistance = getPointerDistance(
+      points[0],
+      points[1]
+    );
+    pinchStartZoom = cropScale;
+    pinchStartCenter = {
+      x: (points[0].x + points[1].x) / 2,
+      y: (points[0].y + points[1].y) / 2
+    };
+  }
+});
+cropStage.addEventListener('pointermove', event => {
+  if (!activePointers.has(event.pointerId)) return;
+  event.preventDefault();
+  const current = getCanvasPoint(event);
+  const previous = activePointers.get(event.pointerId);
+  activePointers.set(event.pointerId, current);
+  if (activePointers.size === 1 && dragPointer) {
+    cropX += current.x - previous.x;
+    cropY += current.y - previous.y;
+    drawCropImage();
+  }
+  if (activePointers.size === 2 && pinchStartDistance > 0) {
+    const points = [...activePointers.values()];
+    const distance = getPointerDistance(
+      points[0],
+      points[1]
+    );
+    const newZoom = Math.max(
+      1,
+      Math.min(3, pinchStartZoom * distance / pinchStartDistance)
+    );
+    const oldScale = cropScale;
+    const center = cropCanvas.width / 2;
+    cropX = center - (center - cropX) * (newZoom / oldScale);
+    cropY = center - (center - cropY) * (newZoom / oldScale);
+    cropScale = newZoom;
+    cropZoom.value = String(newZoom);
+    drawCropImage();
+  }
+});
+function endCropPointer(event) {
+  activePointers.delete(event.pointerId);
+  if (activePointers.size < 2) {
+    pinchStartDistance = 0;
+  }
+  if (activePointers.size === 0) {
+    dragPointer = null;
+  }
+}
+cropStage.addEventListener('pointerup', endCropPointer);
+cropStage.addEventListener('pointercancel', endCropPointer);
+document.getElementById('cancelCrop').addEventListener('click', () => {
+  cropModal.hidden = true;
+  cropImage = null;
+  profileFile.value = '';
+});
+document.getElementById('saveCrop').addEventListener('click', () => {
+  if (!cropImage) return;
+  const photoData = cropCanvas.toDataURL('image/jpeg', 0.88);
+  try {
+    localStorage.setItem(
+      'financialAppProfilePhoto',
+      photoData
+    );
+    showProfilePhoto(photoData);
+    cropModal.hidden = true;
+    cropImage = null;
+    profileFile.value = '';
+  } catch (error) {
+    showToast('Unable to save this photo on your device');
+  }
 });
 function renderGreeting() {
   const hour = new Date().getHours();

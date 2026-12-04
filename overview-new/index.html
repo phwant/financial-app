@@ -195,7 +195,7 @@ h1{
   flex:1;
   display:flex;
   flex-direction:column;
-  gap:17px;
+  gap:22px;
   min-width:0;
 }
 .total-row{display:flex;align-items:center;gap:11px}
@@ -219,7 +219,11 @@ h1{
     .empty-card{height:154px;background:#fff;border:1px solid rgba(12,112,119,.1);border-radius:22px;box-shadow:0 7px 20px rgba(16,91,95,.035);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px}
     .empty-icon{width:32px;height:32px;color:#83d6d1;margin-bottom:7px}
     .empty-title{font-size:15px;font-weight:800;color:#173e49}
-    .empty-description{font-size:12px;color:var(--muted);margin-top:4px}
+.empty-description{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:9px;
+}
     .bottom-nav{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);height:calc(100px + env(safe-area-inset-bottom));padding:13px 13px calc(15px + env(safe-area-inset-bottom));background:#064e5a;border-radius:20px 20px 0 0;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;box-shadow:0 -8px 25px rgba(0,70,78,.08)}
     .nav-item{border:0;background:none;color:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:7px 0 0;min-width:0}
     .nav-item svg{width:22px;height:22px;stroke-width:1.8}
@@ -233,9 +237,9 @@ h1{
   position:fixed;
   inset:0;
   z-index:20;
-  background:rgba(5,35,40,.38);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
+  background:rgba(5,35,40,.28);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -274,9 +278,9 @@ h1{
 .crop-header button{
   border:0;
   background:none;
-  color:rgba(255,255,255,.9);
+  color:#FF8A8A;
   font-size:14px;
-  font-weight:600;
+  font-weight:650;
   padding:8px 0;
 }
 .crop-description{
@@ -288,7 +292,7 @@ h1{
 .crop-stage{
   width:min(100%,280px);
   aspect-ratio:1;
-  margin:0 auto;
+  margin:0 auto 24px;
   overflow:hidden;
   border-radius:50%;
   background:#e7f1ef;

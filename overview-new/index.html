@@ -310,9 +310,10 @@ h1{
   font-size:19px;
   font-weight:800;
 }
-.highlight-icon .ph{
-  font-size:22px;
-  line-height:1;
+.highlight-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
 }
 .highlight-icon.income{
   background:#d9f3e8;
@@ -945,10 +946,7 @@ function renderHighlights(entries, previous) {
     card.className = 'highlight-card';
     const icon = document.createElement('div');
     icon.className = `highlight-icon ${type}`;
-    const iconGlyph = document.createElement('i');
-    iconGlyph.className =
-      `ph-duotone ph-${getPhosphorIconName(item.icon)}`;
-    icon.appendChild(iconGlyph);
+    icon.innerHTML = getHighlightIconSvg(item.icon);
     const info = document.createElement('div');
     info.className = 'highlight-info';
     const name = document.createElement('div');

@@ -230,51 +230,51 @@ h1{
 .highlight-list{
   display:flex;
   flex-direction:column;
-  gap:12px;
+  gap:8px;
+}
+.highlight-list[hidden],
+.empty-card[hidden]{
+  display:none !important;
 }
 .highlight-card{
-  min-height:82px;
+  min-height:70px;
   background:#fff;
-  border:1px solid rgba(12,112,119,.1);
-  border-radius:18px;
-  box-shadow:0 7px 20px rgba(16,91,95,.035);
-  padding:16px;
+  border:1px solid rgba(12,112,119,.08);
+  border-radius:23px;
+  box-shadow:0 4px 12px rgba(16,91,95,.07);
+  padding:12px 14px;
   display:flex;
   align-items:center;
-  gap:13px;
+  gap:11px;
 }
 .highlight-icon{
-  width:42px;
-  height:42px;
-  flex:0 0 42px;
-  border-radius:14px;
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  border-radius:50%;
   display:grid;
   place-items:center;
   font-size:19px;
   font-weight:800;
 }
-
 .highlight-icon.income{
-  background:#e8f6ed;
+  background:#d9f3e8;
   color:var(--income);
 }
-
 .highlight-icon.expense{
-  background:#fff0f1;
+  background:#ffe1e6;
   color:var(--expense);
 }
-
 .highlight-icon.deduction{
-  background:#fff5e8;
+  background:#ffebd2;
   color:var(--deduct);
 }
-
 .highlight-info{
   flex:1;
   min-width:0;
   display:flex;
   flex-direction:column;
-  gap:5px;
+  gap:4px;
 }
 .highlight-title{
   font-size:14px;
@@ -290,7 +290,15 @@ h1{
   font-size:14px;
   font-weight:800;
   white-space:nowrap;
-  color:#173e49;
+}
+.highlight-card:has(.highlight-icon.income) .highlight-amount{
+  color:var(--income);
+}
+.highlight-card:has(.highlight-icon.expense) .highlight-amount{
+  color:var(--expense);
+}
+.highlight-card:has(.highlight-icon.deduction) .highlight-amount{
+  color:var(--deduct);
 }
     .bottom-nav{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);height:calc(100px + env(safe-area-inset-bottom));padding:13px 13px calc(15px + env(safe-area-inset-bottom));background:#064e5a;border-radius:20px 20px 0 0;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;box-shadow:0 -8px 25px rgba(0,70,78,.08)}
     .nav-item{border:0;background:none;color:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:7px 0 0;min-width:0}
@@ -736,12 +744,13 @@ function renderHighlights(entries, previous) {
   });
   if (highlights.length === 0) {
     const now = new Date();
-    const isFuture =
+    const isFuture = entries.length === 0 && (
       selected.getFullYear() > now.getFullYear() ||
       (
         selected.getFullYear() === now.getFullYear() &&
         selected.getMonth() > now.getMonth()
-      );
+      )
+    );
     renderHighlightsState(isFuture ? 'future' : 'empty');
     return;
   }

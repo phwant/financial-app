@@ -747,9 +747,13 @@ const donutOptions = {
     sparkline: { enabled: true },
     animations: { enabled: false }
   },
-  series: donutSeries,
-  colors: donutColors,
-  plotOptions: {
+    series: donutSeries,
+    colors: donutColors,
+    fill: {
+      type: 'solid',
+      opacity: 1
+    },
+    plotOptions: {
     pie: {
       startAngle: -90,
       endAngle: 270,
@@ -757,7 +761,7 @@ const donutOptions = {
       spacing: isFullRing ? 0 : 5,
       borderRadius: isFullRing ? 0 : 12,
       donut: {
-        size: '64%',
+        size: '72%',
         labels: { show: false }
       }
     }

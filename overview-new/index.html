@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#13a9ad">
-  <title>ภาพรวม | Financial App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Overview | Financial App</title>
   <style>
     :root{
       --teal:#07999f;
@@ -19,7 +22,13 @@
       --deduct:#efa64c;
     }
     *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Noto Sans Thai",sans-serif;color:var(--ink);background:var(--mint)}
+    html,body{
+      margin:0;
+      min-height:100%;
+      font-family:"Inter","Noto Sans Thai",sans-serif;
+      color:var(--ink);
+      background:var(--mint);
+    }
     body{min-height:100svh}
     button{font:inherit}
     .app{position:relative;min-height:100svh;max-width:520px;margin:0 auto;overflow:hidden;background:var(--mint);padding-bottom:calc(118px + env(safe-area-inset-bottom))}
@@ -39,64 +48,123 @@
     .battery{border:1.5px solid #062b30;border-radius:4px;padding:1px 3px;font-size:10px;line-height:12px;position:relative}
     .battery:after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:6px;background:#062b30;border-radius:0 2px 2px 0}
     .topline{display:flex;align-items:center;justify-content:space-between;margin-top:29px}
-    .eyebrow{font-size:12px;color:rgba(255,255,255,.66);font-weight:500;margin-bottom:2px}
-    h1{font-size:27px;line-height:1.25;color:#fff;margin:0;font-weight:750;letter-spacing:-.5px}
-    .home-button{width:50px;height:50px;border:0;border-radius:50%;background:rgba(255,255,255,.17);color:#fff;display:grid;place-items:center}
-    .home-button svg{width:22px;height:22px}
-    .period {
-      height: 44px;
-      width: min(250px, 76%);
-      margin: 16px auto 0;
-      border: 1px solid rgba(255,255,255,.5);
-      border-radius: 24px;
-      background: rgba(255,255,255,.12);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 5px;
-      color: white;
-    }
-    .period button {
-      border: 0;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.18);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      cursor: pointer;
-    }
-    .period-labels {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex: 1;
-      font-size: 13px;
-      font-weight: 650;
-    }
-    .period-divider {
-      height: 17px;
-      width: 1px;
-      background: rgba(255,255,255,.55);
-    }
-    .period-select {
-      position: relative;
-      height: 34px;
-      cursor: pointer;
-    }
-    
-    .period-native {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-      font-size: 16px;
-    }
+    .eyebrow{
+  font-size:12px;
+  color:rgba(255,255,255,.8);
+  font-weight:600;
+  margin-bottom:2px;
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+.user-name{
+  border:0;
+  background:transparent;
+  color:#fff;
+  font:inherit;
+  font-weight:750;
+  padding:0;
+  cursor:pointer;
+}
+h1{
+  font-size:27px;
+  line-height:1.25;
+  color:#fff;
+  margin:0;
+  font-weight:750;
+  letter-spacing:-.5px;
+}
+.profile-button{
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
+  border:1.5px solid rgba(255,255,255,.72);
+  border-radius:50%;
+  background:rgba(255,255,255,.17);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  padding:0;
+  cursor:pointer;
+}
+.profile-button svg{
+  width:23px;
+  height:23px;
+}
+.profile-button img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.period {
+  height: 44px;
+  width: min(250px, 76%);
+  margin: 16px auto 0;
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 24px;
+  background: rgba(255,255,255,.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 5px;
+  color: white;
+}
+.period button {
+  border: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  cursor: pointer;
+}
+.period-labels{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex:1;
+  font-size:15px;
+  font-weight:700;
+}
+
+.period-divider{
+  height:17px;
+  width:1px;
+  background:rgba(255,255,255,.55);
+}
+
+.period-select{
+  position:relative;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.period-native{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+  font-size:16px;
+}
+
+.month-part{
+  min-width:92px;
+}
+
+.year-part{
+  min-width:48px;
+}
     .balance{text-align:center;color:#fff;margin-top:25px}
     .balance-label{font-size:14px;font-weight:500;opacity:.95}
     .balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
@@ -107,7 +175,13 @@
     .donut-inner{width:78px;height:78px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
     .donut-number{font-size:22px;font-weight:800;line-height:1.1}
     .donut-caption{font-size:11px;color:var(--muted)}
-    .totals{flex:1;display:flex;flex-direction:column;gap:13px;min-width:0}
+.totals{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:17px;
+  min-width:0;
+}
     .total-row{display:flex;align-items:center;gap:11px}
     .total-mark{height:28px;width:6px;border-radius:8px;flex:0 0 6px}
     .total-copy{display:flex;flex-direction:column;gap:1px;line-height:1.2}
@@ -139,150 +213,259 @@
     <div class="hero"></div>
     <div class="content">
       <header class="topline">
-        <div>
-          <div class="eyebrow" id="greeting">Good morning</div>
-          <h1>ภาพรวม</h1>
-        </div>
-        <button class="home-button" aria-label="หน้าแรก" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.5v-7h-4v7H4.5a1 1 0 0 1-1-1z"/></svg>
-        </button>
-      </header>
-      <div class="period" aria-label="เลือกเดือนและปี">
-      <button id="prevMonth" aria-label="เดือนก่อน">‹</button>
-      <label class="period-labels period-select">
-        <span id="monthName">ธันวาคม</span>
-        <span class="period-divider"></span>
-        <span id="yearName">2569</span>
-        <input
-          type="month"
-          id="periodPicker"
-          class="period-native"
-          aria-label="เลือกเดือนและปี"
-        >
-      </label>
-      <button id="nextMonth" aria-label="เดือนถัดไป">›</button>
+  <div>
+    <div class="eyebrow">
+      <span id="greeting">Good Morning</span>
+      <button class="user-name" id="userName" type="button">
+        Phuwanat
+      </button>
     </div>
+    <h1>Overview</h1>
+  </div>
+  <button class="profile-button" id="profileButton"
+    type="button" aria-label="Change profile photo">
+    <svg id="profilePlaceholder" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="1.7"
+      stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="3.5"/>
+      <path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/>
+    </svg>
+    <img id="profileImage" alt="Profile photo" hidden>
+  </button>
+  <input
+    id="profileFile"
+    type="file"
+    accept="image/*"
+    hidden
+  >
+</header>
+    <div class="period" aria-label="Select month and year">
+  <button id="prevMonth" aria-label="Previous month">‹</button>
+  <div class="period-labels">
+    <label class="period-select month-part">
+      <span id="monthName">December</span>
+      <select
+        id="monthPicker"
+        class="period-native"
+        aria-label="Select month">
+      </select>
+    </label>
+    <span class="period-divider"></span>
+    <label class="period-select year-part">
+      <span id="yearName">2026</span>
+      <select
+        id="yearPicker"
+        class="period-native"
+        aria-label="Select year">
+      </select>
+    </label>
+  </div>
+  <button id="nextMonth" aria-label="Next month">›</button>
+</div>
       <section class="balance">
-        <div class="balance-label">ยอดคงเหลือสุทธิ</div>
+        <div class="balance-label">Balance</div>
         <div class="balance-value">฿0.00</div>
         <button class="start-button" id="startButton" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
-          เริ่มบันทึกการเงินของคุณ
+          Start Tracking Your Finances
         </button>
       </section>
 
-      <section class="summary-card" aria-label="สรุปรายรับรายจ่าย">
-        <div class="donut-wrap"><div class="donut-inner"><span class="donut-number">0%</span><span class="donut-caption">ใช้ไป</span></div></div>
+      <section class="summary-card" aria-label="Summary">
+        <div class="donut-wrap"><div class="donut-inner"><span class="donut-number">0%</span><span class="donut-caption">of income</span></div></div>
         <div class="totals">
-          <div class="total-row"><span class="total-mark" style="background:var(--income)"></span><div class="total-copy"><span class="total-name">รายรับ</span><span class="total-value">฿0.00</span></div></div>
-          <div class="total-row"><span class="total-mark" style="background:var(--expense)"></span><div class="total-copy"><span class="total-name">รายจ่าย</span><span class="total-value">฿0.00</span></div></div>
-          <div class="total-row"><span class="total-mark" style="background:var(--deduct)"></span><div class="total-copy"><span class="total-name">รายการหัก</span><span class="total-value">฿0.00</span></div></div>
+          <div class="total-row"><span class="total-mark" style="background:var(--income)"></span><div class="total-copy"><span class="total-name">Income</span><span class="total-value">฿0.00</span></div></div>
+          <div class="total-row"><span class="total-mark" style="background:var(--expense)"></span><div class="total-copy"><span class="total-name">Expense</span><span class="total-value">฿0.00</span></div></div>
+          <div class="total-row"><span class="total-mark" style="background:var(--deduct)"></span><div class="total-copy"><span class="total-name">Deduction</span><span class="total-value">฿0.00</span></div></div>
         </div>
       </section>
 
       <section class="highlights">
         <div class="section-heading">
-          <div><h2>รายการ Highlight</h2><div class="section-subtitle">ความเคลื่อนไหวในเดือนที่เลือก</div></div>
-          <button class="all-link" type="button" id="allButton">ดูทั้งหมด</button>
+          <div><h2>Highlights</h2><div class="section-subtitle">Activity in the Selected Month</div><
+          <button class="all-link" type="button" id="allButton">View All</button>
         </div>
         <div class="empty-card">
           <svg class="empty-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5A2.5 2.5 0 0 1 7.5 6H25a2 2 0 0 1 2 2v17H7.5A2.5 2.5 0 0 1 5 22.5z"/><path d="M5 10h19a3 3 0 0 1 3 3v3H17a3 3 0 0 0 0 6h10"/><path d="M18 19h.01"/></svg>
-          <div class="empty-title">ไม่พบรายการ</div>
-          <div class="empty-description">เพิ่มรายการใหม่หรือปรับตัวกรองเพื่อดูข้อมูล</div>
+          <div class="empty-title">No Entries Yet</div>
+          <div class="empty-description">Add an entry or adjust your filters to see activity</div>
         </div>
       </section>
     </div>
 
-    <nav class="bottom-nav" aria-label="เมนูหลัก">
+    <nav class="bottom-nav" aria-label="Main Navigation">
       <button class="nav-item active" type="button" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>ภาพรวม</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span>
       </button>
-      <button class="nav-item" type="button" disabled aria-label="รายการ (ยังไม่เปิดใช้งาน)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5h.01M4 12h.01M4 19h.01"/></svg><span>รายการ</span>
+      <button class="nav-item" type="button" disabled aria-label="Entries">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Entries</span>
       </button>
-      <button class="nav-add" type="button" id="addButton" aria-label="เพิ่มรายการ">
+      <button class="nav-add" type="button" id="addButton" aria-label="Add Entry">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button class="nav-item" type="button" disabled aria-label="วิเคราะห์ (ยังไม่เปิดใช้งาน)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 17v-4M10 17V8M15 17v-7M20 17V4"/></svg><span>วิเคราะห์</span>
+      <button class="nav-item" type="button" disabled aria-label="Insights">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 17v-4M10 17V8M15 17v-7M20 17V4"/></svg><span>Insights</span>
       </button>
-      <button class="nav-item" type="button" disabled aria-label="เดือนนี้ (ยังไม่เปิดใช้งาน)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span>เดือนนี้</span>
+      <button class="nav-item" type="button" disabled aria-label="This Month">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span>This Month</span>
       </button>
     </nav>
     <div class="toast" id="toast" role="status"></div>
   </main>
-  <script>
-    const thaiMonths = [
-      'มกราคม','กุมภาพันธ์','มีนาคม','เมษายน',
-      'พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม',
-      'กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'
-    ];
-    let selected = new Date();
-    selected.setDate(1);
-    const monthName = document.getElementById('monthName');
-    const yearName = document.getElementById('yearName');
-    const periodPicker = document.getElementById('periodPicker');
-    function renderPeriod(){
-      monthName.textContent = thaiMonths[selected.getMonth()];
-      yearName.textContent = String(selected.getFullYear() + 543);
-    
-      if (periodPicker) {
-        periodPicker.value =
-          `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}`;
+<script>
+    const months = [
+  'January', 'February', 'March', 'April',
+  'May', 'June', 'July', 'August',
+  'September', 'October', 'November', 'December'
+];
+let selected = new Date();
+selected.setDate(1);
+const monthName = document.getElementById('monthName');
+const yearName = document.getElementById('yearName');
+const monthPicker = document.getElementById('monthPicker');
+const yearPicker = document.getElementById('yearPicker');
+months.forEach((month, index) => {
+  const option = document.createElement('option');
+  option.value = String(index);
+  option.textContent = month;
+  monthPicker.appendChild(option);
+});
+for (let year = 2000; year <= 2100; year++) {
+  const option = document.createElement('option');
+  option.value = String(year);
+  option.textContent = String(year);
+  yearPicker.appendChild(option);
+}
+function renderPeriod() {
+  monthName.textContent = months[selected.getMonth()];
+  yearName.textContent = String(selected.getFullYear());
+  monthPicker.value = String(selected.getMonth());
+  yearPicker.value = String(selected.getFullYear());
+}
+document.getElementById('prevMonth').addEventListener('click', () => {
+  selected.setMonth(selected.getMonth() - 1);
+  renderPeriod();
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  selected.setMonth(selected.getMonth() + 1);
+  renderPeriod();
+});
+monthPicker.addEventListener('change', () => {
+  selected.setMonth(Number(monthPicker.value));
+  renderPeriod();
+});
+yearPicker.addEventListener('change', () => {
+  selected.setFullYear(Number(yearPicker.value));
+  renderPeriod();
+});
+let toastTimer;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2200);
+}
+const userNameButton = document.getElementById('userName');
+const savedName = localStorage.getItem('financialAppUserName');
+if (savedName) {
+  userNameButton.textContent = savedName;
+}
+userNameButton.addEventListener('click', () => {
+  const newName = window.prompt(
+    'Enter your name',
+    userNameButton.textContent
+  );
+  if (newName !== null && newName.trim() !== '') {
+    const cleanName = newName.trim();
+    userNameButton.textContent = cleanName;
+    localStorage.setItem(
+      'financialAppUserName',
+      cleanName
+    );
+  }
+});
+const profileButton = document.getElementById('profileButton');
+const profileFile = document.getElementById('profileFile');
+const profileImage = document.getElementById('profileImage');
+const profilePlaceholder = document.getElementById('profilePlaceholder');
+function showProfilePhoto(dataUrl) {
+  profileImage.src = dataUrl;
+  profileImage.hidden = false;
+  profilePlaceholder.hidden = true;
+}
+const savedPhoto = localStorage.getItem('financialAppProfilePhoto');
+if (savedPhoto) {
+  showProfilePhoto(savedPhoto);
+}
+profileButton.addEventListener('click', () => {
+  profileFile.click();
+});
+profileFile.addEventListener('change', () => {
+  const file = profileFile.files && profileFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxSize = 512;
+      const scale = Math.min(
+        1,
+        maxSize / Math.max(image.width, image.height)
+      );
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      canvas.getContext('2d').drawImage(
+        image,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+      const photoData = canvas.toDataURL('image/jpeg', 0.78);
+      try {
+        localStorage.setItem(
+          'financialAppProfilePhoto',
+          photoData
+        );
+        showProfilePhoto(photoData);
+      } catch (error) {
+        showToast('Unable to save this photo on your device');
       }
-    }
-    document.getElementById('prevMonth').addEventListener('click', () => {
-      selected.setMonth(selected.getMonth() - 1);
-      renderPeriod();
-    });
-    document.getElementById('nextMonth').addEventListener('click', () => {
-      selected.setMonth(selected.getMonth() + 1);
-      renderPeriod();
-    });
-    if (periodPicker) {
-      periodPicker.addEventListener('change', () => {
-        if (!periodPicker.value) return;
-        const [year, month] = periodPicker.value.split('-').map(Number);
-        selected = new Date(year, month - 1, 1);
-        renderPeriod();
-      });
-    }
-    let toastTimer;
-    function showToast(message){
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-    }
-    document.getElementById('startButton').addEventListener('click', () => {
-      showToast('ส่วนเพิ่มรายการจะพัฒนาในขั้นตอนถัดไป');
-    });
-    document.getElementById('addButton').addEventListener('click', () => {
-      showToast('ส่วนเพิ่มรายการจะพัฒนาในขั้นตอนถัดไป');
-    });
-    document.getElementById('allButton').addEventListener('click', () => {
-      showToast('หน้าแสดงรายการทั้งหมดจะพัฒนาในขั้นตอนถัดไป');
-    });
-    renderPeriod();
-    function renderGreeting() {
-      const hour = new Date().getHours();
-      let greeting;
-      if (hour >= 5 && hour < 12) {
-        greeting = 'Good morning';
-      } else if (hour >= 12 && hour < 17) {
-        greeting = 'Good afternoon';
-      } else if (hour >= 17 && hour < 21) {
-        greeting = 'Good evening';
-      } else {
-        greeting = 'Good night';
-      }
-      document.getElementById('greeting').textContent = greeting;
-    }
-    renderPeriod();
-    renderGreeting();
-    setInterval(renderGreeting, 60000);
+    };
+    image.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+function renderGreeting() {
+  const hour = new Date().getHours();
+  let greeting;
+  if (hour >= 5 && hour < 12) {
+    greeting = 'Good Morning';
+  } else if (hour >= 12 && hour < 17) {
+    greeting = 'Good Afternoon';
+  } else if (hour >= 17 && hour < 21) {
+    greeting = 'Good Evening';
+  } else {
+    greeting = 'Good Night';
+  }
+  document.getElementById('greeting').textContent = greeting;
+}
+document.getElementById('startButton').addEventListener('click', () => {
+  showToast('Add Entry will be available in a future update');
+});
+document.getElementById('addButton').addEventListener('click', () => {
+  showToast('Add Entry will be available in a future update');
+});
+document.getElementById('allButton').addEventListener('click', () => {
+  showToast('All Entries will be available in a future update');
+});
+renderPeriod();
+renderGreeting();
+setInterval(renderGreeting, 60000);
   </script>
 </body>
 </html>

@@ -831,6 +831,36 @@ function renderHighlightsState(state) {
   title.textContent = content[0];
   description.textContent = content[1];
 }
+const phosphorIconMap = {
+  'briefcase-business': 'briefcase',
+  'music': 'music-notes',
+  'trending-up': 'trend-up',
+  'ellipsis': 'dots-three',
+  'wifi': 'wifi-high',
+  'user-round': 'user-circle',
+  'smartphone': 'device-mobile',
+  'motorbike': 'motorcycle',
+  'plug': 'plug',
+  'repeat-2': 'arrows-clockwise',
+  'shopping-basket': 'basket',
+  'credit-card': 'credit-card',
+  'shopping-cart': 'shopping-cart',
+  'clock-8': 'clock',
+  'scan-line': 'scan',
+  'clock-alert': 'clock-countdown',
+  'clock-arrow-right': 'clock-arrow-up',
+  'fingerprint': 'fingerprint',
+  'circle-alert': 'warning-circle',
+  'pill': 'pill',
+  'landmark': 'bank',
+  'scan-barcode': 'barcode',
+  'circle-help': 'question'
+};
+
+function getPhosphorIconName(legacyName) {
+  if (!legacyName) return 'question';
+  return phosphorIconMap[legacyName] || 'question';
+}
 function renderHighlights(entries, previous) {
   const candidates = [];
   entries.forEach(currentItem => {

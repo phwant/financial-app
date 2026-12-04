@@ -565,11 +565,47 @@ async function fetchOverviewData() {
     if (previousResult.error) throw previousResult.error;
     currentEntries = currentResult.data || [];
     previousEntries = previousResult.data || [];
+    renderOverviewSummary(currentEntries);
   } catch (error) {
     if (requestId !== fetchRequestId) return;
     console.error('Supabase fetch error:', error);
     showToast('Unable to load financial data');
   }
+}
+function renderOverviewSummary(entries) {
+  let income = 0;
+  let expense = 0;
+  let deduction = 0;
+  entries.forEach(item => {
+    const amount = Number(item.amount) || 0;
+    const type = String(item.financial_type || '').toLowerCase();
+    if (type === 'income') income += amount;
+    else if (type === 'expense') expense += amount;
+    else if (type === 'deduction') deduction += amount;
+  });
+  const balance = income - expense;
+  const expensePercent = income > 0
+    ? (expense / income) * 100
+    : 0;
+  function formatBaht(value) {
+    return '฿' + value.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+  document.getElementById('balanceValue').textContent =
+    formatBaht(balance);
+  document.getElementById('incomeValue').textContent =
+    formatBaht(income);
+  document.getElementById('expenseValue').textContent =
+    formatBaht(expense);
+  document.getElementById('deductionValue').textContent =
+    formatBaht(deduction);
+  document.getElementById('expensePercent').textContent =
+    expensePercent.toFixed(1) + '%';
+  const ringPercent = Math.min(Math.max(expensePercent, 0), 100);
+  document.getElementById('expenseDonut').style.background =
+    `conic-gradient(var(--expense) 0% ${ringPercent}%, #dcefed ${ringPercent}% 100%)`;
 }
 const userNameButton = document.getElementById('userName');
 const savedName = localStorage.getItem('financialAppUserName');

@@ -447,7 +447,13 @@ h1{
     <div class="toast" id="toast" role="status"></div>
   </main>
 <script>
-    const months = [
+const SUPABASE_URL = "https://hsxgbjrizttwyxyvugbz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YsDE61OC-0fTymC27TRtXw_-m_SKqtw";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+const months = [
   'January', 'February', 'March', 'April',
   'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'

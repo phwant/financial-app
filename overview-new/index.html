@@ -215,8 +215,8 @@ h1{
   position:absolute;
   inset:0;
   margin:auto;
-  width:86px;
-  height:86px;
+  width:74px;
+  height:74px;
   border-radius:50%;
   background:#fff;
   display:flex;
@@ -226,8 +226,9 @@ h1{
   pointer-events:none;
 }
 .donut-number{
+  font-family:"Inter",sans-serif;
   font-size:24px;
-  font-weight:850;
+  font-weight:800;
   line-height:1.1;
 }
 .donut-caption{
@@ -725,6 +726,19 @@ const expenseColor = getComputedStyle(document.documentElement)
   .getPropertyValue('--expense').trim();
 const paleIncome = '#d9f3e8';
 const neutralColor = '#dcefed';
+const hasIncome = income > 0;
+const hasExpense = hasIncome && expense > 0;
+const isFullRing = !hasExpense || expense >= income;
+const donutSeries = !hasIncome
+  ? [100]
+  : isFullRing
+    ? [100]
+    : [ringExpense, remainingIncome];
+const donutColors = !hasIncome
+  ? [neutralColor]
+  : isFullRing
+    ? [hasExpense ? expenseColor : paleIncome]
+    : [expenseColor, paleIncome];
 const donutOptions = {
   chart: {
     type: 'donut',
@@ -733,21 +747,17 @@ const donutOptions = {
     sparkline: { enabled: true },
     animations: { enabled: false }
   },
-  series: income > 0
-    ? [ringExpense, remainingIncome]
-    : [0, 100],
-  colors: income > 0
-    ? [expenseColor, paleIncome]
-    : [neutralColor, neutralColor],
+  series: donutSeries,
+  colors: donutColors,
   plotOptions: {
     pie: {
       startAngle: -90,
       endAngle: 270,
       expandOnClick: false,
-      spacing: 5,
-      borderRadius: 12,
+      spacing: isFullRing ? 0 : 5,
+      borderRadius: isFullRing ? 0 : 12,
       donut: {
-        size: '68%',
+        size: '64%',
         labels: { show: false }
       }
     }
@@ -768,10 +778,11 @@ if (!expenseDonutChart) {
   expenseDonutChart.render();
 } else {
   expenseDonutChart.updateOptions({
-    colors: donutOptions.colors
+    colors: donutOptions.colors,
+    plotOptions: donutOptions.plotOptions
   }, false, false);
   expenseDonutChart.updateSeries(donutOptions.series);
-}
+  }
 }
 function renderHighlightsState(state) {
   const empty = document.getElementById('emptyHighlights');

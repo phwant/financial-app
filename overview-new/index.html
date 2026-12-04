@@ -43,10 +43,60 @@
     h1{font-size:27px;line-height:1.25;color:#fff;margin:0;font-weight:750;letter-spacing:-.5px}
     .home-button{width:50px;height:50px;border:0;border-radius:50%;background:rgba(255,255,255,.17);color:#fff;display:grid;place-items:center}
     .home-button svg{width:22px;height:22px}
-    .period{height:55px;width:min(288px,80%);margin:19px auto 0;border:1px solid rgba(255,255,255,.5);border-radius:30px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;padding:5px 6px;color:white}
-    .period button{border:0;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;font-size:25px;line-height:1;cursor:pointer}
-    .period-labels{display:flex;align-items:center;justify-content:center;gap:20px;flex:1;font-size:15px;font-weight:650}
-    .period-divider{height:21px;width:1px;background:rgba(255,255,255,.55)}
+    .period {
+      height: 44px;
+      width: min(250px, 76%);
+      margin: 16px auto 0;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 24px;
+      background: rgba(255,255,255,.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 5px;
+      color: white;
+    }
+    .period button {
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .period-labels {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex: 1;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .period-divider {
+      height: 17px;
+      width: 1px;
+      background: rgba(255,255,255,.55);
+    }
+    .period-select {
+      position: relative;
+      height: 34px;
+      cursor: pointer;
+    }
+    
+    .period-native {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+    }
     .balance{text-align:center;color:#fff;margin-top:25px}
     .balance-label{font-size:14px;font-weight:500;opacity:.95}
     .balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
@@ -88,31 +138,30 @@
   <main class="app">
     <div class="hero"></div>
     <div class="content">
-      <div class="status" aria-hidden="true">
-        <span>6:11</span>
-        <div class="status-right">
-          <span class="signal"><i></i><i></i><i></i><i></i></span>
-          <span class="wifi">◔</span>
-          <span class="battery">47</span>
-        </div>
-      </div>
-
       <header class="topline">
         <div>
-          <div class="eyebrow">สวัสดี ยินดีต้อนรับ</div>
+          <div class="eyebrow" id="greeting">Good morning</div>
           <h1>ภาพรวม</h1>
         </div>
         <button class="home-button" aria-label="หน้าแรก" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.5v-7h-4v7H4.5a1 1 0 0 1-1-1z"/></svg>
         </button>
       </header>
-
       <div class="period" aria-label="เลือกเดือนและปี">
-        <button id="prevMonth" aria-label="เดือนก่อน">‹</button>
-        <div class="period-labels"><span id="monthName">ธันวาคม</span><span class="period-divider"></span><span id="yearName">2569</span></div>
-        <button id="nextMonth" aria-label="เดือนถัดไป">›</button>
-      </div>
-
+      <button id="prevMonth" aria-label="เดือนก่อน">‹</button>
+      <label class="period-labels period-select">
+        <span id="monthName">ธันวาคม</span>
+        <span class="period-divider"></span>
+        <span id="yearName">2569</span>
+        <input
+          type="month"
+          id="periodPicker"
+          class="period-native"
+          aria-label="เลือกเดือนและปี"
+        >
+      </label>
+      <button id="nextMonth" aria-label="เดือนถัดไป">›</button>
+    </div>
       <section class="balance">
         <div class="balance-label">ยอดคงเหลือสุทธิ</div>
         <div class="balance-value">฿0.00</div>
@@ -164,16 +213,41 @@
     <div class="toast" id="toast" role="status"></div>
   </main>
   <script>
-    const thaiMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-    let selected = new Date(2026, 11, 1);
+    const thaiMonths = [
+      'มกราคม','กุมภาพันธ์','มีนาคม','เมษายน',
+      'พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม',
+      'กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'
+    ];
+    let selected = new Date();
+    selected.setDate(1);
     const monthName = document.getElementById('monthName');
     const yearName = document.getElementById('yearName');
+    const periodPicker = document.getElementById('periodPicker');
     function renderPeriod(){
       monthName.textContent = thaiMonths[selected.getMonth()];
       yearName.textContent = String(selected.getFullYear() + 543);
+    
+      if (periodPicker) {
+        periodPicker.value =
+          `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}`;
+      }
     }
-    document.getElementById('prevMonth').addEventListener('click', () => { selected.setMonth(selected.getMonth()-1); renderPeriod(); });
-    document.getElementById('nextMonth').addEventListener('click', () => { selected.setMonth(selected.getMonth()+1); renderPeriod(); });
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      selected.setMonth(selected.getMonth() - 1);
+      renderPeriod();
+    });
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      selected.setMonth(selected.getMonth() + 1);
+      renderPeriod();
+    });
+    if (periodPicker) {
+      periodPicker.addEventListener('change', () => {
+        if (!periodPicker.value) return;
+        const [year, month] = periodPicker.value.split('-').map(Number);
+        selected = new Date(year, month - 1, 1);
+        renderPeriod();
+      });
+    }
     let toastTimer;
     function showToast(message){
       const toast = document.getElementById('toast');
@@ -182,10 +256,33 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
-    document.getElementById('startButton').addEventListener('click', () => showToast('ส่วนเพิ่มรายการจะพัฒนาในขั้นตอนถัดไป'));
-    document.getElementById('addButton').addEventListener('click', () => showToast('ส่วนเพิ่มรายการจะพัฒนาในขั้นตอนถัดไป'));
-    document.getElementById('allButton').addEventListener('click', () => showToast('หน้าแสดงรายการทั้งหมดจะพัฒนาในขั้นตอนถัดไป'));
+    document.getElementById('startButton').addEventListener('click', () => {
+      showToast('ส่วนเพิ่มรายการจะพัฒนาในขั้นตอนถัดไป');
+    });
+    document.getElementById('addButton').addEventListener('click', () => {
+      showToast('ส่วนเพิ่มรายการจะพัฒนาในขั้นตอนถัดไป');
+    });
+    document.getElementById('allButton').addEventListener('click', () => {
+      showToast('หน้าแสดงรายการทั้งหมดจะพัฒนาในขั้นตอนถัดไป');
+    });
     renderPeriod();
+    function renderGreeting() {
+      const hour = new Date().getHours();
+      let greeting;
+      if (hour >= 5 && hour < 12) {
+        greeting = 'Good morning';
+      } else if (hour >= 12 && hour < 17) {
+        greeting = 'Good afternoon';
+      } else if (hour >= 17 && hour < 21) {
+        greeting = 'Good evening';
+      } else {
+        greeting = 'Good night';
+      }
+      document.getElementById('greeting').textContent = greeting;
+    }
+    renderPeriod();
+    renderGreeting();
+    setInterval(renderGreeting, 60000);
   </script>
 </body>
 </html>

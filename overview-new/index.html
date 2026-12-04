@@ -243,6 +243,55 @@ h1{
   align-items:center;
   gap:13px;
 }
+.highlight-icon{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  font-size:19px;
+  font-weight:800;
+}
+
+.highlight-icon.income{
+  background:#e8f6ed;
+  color:var(--income);
+}
+
+.highlight-icon.expense{
+  background:#fff0f1;
+  color:var(--expense);
+}
+
+.highlight-icon.deduction{
+  background:#fff5e8;
+  color:var(--deduct);
+}
+
+.highlight-info{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.highlight-title{
+  font-size:14px;
+  font-weight:750;
+  color:#173e49;
+  overflow-wrap:anywhere;
+}
+.highlight-type{
+  font-size:11px;
+  color:var(--muted);
+}
+.highlight-amount{
+  font-size:14px;
+  font-weight:800;
+  white-space:nowrap;
+  color:#173e49;
+}
     .bottom-nav{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);height:calc(100px + env(safe-area-inset-bottom));padding:13px 13px calc(15px + env(safe-area-inset-bottom));background:#064e5a;border-radius:20px 20px 0 0;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;box-shadow:0 -8px 25px rgba(0,70,78,.08)}
     .nav-item{border:0;background:none;color:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:7px 0 0;min-width:0}
     .nav-item svg{width:22px;height:22px;stroke-width:1.8}
@@ -535,6 +584,7 @@ let currentEntries = [];
 let previousEntries = [];
 async function fetchOverviewData() {
   const requestId = ++fetchRequestId;
+  renderHighlightsState('loading');
   const year = selected.getFullYear();
   const month = selected.getMonth();
   const currentStart = new Date(year, month, 1);
@@ -566,10 +616,12 @@ async function fetchOverviewData() {
     currentEntries = currentResult.data || [];
     previousEntries = previousResult.data || [];
     renderOverviewSummary(currentEntries);
+    renderHighlights(currentEntries, previousEntries);
   } catch (error) {
     if (requestId !== fetchRequestId) return;
     console.error('Supabase fetch error:', error);
     showToast('Unable to load financial data');
+    renderHighlightsState('error');
   }
 }
 function renderOverviewSummary(entries) {
@@ -606,6 +658,129 @@ function renderOverviewSummary(entries) {
   const ringPercent = Math.min(Math.max(expensePercent, 0), 100);
   document.getElementById('expenseDonut').style.background =
     `conic-gradient(var(--expense) 0% ${ringPercent}%, #dcefed ${ringPercent}% 100%)`;
+}
+function renderHighlightsState(state) {
+  const empty = document.getElementById('emptyHighlights');
+  const list = document.getElementById('highlightsList');
+  const title = empty.querySelector('.empty-title');
+  const description = empty.querySelector('.empty-description');
+  list.hidden = true;
+  list.replaceChildren();
+  empty.hidden = false;
+  const states = {
+    loading: ['Loading data...', 'Please wait while your highlights load.'],
+    empty: ['No highlights yet.', 'Add entries to discover your financial highlights.'],
+    future: ['Upcoming', 'This month has not started yet.'],
+    error: ['Error loading data.', 'Please try again later.']
+  };
+  const content = states[state] || states.empty;
+  title.textContent = content[0];
+  description.textContent = content[1];
+}
+function renderHighlights(entries, previous) {
+  const candidates = [];
+  entries.forEach(currentItem => {
+    const previousItem = previous.find(item =>
+      item.financial_type === currentItem.financial_type &&
+      item.title === currentItem.title
+    );
+    if (previous.length === 0 || !previousItem) {
+      candidates.push(currentItem);
+      return;
+    }
+    if (Number(currentItem.amount) !== Number(previousItem.amount)) {
+      candidates.push(currentItem);
+    }
+  });
+  const grouped = {
+    income: [],
+    expense: [],
+    deduction: []
+  };
+  candidates.forEach(item => {
+    const type = String(item.financial_type || '').toLowerCase();
+    if (grouped[type]) grouped[type].push(item);
+  });
+  Object.values(grouped).forEach(items => {
+    items.sort((a, b) => Number(b.amount) - Number(a.amount));
+  });
+  const highlights = [];
+  if (grouped.income.length) {
+    highlights.push(grouped.income[0]);
+  }
+  grouped.expense.slice(0, 2).forEach(item => {
+    highlights.push(item);
+  });
+  if (grouped.deduction.length) {
+    highlights.push(grouped.deduction[0]);
+  }
+  const selectedIds = new Set(highlights.map(item => item.id));
+  const remaining = candidates
+    .filter(item => !selectedIds.has(item.id))
+    .sort((a, b) => Number(b.amount) - Number(a.amount));
+  remaining.slice(0, 6 - highlights.length).forEach(item => {
+    highlights.push(item);
+  });
+  const typeOrder = {
+    income: 1,
+    expense: 2,
+    deduction: 3
+  };
+  highlights.sort((a, b) => {
+    const typeA = String(a.financial_type || '').toLowerCase();
+    const typeB = String(b.financial_type || '').toLowerCase();
+    if (typeOrder[typeA] !== typeOrder[typeB]) {
+      return typeOrder[typeA] - typeOrder[typeB];
+    }
+    return Number(b.amount) - Number(a.amount);
+  });
+  if (highlights.length === 0) {
+    const now = new Date();
+    const isFuture =
+      selected.getFullYear() > now.getFullYear() ||
+      (
+        selected.getFullYear() === now.getFullYear() &&
+        selected.getMonth() > now.getMonth()
+      );
+    renderHighlightsState(isFuture ? 'future' : 'empty');
+    return;
+  }
+  const list = document.getElementById('highlightsList');
+  const empty = document.getElementById('emptyHighlights');
+  list.replaceChildren();
+  highlights.forEach(item => {
+    const type = String(item.financial_type || '').toLowerCase();
+    const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
+    const isOther = item.title === 'อื่นๆ' && item.note;
+    const card = document.createElement('div');
+    card.className = 'highlight-card';
+    const icon = document.createElement('div');
+    icon.className = `highlight-icon ${type}`;
+    icon.textContent =
+      type === 'income' ? '↗' :
+      type === 'expense' ? '↘' : '−';
+    const info = document.createElement('div');
+    info.className = 'highlight-info';
+    const name = document.createElement('div');
+    name.className = 'highlight-title';
+    name.textContent = isOther ? item.note : (item.title || '');
+    const typeText = document.createElement('div');
+    typeText.className = 'highlight-type';
+    typeText.textContent = isOther
+      ? `${typeLabel} • อื่นๆ`
+      : typeLabel;
+    const amount = document.createElement('div');
+    amount.className = 'highlight-amount';
+    amount.textContent = '฿' + Number(item.amount || 0).toLocaleString(
+      'en-US',
+      { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    );
+    info.append(name, typeText);
+    card.append(icon, info, amount);
+    list.appendChild(card);
+  });
+  empty.hidden = true;
+  list.hidden = false;
 }
 const userNameButton = document.getElementById('userName');
 const savedName = localStorage.getItem('financialAppUserName');

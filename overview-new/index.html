@@ -310,11 +310,6 @@ h1{
   font-size:19px;
   font-weight:800;
 }
-.highlight-icon svg {
-  width: 22px;
-  height: 22px;
-  display: block;
-}
 .highlight-icon.income{
   background:#d9f3e8;
   color:var(--income);
@@ -361,17 +356,11 @@ h1{
 }
     .bottom-nav{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);height:calc(100px + env(safe-area-inset-bottom));padding:13px 13px calc(15px + env(safe-area-inset-bottom));background:#064e5a;border-radius:20px 20px 0 0;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;box-shadow:0 -8px 25px rgba(0,70,78,.08)}
     .nav-item{border:0;background:none;color:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:7px 0 0;min-width:0}
-.nav-item .ph{
-  font-size:22px;
-  line-height:1;
-}
+    .nav-item svg{width:22px;height:22px;stroke-width:1.8}
     .nav-item.active{color:#8ce3dd}
     .nav-item:disabled{opacity:1}
     .nav-add{width:68px;height:68px;border-radius:50%;background:#08c4bd;border:5px solid #8ce5df;color:#fff;display:grid;place-items:center;margin:-29px auto 0;box-shadow:0 5px 15px rgba(0,95,100,.18)}
-.nav-add .ph{
-  font-size:29px;
-  line-height:1;
-}
+    .nav-add svg{width:29px;height:29px;stroke-width:1.8}
     .toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
     .toast.show{opacity:1;transform:translate(-50%,0)}
 .crop-modal{
@@ -462,14 +451,6 @@ h1{
 @media(min-width:600px){.app{box-shadow:0 0 40px rgba(10,70,75,.08);min-height:100svh}.bottom-nav{position:absolute}}
 @media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:104px;height:104px;flex-basis:104px}.donut-inner{width:76px;height:76px}.balance-value{font-size:43px}}
   </style>
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css"
-/>
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/duotone/style.css"
-/>
 </head>
 <body>
   <main class="app">
@@ -566,23 +547,19 @@ h1{
     </div>
     <nav class="bottom-nav" aria-label="Main Navigation">
       <button class="nav-item active" type="button" aria-current="page">
-        <i class="ph ph-house"></i>
-       <span>Overview</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span>
       </button>
       <button class="nav-item" type="button" disabled aria-label="Entries">
-        <i class="ph ph-list-bullets"></i>
-       <span>Entries</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Entries</span>
       </button>
       <button class="nav-add" type="button" id="addButton" aria-label="Add Entry">
-        <i class="ph ph-plus"></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <button class="nav-item" type="button" disabled aria-label="Insights">
-        <i class="ph ph-chart-bar"></i>
-       <span>Insights</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 17v-4M10 17V8M15 17v-7M20 17V4"/></svg><span>Insights</span>
       </button>
       <button class="nav-item" type="button" disabled aria-label="This Month">
-        <i class="ph ph-arrows-clockwise"></i>
-       <span>This Month</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span>This Month</span>
       </button>
     </nav>
     <div class="crop-modal" id="cropModal" hidden>
@@ -836,36 +813,6 @@ function renderHighlightsState(state) {
   title.textContent = content[0];
   description.textContent = content[1];
 }
-
-const highlightSvgMap = {
-  'briefcase-business': '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>',
-  'music': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-  'trending-up': '<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
-  'ellipsis': '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
-  'wifi': '<path d="M5 9a11 11 0 0 1 14 0M8 12a6.5 6.5 0 0 1 8 0M11 15a2 2 0 0 1 2 0"/><path d="M12 19h.01"/>',
-  'user-round': '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
-  'smartphone': '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
-  'motorbike': '<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17h5l3-7h4l2 7M10 10h3M15 7h3"/>',
-  'plug': '<path d="M9 7V3m6 4V3M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5"/>',
-  'repeat-2': '<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
-  'shopping-basket': '<path d="m3 10 2 10h14l2-10H3ZM8 10l4-7 4 7M8 14v3m4-3v3m4-3v3"/>',
-  'credit-card': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20m-15 5h4"/>',
-  'shopping-cart': '<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h2l3 13h12l3-9H5"/>',
-  'clock-8': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 3"/>',
-  'scan-line': '<path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2M3 17v2a2 2 0 0 0 2 2h2m10 0h2a2 2 0 0 0 2-2v-2M3 12h18"/>',
-  'clock-alert': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2m-3-9v.01"/>',
-  'clock-arrow-right': '<circle cx="10" cy="12" r="8"/><path d="M10 8v4l3 2m5-6 3 3-3 3"/>',
-  'fingerprint': '<path d="M12 11a2 2 0 0 0-2 2c0 3-1 6-2 8m6-10a2 2 0 0 1 2 2c0 2-.2 4-.7 6M8 6a7 7 0 0 1 11 6m-15 0a8 8 0 0 1 1-4m3-3a10 10 0 0 1 15 7m-12-1a4 4 0 0 0-4 4c0 2-.4 4-1 6"/>',
-  'circle-alert': '<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>',
-  'pill': '<path d="M10 3a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7l7-7Z"/><path d="m7 14 7-7"/>',
-  'landmark': '<path d="m3 9 9-6 9 6H3Zm2 0v10m4-10v10m6-10v10m4-10v10M3 21h18"/>',
-  'scan-barcode': '<path d="M3 5v14m3-14v14m3-14v14m3-14v14m3-14v14m3-14v14m3-14v14m2-14v14"/>',
-  'circle-help': '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1 1-2 1-2 3m0 3h.01"/>'
-};
-function getHighlightIconSvg(legacyName) {
-  const paths = highlightSvgMap[legacyName] || highlightSvgMap['circle-help'];
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-}
 function renderHighlights(entries, previous) {
   const candidates = [];
   entries.forEach(currentItem => {
@@ -946,7 +893,9 @@ function renderHighlights(entries, previous) {
     card.className = 'highlight-card';
     const icon = document.createElement('div');
     icon.className = `highlight-icon ${type}`;
-    icon.innerHTML = getHighlightIconSvg(item.icon);
+    icon.textContent =
+      type === 'income' ? '↗' :
+      type === 'expense' ? '↘' : '−';
     const info = document.createElement('div');
     info.className = 'highlight-info';
     const name = document.createElement('div');

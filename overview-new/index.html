@@ -182,8 +182,8 @@ h1{
 }
 .balance{text-align:center;color:#fff;margin-top:25px}
 .balance-label{
-  font-size:16px;
-  font-weight:750;
+  font-size:18px;
+  font-weight:800;
   opacity:1;
 }
     .balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
@@ -192,14 +192,18 @@ h1{
 .summary-card{
   margin-top:39px;
   min-height:205px;
-  background:#fff;
-  border:1px solid rgba(12,112,119,.1);
+  background:rgba(255,255,255,.62);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.72);
   border-radius:22px;
-  box-shadow:0 8px 25px rgba(16,91,95,.045);
+  box-shadow:
+    0 8px 25px rgba(16,91,95,.07),
+    inset 0 1px 0 rgba(255,255,255,.72);
   display:flex;
   align-items:center;
   gap:32px;
-  padding:23px 23px
+  padding:23px 23px;
 }
 .donut-wrap{
   width:116px;

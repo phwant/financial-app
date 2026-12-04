@@ -227,6 +227,22 @@ h1{
   color:var(--muted);
   margin-top:16px;
 }
+.highlight-list{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.highlight-card{
+  min-height:82px;
+  background:#fff;
+  border:1px solid rgba(12,112,119,.1);
+  border-radius:18px;
+  box-shadow:0 7px 20px rgba(16,91,95,.035);
+  padding:16px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
     .bottom-nav{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);height:calc(100px + env(safe-area-inset-bottom));padding:13px 13px calc(15px + env(safe-area-inset-bottom));background:#064e5a;border-radius:20px 20px 0 0;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;box-shadow:0 -8px 25px rgba(0,70,78,.08)}
     .nav-item{border:0;background:none;color:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:7px 0 0;min-width:0}
     .nav-item svg{width:22px;height:22px;stroke-width:1.8}
@@ -409,6 +425,7 @@ h1{
           <div class="empty-title">No Entries Yet</div>
           <div class="empty-description">Add your first entry to discover your financial highlights.</div>
         </div>
+       <div class="highlight-list" id="highlightsList" hidden></div>
       </section>
     </div>
     <nav class="bottom-nav" aria-label="Main Navigation">

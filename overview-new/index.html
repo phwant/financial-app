@@ -503,18 +503,22 @@ function renderPeriod() {
 document.getElementById('prevMonth').addEventListener('click', () => {
   selected.setMonth(selected.getMonth() - 1);
   renderPeriod();
+  fetchOverviewData();
 });
 document.getElementById('nextMonth').addEventListener('click', () => {
   selected.setMonth(selected.getMonth() + 1);
   renderPeriod();
+  fetchOverviewData();
 });
 monthPicker.addEventListener('change', () => {
   selected.setMonth(Number(monthPicker.value));
   renderPeriod();
+  fetchOverviewData();
 });
 yearPicker.addEventListener('change', () => {
   selected.setFullYear(Number(yearPicker.value));
   renderPeriod();
+  fetchOverviewData();
 });
 let toastTimer;
 function showToast(message) {
@@ -525,6 +529,47 @@ function showToast(message) {
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
   }, 2200);
+}
+let fetchRequestId = 0;
+let currentEntries = [];
+let previousEntries = [];
+async function fetchOverviewData() {
+  const requestId = ++fetchRequestId;
+  const year = selected.getFullYear();
+  const month = selected.getMonth();
+  const currentStart = new Date(year, month, 1);
+  const nextMonthStart = new Date(year, month + 1, 1);
+  const previousStart = new Date(year, month - 1, 1);
+  function formatDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}-01`;
+  }
+  try {
+    const [currentResult, previousResult] = await Promise.all([
+      supabaseClient
+        .from('financial_entries')
+        .select('*')
+        .gte('entry_date', formatDate(currentStart))
+        .lt('entry_date', formatDate(nextMonthStart))
+        .order('entry_date', { ascending: false }),
+      supabaseClient
+        .from('financial_entries')
+        .select('*')
+        .gte('entry_date', formatDate(previousStart))
+        .lt('entry_date', formatDate(currentStart))
+        .order('entry_date', { ascending: false })
+    ]);
+    if (requestId !== fetchRequestId) return;
+    if (currentResult.error) throw currentResult.error;
+    if (previousResult.error) throw previousResult.error;
+    currentEntries = currentResult.data || [];
+    previousEntries = previousResult.data || [];
+  } catch (error) {
+    if (requestId !== fetchRequestId) return;
+    console.error('Supabase fetch error:', error);
+    showToast('Unable to load financial data');
+  }
 }
 const userNameButton = document.getElementById('userName');
 const savedName = localStorage.getItem('financialAppUserName');
@@ -747,6 +792,7 @@ document.getElementById('allButton').addEventListener('click', () => {
   showToast('All Entries will be available in a future update');
 });
 renderPeriod();
+fetchOverviewData();
 renderGreeting();
 setInterval(renderGreeting, 60000);
   </script>

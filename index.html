@@ -3990,6 +3990,217 @@ svg.lucide {
   font-size: 14px;
   font-weight: 700;
 }
+
+/* =========================================
+   AQUA SPLASH — OVERVIEW ONLY
+   UI redesign only. No JavaScript changes.
+========================================= */
+
+.hero-section {
+  --bg-color: #E7F3F2;
+  --glass-bg: #F0F7F6;
+  --glass-card: #F5FAF9;
+  --glass-border: #D7E8E6;
+  --glass-shadow: 0 3px 12px rgba(40, 102, 106, 0.045);
+
+  --text-main: #172B2D;
+  --text-sub: #718486;
+  --balance-bg: #85CED1;
+
+  --icon-box-bg: rgba(133, 206, 209, 0.22);
+  --icon-box-color: #28666A;
+
+  --btn-pill-bg: #F5FAF9;
+  --btn-pill-border: #D7E8E6;
+
+  background: #E7F3F2;
+  color: #172B2D;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.hero-section > .app-header {
+  background: #E7F3F2;
+}
+
+.hero-section .app-title {
+  color: #172B2D;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.hero-section .home-icon-box {
+  background: #F5FAF9;
+  color: #28666A;
+  border: 1px solid #D7E8E6;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* PERIOD SELECTOR */
+.hero-section .period-circle-btn,
+.hero-section .current-btn {
+  background: #F5FAF9;
+  color: #28666A;
+  border: 1px solid #D7E8E6;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-section .period-picker-capsule {
+  background: #F5FAF9;
+  border: 1px solid #D7E8E6;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-section .period-picker {
+  color: #172B2D;
+}
+
+.hero-section .period-picker-divider {
+  background: #D7E8E6;
+}
+
+/* MONTHLY BALANCE — AQUA SPLASH */
+.hero-section .balance-card {
+  background: #85CED1;
+  color: #172B2D;
+  border: 1px solid #78C2C5;
+  border-radius: 24px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-section .balance-label {
+  color: #172B2D;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.hero-section .balance-amount {
+  color: #172B2D;
+  text-shadow: none;
+  font-weight: 800;
+}
+
+.hero-section .balance-change {
+  color: #28666A;
+}
+
+.hero-section .balance-change.positive {
+  color: #28666A;
+}
+
+.hero-section .balance-change.negative {
+  color: #A43E4D;
+}
+
+.hero-section .balance-wallet {
+  background: rgba(245, 250, 249, 0.55);
+  border: 1px solid rgba(40, 102, 106, 0.10);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-section .balance-wallet svg {
+  stroke: #28666A;
+}
+
+/* INCOME / EXPENSE / DEDUCTION */
+.hero-section .stat-card {
+  background: #F5FAF9;
+  border: 1px solid #D7E8E6;
+  border-radius: 18px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-section .stat-icon {
+  border-radius: 11px;
+}
+
+/* Keep financial numbers dark and readable */
+.hero-section .stats-grid .stat-card .stat-value {
+  color: #172B2D;
+  font-weight: 800;
+}
+
+.hero-section .stat-label {
+  color: #718486;
+}
+
+/* Keep functional colors for change indicators */
+.hero-section .stat-card.income .stat-change {
+  color: #3BB143;
+}
+
+.hero-section .stat-card.expense .stat-change {
+  color: #718486;
+}
+
+.hero-section .stat-card.deduction .stat-change {
+  color: #D97706;
+}
+
+/* HIGHLIGHTS */
+.hero-section .section-title {
+  color: #28666A;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.hero-section .see-all-btn {
+  color: #28666A;
+}
+
+.hero-section .highlight-card {
+  background: #F5FAF9;
+  border: 1px solid #D7E8E6;
+  border-radius: 18px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hero-section .highlight-item + .highlight-item::before {
+  background: #E3EFED;
+}
+
+.hero-section .entry-title {
+  color: #172B2D;
+}
+
+.hero-section .entry-date {
+  color: #718486;
+}
+
+/* Keep Income / Expense / Deduction identity colors */
+.hero-section .entry-amount.income {
+  color: #3BB143;
+}
+
+.hero-section .entry-amount.expense {
+  color: #F43F5E;
+}
+
+.hero-section .entry-amount.deduction {
+  color: #D97706;
+}
+
+/* Empty / Loading states */
+.hero-section .highlight-empty {
+  color: #718486;
+}
+
 </style>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

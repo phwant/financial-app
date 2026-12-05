@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <title>Overview | Financial App</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{
@@ -309,6 +310,11 @@ h1{
   place-items:center;
   font-size:19px;
   font-weight:800;
+}
+.highlight-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
 }
 .highlight-icon.income{
   background:#d9f3e8;
@@ -893,9 +899,10 @@ function renderHighlights(entries, previous) {
     card.className = 'highlight-card';
     const icon = document.createElement('div');
     icon.className = `highlight-icon ${type}`;
-    icon.textContent =
-      type === 'income' ? '↗' :
-      type === 'expense' ? '↘' : '−';
+    const iconName = item.icon || 'circle-help';
+    const iconElement = document.createElement('i');
+    iconElement.setAttribute('data-lucide', iconName);
+    icon.appendChild(iconElement);
     const info = document.createElement('div');
     info.className = 'highlight-info';
     const name = document.createElement('div');
@@ -918,6 +925,7 @@ function renderHighlights(entries, previous) {
   });
   empty.hidden = true;
   list.hidden = false;
+  lucide.createIcons();
 }
 const userNameButton = document.getElementById('userName');
 const savedName = localStorage.getItem('financialAppUserName');

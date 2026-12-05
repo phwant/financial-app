@@ -191,9 +191,26 @@ h1{
   font-weight:800;
   opacity:1;
 }
-    .balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
-    .start-button{border:0;border-radius:28px;background:#fff;color:#078c96;padding:8px 15px;margin-top:5px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,70,75,.06);cursor:pointer}
-    .start-button svg{width:15px;height:15px}
+.balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
+.balance-comparison{
+  margin-top:8px;
+  min-height:20px;
+  font-size:12px;
+  line-height:1.5;
+  font-weight:700;
+  color:rgba(255,255,255,.9);
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.balance-comparison.up{
+  color:#E7F5D8;
+}
+.balance-comparison.down{
+  color:#FFE1E6;
+}
+.balance-comparison.neutral{
+  color:rgba(255,255,255,.72);
+}
 .summary-card{
   margin-top:39px;
   min-height:205px;
@@ -650,12 +667,10 @@ body::-webkit-scrollbar{
       <section class="balance">
         <div class="balance-label">Balance</div>
         <div class="balance-value" id="balanceValue">฿0.00</div>
-        <button class="start-button" id="startButton" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
-          Start Tracking Your Finances
-        </button>
+        <div class="balance-comparison" id="balanceComparison">
+          —
+        </div>
       </section>
-
       <section class="summary-card" aria-label="Summary">
         <div class="donut-wrap">
           <div id="expenseDonut" class="donut-chart"></div>

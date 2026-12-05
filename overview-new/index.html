@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#83d7d2">
+  <meta name="theme-color" content="#789B35">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
       --teal:#07999f;
       --teal-dark:#064e5a;
       --teal-mid:#16b5b7;
-      --mint:#edf9f7;
+      --charcoal:#202522;
       --ink:#173e49;
       --muted:#72919a;
       --white:#fff;
@@ -36,11 +36,14 @@
     body{min-height:100svh}
     button{font:inherit}
     .app{position:relative;min-height:100svh;max-width:520px;margin:0 auto;overflow:hidden;background:var(--mint);padding-bottom:calc(118px + env(safe-area-inset-bottom))}
-    .hero{
-      height:455px;position:absolute;inset:0 0 auto;z-index:0;
-      background:linear-gradient(157deg,#83d7d2 0%,#20b9b9 37%,#00838f 100%);
-      border-radius:0 0 48% 8% / 0 0 13% 7%;
-    }
+.hero{
+  height:455px;
+  position:absolute;
+  inset:0 0 auto;
+  z-index:0;
+  background:linear-gradient(157deg,#789B35 0%,#64852E 37%,#405D26 100%);
+  border-radius:0 0 48% 8% / 0 0 13% 7%;
+}
     .hero:after{content:"";position:absolute;width:230px;height:120px;right:-105px;bottom:10px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-12deg)}
     .content{position:relative;z-index:1;padding:calc(env(safe-area-inset-top) + 12px) 17px 0}
     .status{height:29px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;color:#062b30;font-size:16px;font-weight:650;letter-spacing:.1px}

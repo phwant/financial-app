@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#789B35">
+  <meta name="theme-color" content="#9BCB43">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,13 +14,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root{
-      --teal:#07999f;
-      --teal-dark:#064e5a;
-      --teal-mid:#16b5b7;
-      --mint:#202522;
-      --ink:#173e49;
-      --muted:#72919a;
-      --white:#fff;
+      --color-accent:#9BCB43;
+      --color-accent-dark:#6F962F;
+      --color-accent-light:#B2D96A;
+      --color-background:#202522;
+      --color-surface:#252B27;
+      --color-text:#173e49;
+      --color-text-muted:#72919a;
+      --color-white:#fff;
       --income:#08b68b;
       --expense:#ed6179;
       --deduct:#efa64c;
@@ -30,18 +31,18 @@
       margin:0;
       min-height:100%;
       font-family:"Inter","Noto Sans Thai",sans-serif;
-      color:var(--ink);
-      background:var(--mint);
+      color:var(--color-text);
+      background:var(--color-background);
     }
     body{min-height:100svh}
     button{font:inherit}
-    .app{position:relative;min-height:100svh;max-width:520px;margin:0 auto;overflow:hidden;background:var(--mint);padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+    .app{position:relative;min-height:100svh;max-width:520px;margin:0 auto;overflow:hidden;background:var(--color-background);padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 .hero{
   height:455px;
   position:absolute;
   inset:0 0 auto;
   z-index:0;
-  background:linear-gradient(157deg,#789B35 0%,#64852E 37%,#405D26 100%);
+  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
   border-radius:0 0 48% 8% / 0 0 13% 7%;
 }
     .hero:after{content:"";position:absolute;width:230px;height:120px;right:-105px;bottom:10px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-12deg)}
@@ -274,14 +275,14 @@ h1{
 }
     .section-heading{margin:33px 2px 13px;display:flex;justify-content:space-between;align-items:flex-end}
     .section-heading h2{margin:0;font-size:18px;line-height:1.3;font-weight:800;color:#173e49}
-    .section-subtitle{font-size:11px;color:var(--muted);margin-top:5px}
+    .section-subtitle{font-size:11px;color:var(--color-text-muted);margin-top:5px}
     .all-link{border:0;background:none;color:#008d97;font-size:13px;font-weight:650;padding:4px 0;cursor:default}
     .empty-card{height:154px;background:#fff;border:1px solid rgba(12,112,119,.1);border-radius:28px;box-shadow:0 7px 20px rgba(16,91,95,.035);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px}
     .empty-icon{width:32px;height:32px;color:#83d6d1;margin-bottom:7px}
     .empty-title{font-size:15px;font-weight:800;color:#173e49}
 .empty-description{
   font-size:12px;
-  color:var(--muted);
+  color:var(--color-text-muted);
   margin-top:16px;
 }
 .highlight-list{
@@ -347,7 +348,7 @@ h1{
 .highlight-type{
   font-size:11px;
   font-weight:600;
-  color:var(--muted);
+  color:var(--color-text-muted);
 }
 .highlight-amount{
   font-size:14px;
@@ -363,13 +364,65 @@ h1{
 .highlight-card:has(.highlight-icon.deduction) .highlight-amount{
   color:var(--deduct);
 }
-    .bottom-nav{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);height:calc(100px + env(safe-area-inset-bottom));padding:13px 13px calc(15px + env(safe-area-inset-bottom));background:#064e5a;border-radius:20px 20px 0 0;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;box-shadow:0 -8px 25px rgba(0,70,78,.08)}
-    .nav-item{border:0;background:none;color:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;padding:7px 0 0;min-width:0}
-    .nav-item svg{width:22px;height:22px;stroke-width:1.8}
-    .nav-item.active{color:#8ce3dd}
-    .nav-item:disabled{opacity:1}
-    .nav-add{width:68px;height:68px;border-radius:50%;background:#08c4bd;border:5px solid #8ce5df;color:#fff;display:grid;place-items:center;margin:-29px auto 0;box-shadow:0 5px 15px rgba(0,95,100,.18)}
-    .nav-add svg{width:29px;height:29px;stroke-width:1.8}
+.bottom-nav{
+  position:fixed;
+  z-index:5;
+  left:50%;
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:min(calc(100% - 32px),488px);
+  height:78px;
+  padding:8px 12px;
+  background:rgba(30,37,32,.72);
+  -webkit-backdrop-filter:blur(30px);
+  backdrop-filter:blur(30px);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:30px;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  align-items:center;
+  box-shadow:0 8px 28px rgba(0,0,0,.24);
+}
+.nav-item{
+  border:0;
+  background:none;
+  color:rgba(255,255,255,.68);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  padding:7px 0;
+  min-width:0;
+}
+.nav-item svg{
+  width:22px;
+  height:22px;
+  stroke-width:1.8;
+}
+.nav-item.active{
+  color:var(--color-accent);
+}
+.nav-item:disabled{
+  opacity:1;
+}
+.nav-add{
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  background:var(--color-accent);
+  border:4px solid #202522;
+  color:#202522;
+  display:grid;
+  place-items:center;
+  margin:-20px auto 0;
+  box-shadow:0 5px 18px rgba(0,0,0,.25);
+}
+.nav-add svg{
+  width:27px;
+  height:27px;
+  stroke-width:2;
+}
     .toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
     .toast.show{opacity:1;transform:translate(-50%,0)}
 .crop-modal{
@@ -450,7 +503,7 @@ h1{
   width:100%;
   border:0;
   border-radius:15px;
-  background:var(--teal);
+  background:var(--color-accent);
   color:#fff;
   font-size:15px;
   font-weight:700;

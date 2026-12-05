@@ -119,29 +119,39 @@ h1{
   display:none !important;
 }
 .period {
-  height: 44px;
-  width: min(250px, 76%);
-  margin: 16px auto 0;
-  border: 1px solid rgba(255,255,255,.5);
-  border-radius: 24px;
-  background: rgba(255,255,255,.12);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 5px;
-  color: white;
+  height:44px;
+  width:min(250px,76%);
+  margin:16px auto 0;
+  background:rgba(7,45,50,.12);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:24px;
+  box-shadow:0 8px 25px rgba(0,35,40,.10);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4px 5px;
+  color:white;
 }
 .period button {
-  border: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.18);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-  cursor: pointer;
+  border:1px solid rgba(255,255,255,.18);
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:rgba(255,255,255,.10);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  padding:0;
+  cursor:pointer;
+}
+
+.period button svg{
+  width:18px;
+  height:18px;
+  display:block;
+  stroke-width:2;
 }
 .period-labels{
   display:flex;
@@ -200,11 +210,11 @@ h1{
   min-height:34px;
   padding:7px 13px;
   border-radius:20px;
-  background:rgba(255,255,255,.12);
+    background:rgba(7,45,50,.12);
   -webkit-backdrop-filter:blur(24px);
   backdrop-filter:blur(24px);
-  border:1px solid rgba(255,255,255,.24);
-  box-shadow:0 4px 14px rgba(0,35,40,.08);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 8px 25px rgba(0,35,40,.10);
   font-size:12px;
   line-height:1.5;
   font-weight:750;
@@ -661,7 +671,9 @@ body::-webkit-scrollbar{
   >
 </header>
     <div class="period" aria-label="Select month and year">
-  <button id="prevMonth" aria-label="Previous month">‹</button>
+  <button id="prevMonth" aria-label="Previous month">
+  <i data-lucide="chevron-left"></i>
+</button>
   <div class="period-labels">
     <label class="period-select month-part">
       <span id="monthName">December</span>
@@ -681,8 +693,10 @@ body::-webkit-scrollbar{
       </select>
     </label>
   </div>
-  <button id="nextMonth" aria-label="Next month">›</button>
-</div>
+  <button id="nextMonth" aria-label="Next month">
+  <i data-lucide="chevron-right"></i>
+  </button>
+    </div>
       <section class="balance">
         <div class="balance-label">Balance</div>
         <div class="balance-value" id="balanceValue">฿0.00</div>

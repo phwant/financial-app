@@ -212,17 +212,23 @@ h1{
   text-align:center;
   font-variant-numeric:tabular-nums;
 }
-.balance-comparison .comparison-value{
+.balance-comparison .comparison-percent{
   font-weight:850;
 }
-.balance-comparison.up .comparison-value{
+.balance-comparison .comparison-label{
+  margin-left:5px;
+}
+.balance-comparison.up .comparison-percent{
   color:#B9F2A5;
 }
-.balance-comparison.down .comparison-value{
+.balance-comparison.down .comparison-percent{
   color:#FFB8C3;
 }
-.balance-comparison.neutral .comparison-value{
+.balance-comparison.neutral .comparison-percent{
   color:#BDE7E8;
+}
+.balance-comparison[hidden]{
+  display:none;
 }
 .summary-card{
   margin-top:39px;
@@ -680,7 +686,7 @@ body::-webkit-scrollbar{
       <section class="balance">
         <div class="balance-label">Balance</div>
         <div class="balance-value" id="balanceValue">฿0.00</div>
-        <div class="balance-comparison" id="balanceComparison"> </div>
+        <div class="balance-comparison" id="balanceComparison" hidden></div>
       </section>
       <section class="summary-card" aria-label="Summary">
         <div class="donut-wrap">
@@ -827,6 +833,7 @@ let expenseDonutChart = null;
 async function fetchOverviewData() {
   const requestId = ++fetchRequestId;
   renderHighlightsState('loading');
+    document.getElementById('balanceComparison').hidden = true;
   const year = selected.getFullYear();
   const month = selected.getMonth();
   const currentStart = new Date(year, month, 1);
@@ -1004,6 +1011,7 @@ function getBalance(entries) {
     1
   );
   element.className = 'balance-comparison neutral';
+    element.hidden = false;
   if (selectedMonth > currentMonth) {
     element.textContent = 'Upcoming';
     return;
@@ -1037,22 +1045,24 @@ function getBalance(entries) {
       ? `−${formatBaht(difference)}`
       : formatBaht(0);
   const percentValue = document.createElement('span');
-    percentValue.className = 'comparison-value';
+    percentValue.className = 'comparison-percent';
     percentValue.textContent = percentText;
-  const label = document.createTextNode(' vs Previous Month (');
-  const amountValue = document.createElement('span');
-    amountValue.className = 'comparison-value';
-    amountValue.textContent = amountText;
-  const close = document.createTextNode(')');
-    element.replaceChildren(
-      percentValue,
-      label,
-      amountValue,
-      close
+  const label = document.createElement('span');
+    label.className = 'comparison-label';
+    label.textContent = 'vs Previous Month (';
+  const amountTextNode = document.createTextNode(
+    `${amountText})`
   );
-  if (difference > 0) {
+  element.replaceChildren(
+    percentValue,
+    label,
+    amountTextNode
+  );
+    if (difference > 0) {
+    element.classList.remove('neutral');
     element.classList.add('up');
   } else if (difference < 0) {
+    element.classList.remove('neutral');
     element.classList.add('down');
   }
 }

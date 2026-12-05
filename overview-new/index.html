@@ -193,23 +193,38 @@ h1{
 }
 .balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
 .balance-comparison{
-  margin-top:8px;
-  min-height:20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:15px;
+  min-height:34px;
+  padding:7px 13px;
+  border-radius:20px;
+  background:rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:
+    0 4px 14px rgba(0,35,40,.08),
+    inset 0 1px 0 rgba(255,255,255,.12);
   font-size:12px;
   line-height:1.5;
-  font-weight:700;
-  color:rgba(255,255,255,.9);
+  font-weight:750;
+  color:rgba(255,255,255,.78);
   text-align:center;
   font-variant-numeric:tabular-nums;
 }
-.balance-comparison.up{
-  color:#E7F5D8;
+.balance-comparison .comparison-value{
+  font-weight:850;
 }
-.balance-comparison.down{
-  color:#FFE1E6;
+.balance-comparison.up .comparison-value{
+  color:#B9F2A5;
 }
-.balance-comparison.neutral{
-  color:rgba(255,255,255,.72);
+.balance-comparison.down .comparison-value{
+  color:#FFB8C3;
+}
+.balance-comparison.neutral .comparison-value{
+  color:#BDE7E8;
 }
 .summary-card{
   margin-top:39px;
@@ -667,9 +682,7 @@ body::-webkit-scrollbar{
       <section class="balance">
         <div class="balance-label">Balance</div>
         <div class="balance-value" id="balanceValue">฿0.00</div>
-        <div class="balance-comparison" id="balanceComparison">
-          —
-        </div>
+        <div class="balance-comparison" id="balanceComparison"> </div>
       </section>
       <section class="summary-card" aria-label="Summary">
         <div class="donut-wrap">

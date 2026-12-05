@@ -240,6 +240,17 @@ h1{
 .balance-comparison[hidden]{
   display:none;
 }
+.balance-comparison.is-loading{
+  opacity:.65;
+  min-height:34px;
+}
+.summary-card.is-loading .donut-chart{
+  opacity:.25;
+  transition:opacity .2s ease;
+}
+.summary-card .donut-chart{
+  transition:opacity .2s ease;
+}
 .summary-card{
   margin-top:39px;
   min-height:205px;
@@ -708,7 +719,7 @@ body::-webkit-scrollbar{
       <section class="balance">
         <div class="balance-label">Balance</div>
         <div class="balance-value" id="balanceValue">฿0.00</div>
-        <div class="balance-comparison" id="balanceComparison" hidden></div>
+        <div class="balance-comparison" id="balanceComparison"></div>
       </section>
         <section id="entriesPage" hidden>
     </section>
@@ -854,10 +865,23 @@ let fetchRequestId = 0;
 let currentEntries = [];
 let previousEntries = [];
 let expenseDonutChart = null;
+function setOverviewLoadingState() {
+  const summary = document.getElementById('overviewSummary');
+  const comparison = document.getElementById('balanceComparison');
+  document.getElementById('balanceValue').textContent = 'Loading...';
+  document.getElementById('incomeValue').textContent = 'Loading...';
+  document.getElementById('expenseValue').textContent = 'Loading...';
+  document.getElementById('deductionValue').textContent = 'Loading...';
+  document.getElementById('expensePercent').textContent = 'Loading...';
+  summary.classList.add('is-loading');
+  comparison.hidden = false;
+  comparison.className = 'balance-comparison is-loading';
+  comparison.textContent = 'Updating...';
+}
 async function fetchOverviewData() {
   const requestId = ++fetchRequestId;
   renderHighlightsState('loading');
-    document.getElementById('balanceComparison').hidden = true;
+  setOverviewLoadingState();
   const year = selected.getFullYear();
   const month = selected.getMonth();
   const currentStart = new Date(year, month, 1);
@@ -891,11 +915,17 @@ async function fetchOverviewData() {
     renderOverviewSummary(currentEntries);
     renderBalanceComparison(currentEntries, previousEntries);
     renderHighlights(currentEntries, previousEntries);
+    document.getElementById('overviewSummary').classList.remove('is-loading');
   } catch (error) {
     if (requestId !== fetchRequestId) return;
     console.error('Supabase fetch error:', error);
     showToast('Unable to load financial data');
     renderHighlightsState('error');
+    document.getElementById('overviewSummary').classList.remove('is-loading');
+    const comparison = document.getElementById('balanceComparison');
+    comparison.className = 'balance-comparison neutral';
+    comparison.hidden = false;
+    comparison.textContent = 'Unable to update';
   }
 }
 function renderOverviewSummary(entries) {

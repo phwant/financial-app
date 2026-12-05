@@ -439,9 +439,15 @@ h1{
   border-radius:25px;
 }
 .nav-item svg{
-  width:20px;
-  height:20px;
+  width:22px;
+  height:22px;
   stroke-width:2.1;
+}
+.nav-item span{
+  display:none;
+}
+.nav-item{
+  gap:0;
 }
 .nav-item.active{
   color:var(--color-accent-light);
@@ -674,7 +680,8 @@ body::-webkit-scrollbar{
       </section>
     </div>
     <nav class="bottom-nav" aria-label="Main Navigation">
-      <button class="nav-item active" type="button" aria-current="page">
+      <button class="nav-item active" type="button"
+        aria-label="Overview" aria-current="page">
         <i data-lucide="house"></i>
         <span>Overview</span>
       </button>
@@ -683,10 +690,10 @@ body::-webkit-scrollbar{
         <span>Entries</span>
       </button>
       <button class="nav-add" type="button" id="addButton" aria-label="Add Entry">
-        <i data-lucide="settings">plus</i>
+        <i data-lucide="plus"></i>
       </button>
       <button class="nav-item" type="button" disabled aria-label="Insights">
-        <i data-lucide="settings">chart-no-axes-combined</i>
+        <i data-lucide="chart-no-axes-combined"></i>
         <span>Insights</span>
       </button>
       <button class="nav-item" type="button" disabled aria-label="Settings">
@@ -1279,6 +1286,7 @@ document.getElementById('addButton').addEventListener('click', () => {
 document.getElementById('allButton').addEventListener('click', () => {
   showToast('All Entries will be available in a future update');
 });
+lucide.createIcons();
 renderPeriod();
 fetchOverviewData();
 renderGreeting();

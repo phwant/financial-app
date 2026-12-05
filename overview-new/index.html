@@ -654,7 +654,7 @@ body::-webkit-scrollbar{
         Phuwanat
       </button>
     </div>
-    <h1>Overview</h1>
+    <h1 id="pageTitle">Overview</h1>
   </div>
   <button class="profile-button" id="profileButton"
     type="button" aria-label="Change profile photo">
@@ -705,7 +705,21 @@ body::-webkit-scrollbar{
         <div class="balance-value" id="balanceValue">฿0.00</div>
         <div class="balance-comparison" id="balanceComparison" hidden></div>
       </section>
-      <section class="summary-card" aria-label="Summary">
+        <section id="entriesPage" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>All Entries</h2>
+        </div>
+      </div>
+      <div class="empty-card">
+        <i data-lucide="clipboard-list" class="empty-icon"></i>
+        <div class="empty-title">Entries</div>
+        <div class="empty-description">
+          Entries page layout will be added here.
+        </div>
+      </div>
+    </section>
+      <section class="summary-card" id="overviewSummary" aria-label="Summary">
         <div class="donut-wrap">
           <div id="expenseDonut" class="donut-chart"></div>
           <div class="donut-inner">
@@ -720,7 +734,7 @@ body::-webkit-scrollbar{
         </div>
       </section>
 
-      <section class="highlights">
+      <section class="highlights" id="overviewHighlights">
         <div class="section-heading">
           <div>
             <h2>Highlights</h2>
@@ -737,11 +751,11 @@ body::-webkit-scrollbar{
     </div>
     <nav class="bottom-nav" aria-label="Main Navigation">
       <button class="nav-item active" type="button"
-        aria-label="Overview" aria-current="page">
+        id="overviewNav" aria-label="Overview" aria-current="page">
         <i data-lucide="house"></i>
         <span>Overview</span>
       </button>
-      <button class="nav-item" type="button" disabled aria-label="Entries">
+      <button class="nav-item" type="button" id="entriesNav" aria-label="Entries">
         <i data-lucide="layout-list"></i>
         <span>Entries</span>
       </button>
@@ -1429,14 +1443,44 @@ function renderGreeting() {
 document.getElementById('addButton').addEventListener('click', () => {
   showToast('Add Entry will be available in a future update');
 });
-document.getElementById('allButton').addEventListener('click', () => {
-  showToast('All Entries will be available in a future update');
-});
-lucide.createIcons();
-renderPeriod();
-fetchOverviewData();
-renderGreeting();
-setInterval(renderGreeting, 60000);
+function showPage(page) {
+  const isOverview = page === 'overview';
+  document.getElementById('pageTitle').textContent =
+    isOverview ? 'Overview' : 'Entries';
+  document.getElementById('overviewSummary').hidden =
+    !isOverview;
+  document.getElementById('overviewHighlights').hidden =
+    !isOverview;
+  document.getElementById('entriesPage').hidden =
+    isOverview;
+  document.getElementById('overviewNav').classList.toggle(
+    'active', isOverview
+  );
+  document.getElementById('entriesNav').classList.toggle(
+    'active', !isOverview
+  );
+  document.getElementById('overviewNav').setAttribute(
+    'aria-current', isOverview ? 'page' : 'false'
+  );
+  document.getElementById('entriesNav').setAttribute(
+    'aria-current', isOverview ? 'false' : 'page'
+  );
+  window.scrollTo(0, 0);
+  }
+  document.getElementById('overviewNav').addEventListener(
+    'click', () => showPage('overview')
+  );
+  document.getElementById('entriesNav').addEventListener(
+    'click', () => showPage('entries')
+  );
+  document.getElementById('allButton').addEventListener(
+    'click', () => showPage('entries')
+  );
+  lucide.createIcons();
+  renderPeriod();
+  fetchOverviewData();
+  renderGreeting();
+  setInterval(renderGreeting, 60000);
   </script>
 </body>
 </html>

@@ -876,7 +876,7 @@ const ringExpense = income > 0
 const remainingIncome = Math.max(income - ringExpense, 0);
 const expenseColor = getComputedStyle(document.documentElement)
   .getPropertyValue('--expense').trim();
-const paleIncome = '#82966F';
+const paleIncome = '#A7CC7D';
 const neutralColor = '#BFC9CC';
 const hasEntries = entries.length > 0;
 const hasIncome = income > 0;
@@ -892,6 +892,13 @@ const donutColors = !hasIncome
   : isFullRing
     ? [hasExpense ? expenseColor : paleIncome]
     : [expenseColor, paleIncome];
+
+const donutOpacity = !hasIncome
+  ? [hasEntries ? 1 : 0.4]
+  : isFullRing
+    ? [hasExpense ? 1 : 0.55]
+    : [1, 0.55];
+
 const donutOptions = {
   chart: {
     type: 'donut',
@@ -904,7 +911,7 @@ const donutOptions = {
     colors: donutColors,
     fill: {
       type: 'solid',
-      opacity: hasEntries ? 1 : 0.4
+      opacity: donutOpacity
     },
     plotOptions: {
     pie: {

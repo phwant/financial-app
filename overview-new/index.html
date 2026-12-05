@@ -204,9 +204,7 @@ h1{
   -webkit-backdrop-filter:blur(24px);
   backdrop-filter:blur(24px);
   border:1px solid rgba(255,255,255,.24);
-  box-shadow:
-    0 4px 14px rgba(0,35,40,.08),
-    inset 0 1px 0 rgba(255,255,255,.12);
+  box-shadow:0 4px 14px rgba(0,35,40,.08);
   font-size:12px;
   line-height:1.5;
   font-weight:750;
@@ -1038,8 +1036,20 @@ function getBalance(entries) {
     : difference < 0
       ? `−${formatBaht(difference)}`
       : formatBaht(0);
-  element.textContent =
-    `${percentText} vs Previous Month (${amountText})`;
+  const percentValue = document.createElement('span');
+    percentValue.className = 'comparison-value';
+    percentValue.textContent = percentText;
+  const label = document.createTextNode(' vs Previous Month (');
+  const amountValue = document.createElement('span');
+    amountValue.className = 'comparison-value';
+    amountValue.textContent = amountText;
+  const close = document.createTextNode(')');
+    element.replaceChildren(
+      percentValue,
+      label,
+      amountValue,
+      close
+  );
   if (difference > 0) {
     element.classList.add('up');
   } else if (difference < 0) {

@@ -847,6 +847,7 @@ async function fetchOverviewData() {
     currentEntries = currentResult.data || [];
     previousEntries = previousResult.data || [];
     renderOverviewSummary(currentEntries);
+    renderBalanceComparison(currentEntries, previousEntries);
     renderHighlights(currentEntries, previousEntries);
   } catch (error) {
     if (requestId !== fetchRequestId) return;
@@ -963,6 +964,73 @@ if (!expenseDonutChart) {
     plotOptions: donutOptions.plotOptions
   }, false, false);
   expenseDonutChart.updateSeries(donutOptions.series);
+  }
+}
+function renderBalanceComparison(current, previous) {
+  const element = document.getElementById('balanceComparison');
+function getBalance(entries) {
+    let income = 0;
+    let expense = 0;
+    entries.forEach(item => {
+      const amount = Number(item.amount) || 0;
+      const type = String(item.financial_type || '').toLowerCase();
+      if (type === 'income') income += amount;
+      else if (type === 'expense') expense += amount;
+    });
+    return income - expense;
+  }
+  function formatBaht(value) {
+    return '฿' + Math.abs(value).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+  const now = new Date();
+  const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const selectedMonth = new Date(
+    selected.getFullYear(),
+    selected.getMonth(),
+    1
+  );
+  element.className = 'balance-comparison neutral';
+  if (selectedMonth > currentMonth) {
+    element.textContent = 'Upcoming';
+    return;
+  }
+  if (current.length === 0) {
+    element.textContent = 'No Data';
+    return;
+  }
+  if (previous.length === 0) {
+    element.textContent = 'No Previous Month Data';
+    return;
+  }
+  const currentBalance = getBalance(current);
+  const previousBalance = getBalance(previous);
+  if (previousBalance === 0) {
+    element.textContent = 'No Previous Month Data';
+    return;
+  }
+  const difference = currentBalance - previousBalance;
+  const percent = Math.round(
+    (difference / Math.abs(previousBalance)) * 100
+  );
+  const percentText = percent > 0
+    ? `+${percent}%`
+    : percent < 0
+      ? `−${Math.abs(percent)}%`
+      : '0%';
+  const amountText = difference > 0
+    ? `+${formatBaht(difference)}`
+    : difference < 0
+      ? `−${formatBaht(difference)}`
+      : formatBaht(0);
+  element.textContent =
+    `${percentText} vs Previous Month (${amountText})`;
+  if (difference > 0) {
+    element.classList.add('up');
+  } else if (difference < 0) {
+    element.classList.add('down');
   }
 }
 function renderHighlightsState(state) {

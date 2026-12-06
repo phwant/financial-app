@@ -714,20 +714,23 @@ body::-webkit-scrollbar{
 }
 .nav-layer{
   position:fixed;
-  left:50%;
+  left:0;
+  right:0;
   bottom:calc(env(safe-area-inset-bottom) + 20px);
-  transform:translateX(-50%);
+  width:100%;
+  z-index:900;
   display:flex;
   align-items:center;
   justify-content:center;
-  z-index:900;
   pointer-events:none;
 }
 .nav-layer .bottom-nav{
   position:relative;
   left:auto;
+  right:auto;
   bottom:auto;
   transform:none;
+  width:min(calc(100% - 64px),410px);
   pointer-events:auto;
 }
 @media(min-width:600px){

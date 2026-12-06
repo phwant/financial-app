@@ -758,6 +758,22 @@ body::-webkit-scrollbar{
 html.modal-open .app{
   overflow:hidden;
 }
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: linear-gradient(
+    157deg,
+    #9BCB43 0%,
+    #83B638 37%,
+    #567C2A 100%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
   </style>
 </head>
 <body>

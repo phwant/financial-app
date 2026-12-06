@@ -270,7 +270,6 @@ h1{
   white-space:nowrap;
 }
 .summary-card.is-loading .total-value{
-  font-size:12px;
   opacity:.45;
 }
 .summary-card.is-loading .donut-caption{
@@ -295,7 +294,6 @@ h1{
   display:none;
 }
 .summary-card.is-error .total-value{
-  font-size:12px;
   opacity:.55;
 }
 .balance-comparison.error{
@@ -717,7 +715,12 @@ body::-webkit-scrollbar{
   width:0;
   height:0;
 }
-@media(min-width:600px){.app{box-shadow:0 0 40px rgba(10,70,75,.08);min-height:100svh}.bottom-nav{position:absolute}}
+@media(min-width:600px){
+  .app{
+    box-shadow:0 0 40px rgba(10,70,75,.08);
+    min-height:100svh;
+  }
+}
 @media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:104px;height:104px;flex-basis:104px}.donut-inner{width:76px;height:76px}.balance-value{font-size:43px}}
   </style>
 </head>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#83B638">
+  <meta name="theme-color" content="#9BCB43">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,49 +12,35 @@
   <title>Overview | Financial App</title>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-    :root {
-      --color-accent: #9BCB43;
-      --color-accent-dark: #6F962F;
-      --color-accent-light: #B2D96A;
-      --color-background: #202522;
-      --color-surface: #252B27;
-      --color-text: #173e49;
-      --color-text-muted: #72919a;
-      --color-white: #fff;
-      --income: #82C879;
-      --expense: #E77F91;
-      --deduct: #efa64c;
+  <style>
+    :root{
+      --color-accent:#9BCB43;
+      --color-accent-dark:#6F962F;
+      --color-accent-light:#B2D96A;
+      --color-background:#202522;
+      --color-surface:#252B27;
+      --color-text:#173e49;
+      --color-text-muted:#72919a;
+      --color-white:#fff;
+      --income:#82C879;
+      --expense:#E77F91;
+      --deduct:#efa64c;
     }
     *{box-sizing:border-box}
-
-html,
-body{
-  width:100%;
-  min-height:100dvh;
-  margin:0;
-  overflow-x:clip;
-  font-family:"Inter","Noto Sans Thai",sans-serif;
-  color:var(--color-text);
-  background: #202522;
-}
-button{font:inherit}
-.app{
-  position:relative;
-  width:100%;
-  max-width:520px;
-  min-height:100dvh;
-  margin:0 auto;
-  overflow:visible;
-  background:var(--color-background);
-  padding-bottom:calc(140px + env(safe-area-inset-bottom));
-}
+    html,body{
+      margin:0;
+      min-height:100%;
+      font-family:"Inter","Noto Sans Thai",sans-serif;
+      color:var(--color-text);
+      background:var(--color-background);
+    }
+    body{min-height:100svh}
+    button{font:inherit}
+    .app{position:relative;min-height:100svh;max-width:520px;margin:0 auto;overflow:hidden;background:var(--color-background);padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 .hero{
-  height:calc(410px + env(safe-area-inset-top));
+  height:455px;
   position:absolute;
-  top:calc(-1 * env(safe-area-inset-top));
-  left:0;
-  right:0;
+  inset:0 0 auto;
   z-index:0;
   background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
   border-radius:0 0 48% 8% / 0 0 13% 7%;
@@ -209,15 +195,7 @@ h1{
 .year-part{
   min-width:48px;
 }
-.balance{
-  text-align:center;
-  color:#fff;
-  margin-top:25px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:14px;
-}
+.balance{text-align:center;color:#fff;margin-top:25px}
 .balance-label{
   font-size:18px;
   font-weight:800;
@@ -228,7 +206,7 @@ h1{
   line-height:1.22;
   font-weight:800;
   letter-spacing:-1.4px;
-  margin-top:0px;
+  margin-top:4px;
   height:58px;
   display:flex;
   align-items:center;
@@ -243,14 +221,19 @@ h1{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  margin-top:0px;
+  margin-top:15px;
   min-height:34px;
   padding:7px 13px;
   border-radius:20px;
+    background:rgba(7,45,50,.12);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 8px 25px rgba(0,35,40,.10);
   font-size:12px;
   line-height:1.5;
   font-weight:750;
-  color:#fff;
+  color:rgba(255,255,255,.78);
   text-align:center;
   font-variant-numeric:tabular-nums;
 }
@@ -544,95 +527,88 @@ h1{
 .highlight-card:has(.highlight-icon.deduction) .highlight-amount{
   color:var(--deduct);
 }
-.floating-actions-group {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  padding-bottom: max(4px, calc(env(safe-area-inset-bottom) - 8px));
-  background: rgba(32, 37, 34, 0.92);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.bottom-nav {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: center;
-  padding: 4px 8px 2px;
+.bottom-nav{
+  position:relative;
+  z-index:5;
+  width:min(calc(100% - 64px),410px);
+  height:62px;
+  padding:5px 8px;
+  background:rgba(205,218,207,.18);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:32px;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  align-items:center;
+  box-shadow:0 5px 20px rgba(0,0,0,.14);
 }
 .nav-item{
   position:relative;
-  height:50px;
+  height:52px;
   width:100%;
-  max-width:none;
-  justify-self:stretch;
+  max-width:74px;
+  justify-self:center;
   border:0;
   background:transparent;
-  color:rgba(255,255,255,.66);
+  color:rgba(255,255,255,.78);
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content: flex-end;
-  padding-bottom: 4px;
-  gap:2px;
+  justify-content:center;
+  gap:0;
   font-size:10px;
-  font-weight:600;
-  padding:0 0 1px;
+  font-weight:700;
+  padding:4px 0;
   min-width:0;
-  border-radius:14px;
+  border-radius:25px;
   transform:none;
-  -webkit-tap-highlight-color:transparent;
 }
 .nav-item svg{
   display:block;
   flex-shrink:0;
-  width:21px;
-  height:21px;
-  stroke-width:2;
+  width:22px;
+  height:22px;
+  stroke-width:2.1;
 }
 .nav-item span{
-  display:block;
-  line-height:1.2;
-  white-space:nowrap;
+  display:none;
+}
+.nav-item{
+  gap:0;
 }
 .nav-item.active{
-  color:var(--color-accent);
-  background:transparent;
+  color:#C5D0C4;
+  background:rgba(25,32,28,.22);
   border:0;
-  box-shadow:none;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.05),
+    0 1px 4px rgba(0,0,0,.04);
 }
-
 .nav-item:disabled{
-  opacity:.48;
+  opacity:1;
 }
 .nav-add{
-  width:48px;
-  height:48px;
+  width:50px;
+  height:50px;
   border:0;
-  border-radius:16px;
+  border-radius:50%;
   background:var(--color-accent);
   color:#202522;
   display:grid;
   place-items:center;
   justify-self:center;
   align-self:center;
-  margin-top:0;
-  box-shadow:0 5px 14px rgba(0,0,0,.24);
-  -webkit-tap-highlight-color:transparent;
+  margin:0;
+  box-shadow:0 3px 12px rgba(0,0,0,.12);
 }
 .nav-add svg{
-  width:26px;
-  height:26px;
-  stroke-width:2.5;
+  width:24px;
+  height:24px;
+  stroke-width:2.3;
 }
-
-.toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+    .toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
 .crop-modal{
   position:fixed;
   inset:0;
@@ -729,11 +705,31 @@ body{
   scrollbar-width:none;
   -ms-overflow-style:none;
 }
+
 html::-webkit-scrollbar,
 body::-webkit-scrollbar{
   display:none;
   width:0;
   height:0;
+}
+.floating-actions-group{
+  position:fixed;
+  left:50%;
+  top:calc(100dvh - 82px - env(safe-area-inset-bottom));
+  bottom:auto;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:900;
+}
+.floating-actions-group .bottom-nav{
+  position:relative;
+  left:auto;
+  right:auto;
+  bottom:auto;
+  transform:none;
+  width:min(calc(100vw - 64px),410px);
 }
 @media(min-width:600px){
   .app{
@@ -753,6 +749,9 @@ body::-webkit-scrollbar{
   }
 }
 @media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:104px;height:104px;flex-basis:104px}.donut-inner{width:76px;height:76px}.balance-value{font-size:43px}}
+#entriesPage:not([hidden]){
+  min-height:60vh;
+}
   </style>
 </head>
 <body>
@@ -850,8 +849,7 @@ body::-webkit-scrollbar{
        <div class="highlight-list" id="highlightsList" hidden></div>
       </section>
     </div>
-  </main>
-  <div class="crop-modal" id="cropModal" hidden>
+    <div class="crop-modal" id="cropModal" hidden>
   <div class="crop-panel">
     <div class="crop-header">
       <h2>Adjust Profile Photo</h2>
@@ -869,6 +867,7 @@ body::-webkit-scrollbar{
   </div>
   </div>
     <div class="toast" id="toast" role="status"></div>
+  </main>
 <div class="floating-actions-group">
   <nav class="bottom-nav" aria-label="Main Navigation">
     <button class="nav-item active" type="button"
@@ -1588,33 +1587,30 @@ document.getElementById('addButton').addEventListener('click', () => {
   showToast('Add Entry will be available in a future update');
 });
 function showPage(page) {
-  if (page !== 'overview' && page !== 'entries') return;
-  const entriesPage = document.getElementById('entriesPage');
-  const currentPage = entriesPage.hidden
-    ? 'overview'
-    : 'entries';
-  if (page === currentPage) return;
   const isOverview = page === 'overview';
-  const overviewNav = document.getElementById('overviewNav');
-  const entriesNav = document.getElementById('entriesNav');
   document.getElementById('pageTitle').textContent =
     isOverview ? 'Overview' : 'Entries';
   document.getElementById('overviewSummary').hidden =
     !isOverview;
   document.getElementById('overviewHighlights').hidden =
     !isOverview;
-  entriesPage.hidden = isOverview;
-  overviewNav.classList.toggle('active', isOverview);
-  entriesNav.classList.toggle('active', !isOverview);
-  overviewNav.setAttribute(
-    'aria-current',
-    isOverview ? 'page' : 'false'
+  document.getElementById('entriesPage').hidden =
+    isOverview;
+  document.getElementById('overviewNav').classList.toggle(
+    'active', isOverview
   );
-  entriesNav.setAttribute(
-    'aria-current',
-    isOverview ? 'false' : 'page'
+  document.getElementById('entriesNav').classList.toggle(
+    'active', !isOverview
   );
-  window.scrollTo(0, 0);
+  document.getElementById('overviewNav').setAttribute(
+    'aria-current', isOverview ? 'page' : 'false'
+  );
+    document.getElementById('entriesNav').setAttribute(
+    'aria-current', isOverview ? 'false' : 'page'
+  );
+  requestAnimationFrame(() => {
+    document.body.offsetHeight;
+  });
 }
   document.getElementById('overviewNav').addEventListener(
     'click', () => showPage('overview')

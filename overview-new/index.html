@@ -528,7 +528,7 @@ h1{
   color:var(--deduct);
 }
 .bottom-nav{
-  position:fixed;
+  position:absolute;
   z-index:5;
   left:50%;
   bottom:calc(12px + env(safe-area-inset-bottom));
@@ -715,10 +715,32 @@ body::-webkit-scrollbar{
   width:0;
   height:0;
 }
+.nav-layer{
+  position:fixed;
+  inset:0;
+  z-index:5;
+  pointer-events:none;
+}
+
+.nav-layer .bottom-nav{
+  position:absolute;
+  pointer-events:auto;
+}
 @media(min-width:600px){
   .app{
     box-shadow:0 0 40px rgba(10,70,75,.08);
     min-height:100svh;
+  }
+}
+@media(orientation:landscape) and (min-width:600px){
+  .app{
+    width:100%;
+    max-width:none;
+    min-height:100svh;
+  }
+  .content{
+    width:100%;
+    max-width:none;
   }
 }
 @media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:104px;height:104px;flex-basis:104px}.donut-inner{width:76px;height:76px}.balance-value{font-size:43px}}
@@ -819,7 +841,6 @@ body::-webkit-scrollbar{
        <div class="highlight-list" id="highlightsList" hidden></div>
       </section>
     </div>
-    
     <div class="crop-modal" id="cropModal" hidden>
   <div class="crop-panel">
     <div class="crop-header">
@@ -839,28 +860,30 @@ body::-webkit-scrollbar{
   </div>
     <div class="toast" id="toast" role="status"></div>
   </main>
+<div class="nav-layer">
   <nav class="bottom-nav" aria-label="Main Navigation">
-      <button class="nav-item active" type="button"
-        id="overviewNav" aria-label="Overview" aria-current="page">
-        <i data-lucide="house"></i>
-        <span>Overview</span>
-      </button>
-      <button class="nav-item" type="button" id="entriesNav" aria-label="Entries">
-        <i data-lucide="layout-list"></i>
-        <span>Entries</span>
-      </button>
-      <button class="nav-add" type="button" id="addButton" aria-label="Add Entry">
-        <i data-lucide="plus"></i>
-      </button>
-      <button class="nav-item" type="button" disabled aria-label="Insights">
-        <i data-lucide="chart-no-axes-combined"></i>
-        <span>Insights</span>
-      </button>
-      <button class="nav-item" type="button" disabled aria-label="Settings">
-        <i data-lucide="settings"></i>
-        <span>Settings</span>
-      </button>
-    </nav>
+    <button class="nav-item active" type="button"
+      id="overviewNav" aria-label="Overview" aria-current="page">
+      <i data-lucide="house"></i>
+      <span>Overview</span>
+    </button>
+    <button class="nav-item" type="button" id="entriesNav" aria-label="Entries">
+      <i data-lucide="layout-list"></i>
+      <span>Entries</span>
+    </button>
+    <button class="nav-add" type="button" id="addButton" aria-label="Add Entry">
+      <i data-lucide="plus"></i>
+    </button>
+    <button class="nav-item" type="button" disabled aria-label="Insights">
+      <i data-lucide="chart-no-axes-combined"></i>
+      <span>Insights</span>
+    </button>
+    <button class="nav-item" type="button" disabled aria-label="Settings">
+      <i data-lucide="settings"></i>
+      <span>Settings</span>
+    </button>
+  </nav>
+</div>
  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
 const SUPABASE_URL = "https://hsxgbjrizttwyxyvugbz.supabase.co";

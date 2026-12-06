@@ -528,11 +528,8 @@ h1{
   color:var(--deduct);
 }
 .bottom-nav{
-  position:absolute;
+  position:relative;
   z-index:5;
-  left:50%;
-  bottom:calc(12px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);
   width:min(calc(100% - 64px),410px);
   height:62px;
   padding:5px 8px;
@@ -719,11 +716,18 @@ body::-webkit-scrollbar{
   position:fixed;
   inset:0;
   z-index:5;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom));
   pointer-events:none;
 }
 
 .nav-layer .bottom-nav{
-  position:absolute;
+  position:relative;
+  left:auto;
+  bottom:auto;
+  transform:none;
   pointer-events:auto;
 }
 @media(min-width:600px){

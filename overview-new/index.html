@@ -33,7 +33,6 @@
       --deduct: #efa64c;
     }
     *{box-sizing:border-box}
-
 html,
 body {
   width: 100%;
@@ -42,9 +41,7 @@ body {
   overflow-x: hidden;
   font-family: "Inter", "Noto Sans Thai", sans-serif;
   color: var(--color-text);
-  background: var(--bg-gradient);
-  background-color: var(--bg-gradient);
-  background-attachment: fixed;
+  background: var(--color-background);
 }
 button{font:inherit}
 .app {
@@ -53,12 +50,8 @@ button{font:inherit}
   max-width: 520px;
   min-height: 100dvh;
   margin: 0 auto;
-  overflow:visible;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
+  overflow: visible;
   background: var(--bg-gradient);
-  background-color: var(--bg-gradient);
-  background-attachment: fixed;
   padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
 .hero{

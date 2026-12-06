@@ -27,6 +27,7 @@
       --deduct: #efa64c;
     }
     *{box-sizing:border-box}
+
 html,
 body{
   width:100%;
@@ -35,7 +36,19 @@ body{
   overflow-x:hidden;
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
-  background: var(--color-background);
+}
+html{
+  background:#202522;
+}
+body{
+  background:
+    linear-gradient(
+      157deg,
+      #9BCB43 0%,
+      #83B638 37%,
+      #567C2A 100%
+    ) top center / 100% 600px no-repeat,
+    #202522;
 }
 button{font:inherit}
 .app{

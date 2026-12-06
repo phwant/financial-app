@@ -546,29 +546,36 @@ h1{
   position:relative;
   z-index:5;
   width:100%;
-  height:38px;
+  height:50px;
   padding:0 8px;
+  background:transparent;
+  border:0;
+  border-radius:0;
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
   align-items:center;
+  box-shadow:none;
 }
 .nav-item{
   position:relative;
-  height:38px;
+  height:50px;
   width:100%;
+  max-width:none;
+  justify-self:stretch;
+  border:0;
+  background:transparent;
+  color:rgba(255,255,255,.66);
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:flex-end;
-  gap:1px;
-  font-size:9px;
+  gap:2px;
+  font-size:10px;
   font-weight:600;
-  padding:0;
+  padding:0 0 1px;
   min-width:0;
-  border:0;
   border-radius:14px;
-  background:transparent;
-  color:rgba(255,255,255,.66);
+  transform:none;
   -webkit-tap-highlight-color:transparent;
 }
 .nav-item svg{
@@ -725,7 +732,7 @@ body::-webkit-scrollbar{
   top:auto;
   transform:translateX(-50%);
   width:min(100%,520px);
-  padding:0 10px env(safe-area-inset-bottom);
+  padding:0 10px max(0px, calc(env(safe-area-inset-bottom) - 12px));
   display:block;
   z-index:900;
   background:rgba(32,37,34,.97);

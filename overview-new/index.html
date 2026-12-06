@@ -201,7 +201,18 @@ h1{
   font-weight:800;
   opacity:1;
 }
-.balance-value{font-size:47px;line-height:1.22;font-weight:800;letter-spacing:-1.4px;margin-top:4px}
+.balance-value{
+  font-size:47px;
+  line-height:1.22;
+  font-weight:800;
+  letter-spacing:-1.4px;
+  margin-top:4px
+}
+.balance.is-loading .balance-value{
+  font-size:34px;
+  opacity:.45;
+  letter-spacing:0;
+}
 .balance-comparison{
   display:inline-flex;
   align-items:center;
@@ -247,6 +258,19 @@ h1{
 .summary-card.is-loading .donut-chart{
   opacity:.25;
   transition:opacity .2s ease;
+}
+.summary-card.is-loading .donut-number{
+  font-size:9px;
+  font-weight:700;
+  opacity:.45;
+  white-space:nowrap;
+}
+.summary-card.is-loading .total-value{
+  font-size:12px;
+  opacity:.45;
+}
+.summary-card.is-loading .donut-caption{
+  display:none;
 }
 .summary-card .donut-chart{
   transition:opacity .2s ease;
@@ -867,6 +891,8 @@ let previousEntries = [];
 let expenseDonutChart = null;
 function setOverviewLoadingState() {
   const summary = document.getElementById('overviewSummary');
+  const balance = document.querySelector('.balance');
+  balance.classList.add('is-loading');
   const comparison = document.getElementById('balanceComparison');
   document.getElementById('balanceValue').textContent = 'Loading...';
   document.getElementById('incomeValue').textContent = 'Loading...';
@@ -915,6 +941,7 @@ async function fetchOverviewData() {
     renderOverviewSummary(currentEntries);
     renderBalanceComparison(currentEntries, previousEntries);
     renderHighlights(currentEntries, previousEntries);
+    document.querySelector('.balance').classList.remove('is-loading');
     document.getElementById('overviewSummary').classList.remove('is-loading');
   } catch (error) {
     if (requestId !== fetchRequestId) return;

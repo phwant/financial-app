@@ -18,12 +18,6 @@
       --color-accent-dark: #6F962F;
       --color-accent-light: #B2D96A;
       --color-background: #202522;
-      --bg-gradient: linear-gradient(
-        180deg,
-        #83B638 0%,
-        #404B44 50%,
-        #202522 100%
-      );
       --color-surface: #252B27;
       --color-text: #173e49;
       --color-text-muted: #72919a;
@@ -34,25 +28,25 @@
     }
     *{box-sizing:border-box}
 html,
-body {
-  width: 100%;
-  min-height: 100dvh;
-  margin: 0;
-  overflow-x: hidden;
-  font-family: "Inter", "Noto Sans Thai", sans-serif;
-  color: var(--color-text);
-  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
+body{
+  width:100%;
+  min-height:100dvh;
+  margin:0;
+  overflow-x:clip;
+  font-family:"Inter","Noto Sans Thai",sans-serif;
+  color:var(--color-text);
+  background: #202522;
 }
 button{font:inherit}
-.app {
-  position: relative;
-  width: 100%;
-  max-width: 520px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  overflow: visible;
-  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
-  padding-bottom: calc(140px + env(safe-area-inset-bottom));
+.app{
+  position:relative;
+  width:100%;
+  max-width:520px;
+  min-height:100dvh;
+  margin:0 auto;
+  overflow:visible;
+  background:var(--color-background);
+  padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
   height:calc(410px + env(safe-area-inset-top));
@@ -61,7 +55,7 @@ button{font:inherit}
   left:0;
   right:0;
   z-index:0;
-  background: var(--bg-gradient);
+  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
   border-radius:0 0 48% 8% / 0 0 13% 7%;
 }
     .hero:after{content:"";position:absolute;width:230px;height:120px;right:-105px;bottom:10px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-12deg)}
@@ -722,6 +716,10 @@ h1{
   font-weight:700;
   padding:14px;
   cursor:pointer;
+}
+html,
+body{
+  overscroll-behavior-y: none;
 }
 html.modal-open,
 body.modal-open{

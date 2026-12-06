@@ -1604,7 +1604,6 @@ function showPage(page) {
   document.getElementById('entriesNav').setAttribute(
     'aria-current', isOverview ? 'false' : 'page'
   );
-  window.scrollTo(0, 0);
   }
   document.getElementById('overviewNav').addEventListener(
     'click', () => showPage('overview')

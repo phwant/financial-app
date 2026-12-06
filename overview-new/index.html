@@ -13,18 +13,26 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-    :root{
-      --color-accent:#9BCB43;
-      --color-accent-dark:#6F962F;
-      --color-accent-light:#B2D96A;
-      --color-background:#202522;
-      --color-surface:#252B27;
-      --color-text:#173e49;
-      --color-text-muted:#72919a;
-      --color-white:#fff;
-      --income:#82C879;
-      --expense:#E77F91;
-      --deduct:#efa64c;
+    :root {
+      --color-accent: #9BCB43;
+      --color-accent-dark: #6F962F;
+      --color-accent-light: #B2D96A;
+      --color-background: #202522;
+      --bg-gradient: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #f3f4f6 10%,
+        #9ca3af 35%,
+        #4b5563 65%,
+        #202522 100%
+      );
+      --color-surface: #252B27;
+      --color-text: #173e49;
+      --color-text-muted: #72919a;
+      --color-white: #fff;
+      --income: #82C879;
+      --expense: #E77F91;
+      --deduct: #efa64c;
     }
     *{box-sizing:border-box}
 html,
@@ -35,7 +43,8 @@ body{
   overflow-x:hidden;
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
-  background:var(--color-background);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
 }
 button{font:inherit}
 .app{
@@ -48,7 +57,8 @@ button{font:inherit}
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-y:contain;
-  background:var(--color-background);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
 .hero{

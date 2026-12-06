@@ -18,6 +18,12 @@
       --color-accent-dark: #6F962F;
       --color-accent-light: #B2D96A;
       --color-background: #202522;
+      --bg-gradient: linear-gradient(
+        180deg,
+        #83B638 0%,
+        #404B44 50%,
+        #202522 100%
+      );
       --color-surface: #252B27;
       --color-text: #173e49;
       --color-text-muted: #72919a;
@@ -29,25 +35,30 @@
     *{box-sizing:border-box}
 
 html,
-body{
-  width:100%;
-  min-height:100dvh;
-  margin:0;
-  overflow-x:clip;
-  font-family:"Inter","Noto Sans Thai",sans-serif;
-  color:var(--color-text);
-  background: #202522;
+body {
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: "Inter", "Noto Sans Thai", sans-serif;
+  color: var(--color-text);
+  background-color: #202522;
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
 }
 button{font:inherit}
-.app{
-  position:relative;
-  width:100%;
-  max-width:520px;
-  min-height:100dvh;
-  margin:0 auto;
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
   overflow:visible;
-  background:var(--color-background);
-  padding-bottom:calc(140px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
   height:calc(410px + env(safe-area-inset-top));

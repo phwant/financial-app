@@ -18,6 +18,12 @@
       --color-accent-dark: #6F962F;
       --color-accent-light: #B2D96A;
       --color-background: #202522;
+      --bg-gradient: linear-gradient(
+        180deg,
+        #83B638 0%,
+        #404B44 50%,
+        #202522 100%
+      );
       --color-surface: #252B27;
       --color-text: #173e49;
       --color-text-muted: #72919a;
@@ -27,27 +33,26 @@
       --deduct: #efa64c;
     }
     *{box-sizing:border-box}
-
 html,
-body{
-  width:100%;
-  min-height:100dvh;
-  margin:0;
-  overflow-x:clip;
-  font-family:"Inter","Noto Sans Thai",sans-serif;
-  color:var(--color-text);
-  background: #202522;
+body {
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: "Inter", "Noto Sans Thai", sans-serif;
+  color: var(--color-text);
+  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
 }
 button{font:inherit}
-.app{
-  position:relative;
-  width:100%;
-  max-width:520px;
-  min-height:100dvh;
-  margin:0 auto;
-  overflow:visible;
-  background:var(--color-background);
-  padding-bottom:calc(140px + env(safe-area-inset-bottom));
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow: visible;
+  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
+  padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
   height:calc(410px + env(safe-area-inset-top));
@@ -56,7 +61,7 @@ button{font:inherit}
   left:0;
   right:0;
   z-index:0;
-  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
+  background: var(--bg-gradient);
   border-radius:0 0 48% 8% / 0 0 13% 7%;
 }
     .hero:after{content:"";position:absolute;width:230px;height:120px;right:-105px;bottom:10px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-12deg)}
@@ -718,10 +723,6 @@ h1{
   padding:14px;
   cursor:pointer;
 }
-html,
-body{
-  overscroll-behavior-y: none;
-}
 html.modal-open,
 body.modal-open{
   overflow:hidden;
@@ -822,7 +823,84 @@ body::-webkit-scrollbar{
         <div class="balance-value" id="balanceValue">฿0.00</div>
         <div class="balance-comparison" id="balanceComparison"></div>
       </section>
-        <section id="entriesPage" hidden>
+    <section id="entriesPage" hidden>
+      <div class="entries-panel">
+        <div class="entries-header">
+          <div>
+            <h2>All Entries</h2>
+            <p id="entriesSubtitle">Entries in the selected month</p>
+          </div>
+          <span class="entries-count" id="entriesCount">0 Entries</span>
+        </div>
+        <div class="entries-search-row">
+          <div class="entries-search">
+            <i data-lucide="search"></i>
+            <input
+              type="search"
+              id="entriesSearch"
+              placeholder="Search name or note"
+              autocomplete="off"
+            >
+            <button
+              type="button"
+              id="clearEntriesSearch"
+              aria-label="Clear search"
+              hidden
+            >
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="entries-filter-button"
+            id="entriesFilterButton"
+            aria-label="Filter entries"
+          >
+            <i data-lucide="sliders-horizontal"></i>
+          </button>
+        </div>
+        <div class="entries-categories" id="entriesCategories">
+          <button type="button"
+            class="entries-category active"
+            data-category="all">
+            <span>All</span>
+            <span class="category-count" id="countAll">0</span>
+          </button>
+          <button type="button"
+            class="entries-category"
+            data-category="income">
+            <span>Income</span>
+            <span class="category-count" id="countIncome">0</span>
+          </button>
+          <button type="button"
+            class="entries-category"
+            data-category="expense">
+            <span>Expense</span>
+            <span class="category-count" id="countExpense">0</span>
+          </button>
+          <button type="button"
+            class="entries-category"
+            data-category="deduction">
+            <span>Deduction</span>
+            <span class="category-count" id="countDeduction">0</span>
+          </button>
+        </div>
+        <div class="entries-list-header">
+          <h3>Entries</h3>
+          <button type="button"
+            class="entries-sort-button"
+            id="entriesSortButton">
+            <span id="entriesSortLabel">Highest Amount</span>
+            <i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <div id="entriesList" class="entries-list"></div>
+        <div id="entriesEmpty" class="entries-empty" hidden>
+          <i data-lucide="clipboard-list"></i>
+          <strong>No Entries Found</strong>
+          <span>Try changing your search or filters.</span>
+        </div>
+      </div>
     </section>
       <section class="summary-card" id="overviewSummary" aria-label="Summary">
         <div class="donut-wrap">

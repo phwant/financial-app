@@ -272,6 +272,41 @@ h1{
 .summary-card.is-loading .donut-caption{
   display:none;
 }
+.balance.is-error .balance-value{
+  font-size:20px;
+  opacity:.55;
+  letter-spacing:0;
+}
+.summary-card.is-error .donut-chart{
+  opacity:.15;
+  filter:grayscale(1);
+}
+.summary-card.is-error .donut-number{
+  font-size:10px;
+  font-weight:700;
+  opacity:.55;
+  white-space:nowrap;
+}
+.summary-card.is-error .donut-caption{
+  display:none;
+}
+.summary-card.is-error .total-value{
+  font-size:12px;
+  opacity:.55;
+}
+.balance-comparison.error{
+  opacity:.7;
+}
+.balance-comparison .retry-button{
+  background:none;
+  border:0;
+  padding:0;
+  color:#fff;
+  font:inherit;
+  font-weight:800;
+  text-decoration:underline;
+  cursor:pointer;
+}
 .summary-card .donut-chart{
   transition:opacity .2s ease;
 }
@@ -892,7 +927,9 @@ let expenseDonutChart = null;
 function setOverviewLoadingState() {
   const summary = document.getElementById('overviewSummary');
   const balance = document.querySelector('.balance');
+  balance.classList.remove('is-error');
   balance.classList.add('is-loading');
+  summary.classList.remove('is-error');
   const comparison = document.getElementById('balanceComparison');
   document.getElementById('balanceValue').textContent = 'Loading...';
   document.getElementById('incomeValue').textContent = 'Loading...';
@@ -943,16 +980,33 @@ async function fetchOverviewData() {
     renderHighlights(currentEntries, previousEntries);
     document.querySelector('.balance').classList.remove('is-loading');
     document.getElementById('overviewSummary').classList.remove('is-loading');
-  } catch (error) {
+    } catch (error) {
     if (requestId !== fetchRequestId) return;
     console.error('Supabase fetch error:', error);
     showToast('Unable to load financial data');
     renderHighlightsState('error');
-    document.getElementById('overviewSummary').classList.remove('is-loading');
+    const balance = document.querySelector('.balance');
+    const summary = document.getElementById('overviewSummary');
+    balance.classList.remove('is-loading');
+    balance.classList.add('is-error');
+    summary.classList.remove('is-loading');
+    summary.classList.add('is-error');
+    document.getElementById('balanceValue').textContent = 'Unable to load';
+    document.getElementById('incomeValue').textContent = 'Unable to load';
+    document.getElementById('expenseValue').textContent = 'Unable to load';
+    document.getElementById('deductionValue').textContent = 'Unable to load';
+    document.getElementById('expensePercent').textContent = 'Unable to load';
     const comparison = document.getElementById('balanceComparison');
-    comparison.className = 'balance-comparison neutral';
+    comparison.className = 'balance-comparison error';
     comparison.hidden = false;
-    comparison.textContent = 'Unable to update';
+    comparison.replaceChildren();
+    comparison.append('Unable to update · ');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'retry-button';
+    retry.textContent = 'Retry';
+    retry.addEventListener('click', fetchOverviewData);
+    comparison.appendChild(retry);
   }
 }
 function renderOverviewSummary(entries) {

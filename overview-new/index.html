@@ -1601,10 +1601,13 @@ function showPage(page) {
   document.getElementById('overviewNav').setAttribute(
     'aria-current', isOverview ? 'page' : 'false'
   );
-  document.getElementById('entriesNav').setAttribute(
+    document.getElementById('entriesNav').setAttribute(
     'aria-current', isOverview ? 'false' : 'page'
   );
-  }
+  requestAnimationFrame(() => {
+    document.body.offsetHeight;
+  });
+}
   document.getElementById('overviewNav').addEventListener(
     'click', () => showPage('overview')
   );

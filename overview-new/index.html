@@ -27,28 +27,15 @@
       --deduct: #efa64c;
     }
     *{box-sizing:border-box}
-
 html,
 body{
   width:100%;
   min-height:100dvh;
   margin:0;
-  overflow-x:hidden;
+  overflow-x:clip;
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
-}
-html{
   background:#202522;
-}
-body{
-  background:
-    linear-gradient(
-      157deg,
-      #9BCB43 0%,
-      #83B638 37%,
-      #567C2A 100%
-    ) top center / 100% 600px no-repeat,
-    #202522;
 }
 button{font:inherit}
 .app{
@@ -57,11 +44,8 @@ button{font:inherit}
   max-width:520px;
   min-height:100dvh;
   margin:0 auto;
-  overflow-x:hidden;
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
-  background: var(--color-background);
+  overflow:visible;
+  background:var(--color-background);
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
@@ -768,25 +752,6 @@ body::-webkit-scrollbar{
   }
 }
 @media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:104px;height:104px;flex-basis:104px}.donut-inner{width:76px;height:76px}.balance-value{font-size:43px}}
-html.modal-open .app{
-  overflow:hidden;
-}
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top);
-  background: linear-gradient(
-    157deg,
-    #9BCB43 0%,
-    #83B638 37%,
-    #567C2A 100%
-  );
-  z-index: 0;
-  pointer-events: none;
-}
   </style>
 </head>
 <body>
@@ -1623,7 +1588,6 @@ document.getElementById('addButton').addEventListener('click', () => {
 });
 function showPage(page) {
   if (page !== 'overview' && page !== 'entries') return;
-  const app = document.querySelector('.app');
   const entriesPage = document.getElementById('entriesPage');
   const currentPage = entriesPage.hidden
     ? 'overview'
@@ -1649,7 +1613,7 @@ function showPage(page) {
     'aria-current',
     isOverview ? 'false' : 'page'
   );
-  app.scrollTop = 0;
+  window.scrollTo(0, 0);
 }
   document.getElementById('overviewNav').addEventListener(
     'click', () => showPage('overview')

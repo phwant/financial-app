@@ -546,8 +546,8 @@ h1{
   position:relative;
   z-index:5;
   width:100%;
-  height:68px;
-  padding:4px 8px 2px;
+  height:50px;
+  padding:0 8px;
   background:transparent;
   border:0;
   border-radius:0;
@@ -558,7 +558,7 @@ h1{
 }
 .nav-item{
   position:relative;
-  height:58px;
+  height:50px;
   width:100%;
   max-width:none;
   justify-self:stretch;
@@ -568,11 +568,11 @@ h1{
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content:center;
-  gap:4px;
+  justify-content:flex-end;
+  gap:2px;
   font-size:10px;
   font-weight:600;
-  padding:5px 0;
+  padding:0 0 1px;
   min-width:0;
   border-radius:14px;
   transform:none;
@@ -732,7 +732,7 @@ body::-webkit-scrollbar{
   top:auto;
   transform:translateX(-50%);
   width:min(100%,520px);
-  padding:5px 10px calc(7px + env(safe-area-inset-bottom));
+  padding:0 10px calc(2px + env(safe-area-inset-bottom));
   display:block;
   z-index:900;
   background:rgba(32,37,34,.97);

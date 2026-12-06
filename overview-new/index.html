@@ -579,11 +579,9 @@ h1{
 }
 .nav-item.active{
   color:#C5D0C4;
-  background:rgba(25,32,28,.22);
+  background:rgba(25,32,28,.30);
   border:0;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.05),
-    0 1px 4px rgba(0,0,0,.04);
+  box-shadow:none;
 }
 .nav-item:disabled{
   opacity:1;
@@ -1588,6 +1586,8 @@ document.getElementById('addButton').addEventListener('click', () => {
 });
 function showPage(page) {
   const isOverview = page === 'overview';
+  const overviewNav = document.getElementById('overviewNav');
+  const entriesNav = document.getElementById('entriesNav');
   document.getElementById('pageTitle').textContent =
     isOverview ? 'Overview' : 'Entries';
   document.getElementById('overviewSummary').hidden =
@@ -1596,19 +1596,21 @@ function showPage(page) {
     !isOverview;
   document.getElementById('entriesPage').hidden =
     isOverview;
-  document.getElementById('overviewNav').classList.toggle(
-    'active', isOverview
+  overviewNav.classList.toggle('active', isOverview);
+  entriesNav.classList.toggle('active', !isOverview);
+  overviewNav.setAttribute(
+    'aria-current',
+    isOverview ? 'page' : 'false'
   );
-  document.getElementById('entriesNav').classList.toggle(
-    'active', !isOverview
-  );
-  document.getElementById('overviewNav').setAttribute(
-    'aria-current', isOverview ? 'page' : 'false'
-  );
-    document.getElementById('entriesNav').setAttribute(
-    'aria-current', isOverview ? 'false' : 'page'
+  entriesNav.setAttribute(
+    'aria-current',
+    isOverview ? 'false' : 'page'
   );
   requestAnimationFrame(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'auto'
+    });
     document.body.offsetHeight;
   });
 }

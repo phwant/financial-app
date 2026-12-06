@@ -712,26 +712,23 @@ body::-webkit-scrollbar{
   width:0;
   height:0;
 }
-.nav-layer{
+.floating-actions-group{
   position:fixed;
-  left:0;
-  right:0;
+  left:50%;
   bottom:calc(env(safe-area-inset-bottom) + 20px);
-  width:100%;
-  z-index:900;
+  transform:translateX(-50%);
   display:flex;
   align-items:center;
   justify-content:center;
-  pointer-events:none;
+  z-index:900;
 }
-.nav-layer .bottom-nav{
+.floating-actions-group .bottom-nav{
   position:relative;
   left:auto;
   right:auto;
   bottom:auto;
   transform:none;
-  width:min(calc(100% - 64px),410px);
-  pointer-events:auto;
+  width:min(calc(100vw - 64px),410px);
 }
 @media(min-width:600px){
   .app{
@@ -867,7 +864,7 @@ body::-webkit-scrollbar{
   </div>
     <div class="toast" id="toast" role="status"></div>
   </main>
-<div class="nav-layer">
+<div class="floating-actions-group">
   <nav class="bottom-nav" aria-label="Main Navigation">
     <button class="nav-item active" type="button"
       id="overviewNav" aria-label="Overview" aria-current="page">

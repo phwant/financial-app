@@ -41,15 +41,23 @@ html{
   background: #9BCB43;
 }
 body{
-  background: linear-gradient(
+  background: #202522;
+}
+body::before{
+  content:"";
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:env(safe-area-inset-top);
+  background:linear-gradient(
     157deg,
     #9BCB43 0%,
     #83B638 37%,
     #567C2A 100%
   );
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
+  pointer-events:none;
+  z-index:999;
 }
 button{font:inherit}
 .app{

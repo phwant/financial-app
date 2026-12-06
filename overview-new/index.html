@@ -1377,6 +1377,7 @@ async function fetchOverviewData() {
     renderOverviewSummary(currentEntries);
     renderBalanceComparison(currentEntries, previousEntries);
     renderHighlights(currentEntries, previousEntries);
+    renderEntries(currentEntries);
     document.querySelector('.balance').classList.remove('is-loading');
     document.getElementById('overviewSummary').classList.remove('is-loading');
     } catch (error) {
@@ -1617,6 +1618,87 @@ function renderHighlightsState(state) {
   const content = states[state] || states.empty;
   title.textContent = content[0];
   description.textContent = content[1];
+}
+function renderEntries(entries) {
+  const list = document.getElementById('entriesList');
+  const empty = document.getElementById('entriesEmpty');
+  const grouped = {
+    income: [],
+    expense: [],
+    deduction: []
+  };
+  entries.forEach(item => {
+    const type = String(item.financial_type || '').toLowerCase();
+    if (grouped[type]) {
+      grouped[type].push(item);
+    }
+  });
+  Object.values(grouped).forEach(items => {
+    items.sort((a, b) =>
+      Number(b.amount || 0) - Number(a.amount || 0)
+    );
+  });
+  document.getElementById('countAll').textContent =
+    entries.length;
+  document.getElementById('countIncome').textContent =
+    grouped.income.length;
+  document.getElementById('countExpense').textContent =
+    grouped.expense.length;
+  document.getElementById('countDeduction').textContent =
+    grouped.deduction.length;
+  document.getElementById('entriesCount').textContent =
+    `${entries.length} Entries`;
+  document.getElementById('entriesSubtitle').textContent =
+    `Entries in ${months[selected.getMonth()]} ${selected.getFullYear()}`;
+  list.replaceChildren();
+  const sortedEntries = [
+    ...grouped.income,
+    ...grouped.expense,
+    ...grouped.deduction
+  ];
+  if (sortedEntries.length === 0) {
+    list.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+  sortedEntries.forEach(item => {
+    const type = String(item.financial_type || '').toLowerCase();
+    const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
+    const isOther = item.title === 'อื่นๆ' && item.note;
+    const card = document.createElement('div');
+    card.className = 'highlight-card';
+    const icon = document.createElement('div');
+    icon.className = `highlight-icon ${type}`;
+    const iconElement = document.createElement('i');
+    iconElement.setAttribute(
+      'data-lucide',
+      item.icon || 'circle-help'
+    );
+    icon.appendChild(iconElement);
+    const info = document.createElement('div');
+    info.className = 'highlight-info';
+    const name = document.createElement('div');
+    name.className = 'highlight-title';
+    name.textContent = isOther ? item.note : (item.title || '');
+    const typeText = document.createElement('div');
+    typeText.className = 'highlight-type';
+    typeText.textContent = isOther
+      ? `${typeLabel} • อื่นๆ`
+      : typeLabel;
+    const amount = document.createElement('div');
+    amount.className = 'highlight-amount';
+    amount.textContent =
+      '฿' + Number(item.amount || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    info.append(name, typeText);
+    card.append(icon, info, amount);
+    list.appendChild(card);
+  });
+  empty.hidden = true;
+  list.hidden = false;
+  lucide.createIcons();
 }
 function renderHighlights(entries, previous) {
   const candidates = [];

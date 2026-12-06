@@ -721,6 +721,10 @@ body::-webkit-scrollbar{
   justify-content:center;
   z-index:900;
 }
+.floating-actions-group.compact{
+  transform:translateX(-50%) scale(.80);
+  transition:transform .38s cubic-bezier(.22,1,.36,1);
+}
 .floating-actions-group .bottom-nav{
   position:relative;
   left:auto;
@@ -1584,10 +1588,83 @@ function renderGreeting() {
 document.getElementById('addButton').addEventListener('click', () => {
   showToast('Add Entry will be available in a future update');
 });
+const tabScrollPositions = {
+  overview: 0,
+  entries: 0
+};
+const visitedTabs = {
+  overview: true,
+  entries: false
+};
+let currentTab = 'overview';
+let scrollTicking = false;
+let floatingNavLocked = false;
+let userIsScrolling = false;
+function updateBottomNavOnScroll() {
+  const floatingActionsGroup =
+    document.querySelector('.floating-actions-group');
+  if (!floatingActionsGroup) return;
+  tabScrollPositions[currentTab] = window.scrollY;
+  if (floatingNavLocked && !userIsScrolling) {
+    floatingActionsGroup.classList.remove('compact');
+    return;
+  }
+  if (userIsScrolling) {
+    floatingNavLocked = false;
+  }
+  if (window.scrollY <= 0) {
+    floatingActionsGroup.classList.remove('compact');
+  } else {
+    floatingActionsGroup.classList.add('compact');
+  }
+}
+window.addEventListener(
+  'touchmove',
+  () => {
+    userIsScrolling = true;
+  },
+  { passive: true }
+);
+window.addEventListener(
+  'wheel',
+  () => {
+    userIsScrolling = true;
+  },
+  { passive: true }
+);
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!scrollTicking) {
+      window.requestAnimationFrame(() => {
+        updateBottomNavOnScroll();
+        scrollTicking = false;
+      });
+      scrollTicking = true;
+    }
+  },
+  { passive: true }
+);
+
 function showPage(page) {
+  if (page !== 'overview' && page !== 'entries') return;
+  if (page === currentTab) return;
   const isOverview = page === 'overview';
-  const overviewNav = document.getElementById('overviewNav');
-  const entriesNav = document.getElementById('entriesNav');
+  const floatingActionsGroup =
+    document.querySelector('.floating-actions-group');
+  const overviewNav =
+    document.getElementById('overviewNav');
+  const entriesNav =
+    document.getElementById('entriesNav');
+  tabScrollPositions[currentTab] = window.scrollY;
+  floatingNavLocked = true;
+  userIsScrolling = false;
+  currentTab = page;
+  if (floatingActionsGroup) {
+    floatingActionsGroup.classList.remove('compact');
+  }
+  const firstVisit = !visitedTabs[page];
+  visitedTabs[page] = true;
   document.getElementById('pageTitle').textContent =
     isOverview ? 'Overview' : 'Entries';
   document.getElementById('overviewSummary').hidden =
@@ -1607,11 +1684,16 @@ function showPage(page) {
     isOverview ? 'false' : 'page'
   );
   requestAnimationFrame(() => {
+    const targetScroll = firstVisit
+      ? 0
+      : tabScrollPositions[page];
     window.scrollTo({
-      top: 0,
+      top: targetScroll,
       behavior: 'auto'
     });
-    document.body.offsetHeight;
+    if (floatingActionsGroup) {
+      floatingActionsGroup.classList.remove('compact');
+    }
   });
 }
   document.getElementById('overviewNav').addEventListener(

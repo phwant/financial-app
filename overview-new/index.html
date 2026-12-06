@@ -36,7 +36,6 @@ body{
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
   background: var(--color-background);
-  background-color: #eeefee;
 }
 button{font:inherit}
 .app{
@@ -53,7 +52,7 @@ button{font:inherit}
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
-  height:calc(390px + env(safe-area-inset-top));
+  height:calc(410px + env(safe-area-inset-top));
   position:absolute;
   top:0;
   left:0;
@@ -212,7 +211,15 @@ h1{
 .year-part{
   min-width:48px;
 }
-.balance{text-align:center;color:#fff;margin-top:25px}
+.balance{
+  text-align:center;
+  color:#fff;
+  margin-top:25px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
 .balance-label{
   font-size:18px;
   font-weight:800;
@@ -223,7 +230,7 @@ h1{
   line-height:1.22;
   font-weight:800;
   letter-spacing:-1.4px;
-  margin-top:6px;
+  margin-top:0px;
   height:58px;
   display:flex;
   align-items:center;
@@ -238,7 +245,7 @@ h1{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  margin-top:15px;
+  margin-top:0px;
   min-height:34px;
   padding:7px 13px;
   border-radius:20px;

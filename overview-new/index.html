@@ -38,30 +38,35 @@ body{
   background:var(--color-background);
 }
 button{font:inherit}
-.app{
-  position:relative;
-  width:100%;
-  max-width:520px;
-  height:100%;
-  min-height:0;
-  margin:0 auto;
-  overflow-x:hidden;
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior-y:contain;
-  background:var(--color-background);
-  padding-bottom:100px;
+  background: var(--color-background);
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }
-.hero{
-  height:455px;
-  position:absolute;
-  inset:0 0 auto;
-  z-index:0;
-  background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
-  border-radius:0 0 48% 8% / 0 0 13% 7%;
+.hero {
+  height: calc(455px + env(safe-area-inset-top));
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  background: linear-gradient(157deg, #9BCB43 0%, #83B638 37%, #567C2A 100%);
+  border-radius: 0 0 48% 8% / 0 0 13% 7%;
 }
     .hero:after{content:"";position:absolute;width:230px;height:120px;right:-105px;bottom:10px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-12deg)}
-    .content{position:relative;z-index:1;padding:calc(env(safe-area-inset-top) + 12px) 17px 0}
+.content {
+  position: relative;
+  z-index: 1;
+  padding: calc(env(safe-area-inset-top) + 12px) 17px 0;
+}
     .status{height:29px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;color:#062b30;font-size:16px;font-weight:650;letter-spacing:.1px}
     .status-right{display:flex;align-items:center;gap:6px;font-size:13px}
     .signal{display:flex;align-items:flex-end;gap:2px;height:13px}

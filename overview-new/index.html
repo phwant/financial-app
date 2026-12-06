@@ -600,7 +600,7 @@ h1{
   white-space:nowrap;
 }
 .nav-item.active{
-  color:#202522;
+  color:var(--color-accent);
   background:transparent;
   border:0;
   box-shadow:none;
@@ -630,8 +630,8 @@ h1{
   stroke-width:2.5;
 }
 
-    .toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
-    .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .crop-modal{
   position:fixed;
   inset:0;

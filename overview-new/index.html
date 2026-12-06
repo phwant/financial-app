@@ -816,7 +816,27 @@ body::-webkit-scrollbar{
        <div class="highlight-list" id="highlightsList" hidden></div>
       </section>
     </div>
-    <nav class="bottom-nav" aria-label="Main Navigation">
+    
+    <div class="crop-modal" id="cropModal" hidden>
+  <div class="crop-panel">
+    <div class="crop-header">
+      <h2>Adjust Profile Photo</h2>
+      <button type="button" id="cancelCrop">Cancel</button>
+    </div>
+    <p class="crop-description">
+      Drag the photo to reposition it.
+    </p>
+    <div class="crop-stage" id="cropStage">
+      <canvas id="cropCanvas" width="512" height="512"></canvas>
+    </div>
+    <button type="button" class="crop-save" id="saveCrop">
+      Use This Photo
+    </button>
+  </div>
+  </div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+  <nav class="bottom-nav" aria-label="Main Navigation">
       <button class="nav-item active" type="button"
         id="overviewNav" aria-label="Overview" aria-current="page">
         <i data-lucide="house"></i>
@@ -838,25 +858,6 @@ body::-webkit-scrollbar{
         <span>Settings</span>
       </button>
     </nav>
-    <div class="crop-modal" id="cropModal" hidden>
-  <div class="crop-panel">
-    <div class="crop-header">
-      <h2>Adjust Profile Photo</h2>
-      <button type="button" id="cancelCrop">Cancel</button>
-    </div>
-    <p class="crop-description">
-      Drag the photo to reposition it.
-    </p>
-    <div class="crop-stage" id="cropStage">
-      <canvas id="cropCanvas" width="512" height="512"></canvas>
-    </div>
-    <button type="button" class="crop-save" id="saveCrop">
-      Use This Photo
-    </button>
-  </div>
-</div>
-    <div class="toast" id="toast" role="status"></div>
-  </main>
  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
 const SUPABASE_URL = "https://hsxgbjrizttwyxyvugbz.supabase.co";

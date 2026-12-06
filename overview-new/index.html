@@ -544,10 +544,10 @@ h1{
 }
 .bottom-nav {
   position: relative;
-  z-index: 5;
+  z-index: 1;
   width: 100%;
-  height: 10px;
-  padding: 0 0px;
+  height: 54px;
+  padding: 0;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -732,6 +732,8 @@ body::-webkit-scrollbar{
   top: auto;
   transform: translateX(-50%);
   width: min(100%, 520px);
+  box-sizing: border-box;
+  padding: 0 0 max(0px, calc(env(safe-area-inset-bottom) - 16px));
   display: block;
   z-index: 900;
   background: rgba(32, 37, 34, .97);

@@ -1658,12 +1658,21 @@ function renderEntries(entries) {
     ...grouped.expense,
     ...grouped.deduction
   ];
-  if (sortedEntries.length === 0) {
+  const searchInput = document.getElementById('entriesSearch');
+  const query = searchInput.value.trim().toLowerCase();
+  const visibleEntries = query
+    ? sortedEntries.filter(item => {
+        const title = String(item.title || '').toLowerCase();
+        const note = String(item.note || '').toLowerCase();
+        return title.includes(query) || note.includes(query);
+      })
+    : sortedEntries;
+  if (visibleEntries.length === 0) {
     list.hidden = true;
     empty.hidden = false;
     return;
   }
-  sortedEntries.forEach(item => {
+  visibleEntries.forEach(item => {
     const type = String(item.financial_type || '').toLowerCase();
     const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
     const isOther = item.title === 'อื่นๆ' && item.note;
@@ -1701,7 +1710,18 @@ function renderEntries(entries) {
   empty.hidden = true;
   list.hidden = false;
   lucide.createIcons();
-}
+  }
+  const entriesSearch = document.getElementById('entriesSearch');
+  const clearEntriesSearch = document.getElementById('clearEntriesSearch');
+  entriesSearch.addEventListener('input', () => {
+    clearEntriesSearch.hidden = !entriesSearch.value;
+    renderEntries(currentEntries);
+  });
+  clearEntriesSearch.addEventListener('click', () => {
+    entriesSearch.value = '';
+    clearEntriesSearch.hidden = true;
+    renderEntries(currentEntries);
+  });
 function renderHighlights(entries, previous) {
   const candidates = [];
   entries.forEach(currentItem => {

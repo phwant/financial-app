@@ -2248,6 +2248,31 @@ document.getElementById('saveCrop').addEventListener('click', () => {
     showToast('Unable to save this photo on your device');
   }
 });
+const entriesFilterModal = document.getElementById('entriesFilterModal');
+const entriesFilterButton = document.getElementById('entriesFilterButton');
+const entriesFilterClose = entriesFilterModal.querySelector('.entries-filter-close');
+function openEntriesFilter() {
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
+  entriesFilterModal.hidden = false;
+}
+function closeEntriesFilter() {
+  entriesFilterModal.hidden = true;
+  document.documentElement.classList.remove('modal-open');
+  document.body.classList.remove('modal-open');
+}
+entriesFilterButton.addEventListener('click', openEntriesFilter);
+entriesFilterClose.addEventListener('click', closeEntriesFilter);
+entriesFilterModal.addEventListener('click', event => {
+  if (event.target === entriesFilterModal) {
+    closeEntriesFilter();
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !entriesFilterModal.hidden) {
+    closeEntriesFilter();
+  }
+});
 function renderGreeting() {
   const hour = new Date().getHours();
   let greeting;

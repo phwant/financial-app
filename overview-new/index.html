@@ -25,7 +25,7 @@
       --income: #52c51d;
       --expense: #de3e52;
       --deduct: #eb8f1c;
-      --modal-backdrop: rgba(0,0,0,.32);
+      --modal-backdrop: rgba(0,0,0,.25);
       --modal-backdrop-blur: 5px;
       --modal-surface: rgba(0,0,0,.50);
       --modal-surface-blur: 25px;
@@ -744,9 +744,9 @@ h1{
   max-height: calc(88dvh - env(safe-area-inset-top));
   overflow-y: auto;
   padding: 12px 20px calc(22px + env(safe-area-inset-bottom));
-  background: var(--modal-surface);
+  background: var(--modal-backdrop);
   backdrop-filter: blur(var(--modal-surface-blur));
-  -webkit-backdrop-filter: blur(var(--modal-surface-blur));
+  -webkit-backdrop-filter: blur(var(--modal-backdrop-blur));
   border: 1px solid var(--modal-border);
   border-bottom: 0;
   border-radius: 32px 32px 0 0;

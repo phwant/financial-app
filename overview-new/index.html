@@ -1851,6 +1851,7 @@ let appliedEntriesFilters = {
   sort: 'highest'
 };
 let draftEntriesFilters = { ...appliedEntriesFilters };
+const entriesFilterModal = document.getElementById('entriesFilterModal');
 const entriesMinAmount = document.getElementById('entriesMinAmount');
 const entriesMaxAmount = document.getElementById('entriesMaxAmount');
 const entriesFilterClear = entriesFilterModal.querySelector('.entries-filter-clear');
@@ -1877,8 +1878,6 @@ function updateEntriesFilterUI() {
     appliedEntriesFilters.sort !== 'highest';
   entriesFilterClear.disabled = !hasActiveFilters;
 }
-updateEntriesSortLabel();
-updateEntriesFilterUI();
 function updateEntriesSortLabel() {
   const labels = {
     highest: 'Highest Amount',
@@ -1889,7 +1888,6 @@ function updateEntriesSortLabel() {
   document.getElementById('entriesSortLabel').textContent =
     labels[appliedEntriesFilters.sort];
 }
-let activeEntriesCategory = 'all';
 function renderEntries(entries) {
   const list = document.getElementById('entriesList');
   const empty = document.getElementById('entriesEmpty');
@@ -2402,7 +2400,6 @@ document.getElementById('saveCrop').addEventListener('click', () => {
     showToast('Unable to save this photo on your device');
   }
 });
-const entriesFilterModal = document.getElementById('entriesFilterModal');
 const entriesFilterButton = document.getElementById('entriesFilterButton');
 const entriesFilterClose = entriesFilterModal.querySelector('.entries-filter-close');
 function openEntriesFilter() {

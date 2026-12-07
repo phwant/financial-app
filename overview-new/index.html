@@ -886,13 +886,29 @@ body::-webkit-scrollbar{
   font-weight: 700;
   white-space: nowrap;
 }
+
 .entries-category.active {
   color: #fff;
   background: rgba(255,255,255,.12);
-  -webkit-backdrop-filter:blur(20px);
-  backdrop-filter:blur(20px);
-  box-shadow:0 4px 12px rgba(0,0,0,.06);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 4px 12px rgba(0,0,0,.06);
   border-color: rgba(255,255,255,.25);
+}
+.entries-category.active[data-category="income"] {
+  color: #A5F28A;
+  background: rgba(82,197,29,.15);
+  border-color: rgba(82,197,29,.48);
+}
+.entries-category.active[data-category="expense"] {
+  color: #FF9CAB;
+  background: rgba(222,62,82,.15);
+  border-color: rgba(222,62,82,.48);
+}
+.entries-category.active[data-category="deduction"] {
+  color: #FFC078;
+  background: rgba(235,143,28,.15);
+  border-color: rgba(235,143,28,.48);
 }
 .category-count {
   font-size: 10px;

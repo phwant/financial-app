@@ -1623,6 +1623,7 @@ function renderHighlightsState(state) {
   title.textContent = content[0];
   description.textContent = content[1];
 }
+let activeEntriesCategory = 'all';
 function renderEntries(entries) {
   const list = document.getElementById('entriesList');
   const empty = document.getElementById('entriesEmpty');
@@ -1660,13 +1661,19 @@ function renderEntries(entries) {
   ];
   const searchInput = document.getElementById('entriesSearch');
   const query = searchInput.value.trim().toLowerCase();
-  const visibleEntries = query
-    ? sortedEntries.filter(item => {
-        const title = String(item.title || '').toLowerCase();
-        const note = String(item.note || '').toLowerCase();
-        return title.includes(query) || note.includes(query);
-      })
-    : sortedEntries;
+  const visibleEntries = sortedEntries.filter(item => {
+  const type = String(item.financial_type || '').toLowerCase();
+  const matchesCategory =
+    activeEntriesCategory === 'all' ||
+    type === activeEntriesCategory;
+  const title = String(item.title || '').toLowerCase();
+  const note = String(item.note || '').toLowerCase();
+  const matchesSearch =
+    !query ||
+    title.includes(query) ||
+    note.includes(query);
+  return matchesCategory && matchesSearch;
+  });
   if (visibleEntries.length === 0) {
     list.hidden = true;
     empty.hidden = false;
@@ -1722,6 +1729,20 @@ function renderEntries(entries) {
     clearEntriesSearch.hidden = true;
     renderEntries(currentEntries);
   });
+  const entriesCategories = document.getElementById('entriesCategories');
+  entriesCategories.addEventListener('click', event => {
+  const button = event.target.closest('.entries-category');
+  if (!button) return;
+  activeEntriesCategory = button.dataset.category;
+  entriesCategories
+    .querySelectorAll('.entries-category')
+    .forEach(tab => {
+      const isActive = tab === button;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-pressed', String(isActive));
+    });
+  renderEntries(currentEntries);
+});
 function renderHighlights(entries, previous) {
   const candidates = [];
   entries.forEach(currentItem => {

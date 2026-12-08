@@ -1020,6 +1020,12 @@ body::-webkit-scrollbar{
   width: 19px;
   height: 19px;
 }
+.entries-filter-button.has-active-filter {
+  color: #82C5B6;
+  background: rgba(115,185,171,.16);
+  border-color: rgba(130,197,182,.42);
+  box-shadow: 0 4px 14px rgba(115,185,171,.10);
+}
 .entries-categories {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1347,7 +1353,7 @@ body::-webkit-scrollbar{
             class="entries-sort-button"
             id="entriesSortButton">
             <span id="entriesSortLabel">Highest Amount</span>
-            <i data-lucide="chevron-down"></i>
+            <i data-lucide="arrow-up-down"></i>
           </button>
         </div>
         <div id="entriesList" class="entries-list"></div>
@@ -1876,10 +1882,15 @@ function updateEntriesFilterUI() {
   });
   entriesMinAmount.value = draftEntriesFilters.minAmount;
   entriesMaxAmount.value = draftEntriesFilters.maxAmount;
-  const hasActiveFilters =
+  const hasActiveFilterConditions =
     appliedEntriesFilters.expenseType !== 'all' ||
     appliedEntriesFilters.minAmount !== '' ||
-    appliedEntriesFilters.maxAmount !== '' ||
+    appliedEntriesFilters.maxAmount !== '';
+  document
+    .getElementById('entriesFilterButton')
+    .classList.toggle('has-active-filter', hasActiveFilterConditions);
+  const hasActiveFilters =
+    hasActiveFilterConditions ||
     appliedEntriesFilters.sort !== 'highest';
   entriesFilterClear.disabled = !hasActiveFilters;
 }

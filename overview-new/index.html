@@ -1109,6 +1109,7 @@ body::-webkit-scrollbar{
   font-weight: 800;
 }
 .entries-sort-button {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1118,6 +1119,17 @@ body::-webkit-scrollbar{
   padding: 7px 0 7px 7px;
   font-size: 11px;
   font-weight: 650;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.entries-sort-button select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
 }
 .entries-sort-button svg {
   width: 15px;
@@ -1364,12 +1376,16 @@ body::-webkit-scrollbar{
         </div>
         <div class="entries-list-header">
           <h3>Entries</h3>
-          <button type="button"
-            class="entries-sort-button"
-            id="entriesSortButton">
-            <span id="entriesSortLabel">Highest Amount</span>
-            <i data-lucide="arrow-up-down"></i>
-          </button>
+         <label class="entries-sort-button">
+          <span id="entriesSortLabel">Highest Amount</span>
+          <i data-lucide="arrow-up-down"></i>
+          <select id="entriesSortPicker" aria-label="Sort entries">
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+            <option value="latest">Latest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </label>
         </div>
         <div id="entriesList" class="entries-list"></div>
         <div id="entriesEmpty" class="entries-empty" hidden>
@@ -1465,23 +1481,6 @@ body::-webkit-scrollbar{
         <button type="button" class="entries-filter-apply">
           Apply
         </button>
-      </div>
-    </div>
-  </div>
-    <div class="entries-filter-modal" id="entriesSortModal" hidden>
-    <div class="entries-filter-panel">
-      <div class="entries-filter-handle"></div>
-      <div class="entries-filter-header">
-        <h2>Sort Entries</h2>
-        <button type="button" class="entries-filter-close" id="entriesSortClose">
-          Close
-        </button>
-      </div>
-      <div class="entries-filter-options">
-        <button type="button" class="entries-filter-option" data-sort="highest">Highest Amount</button>
-        <button type="button" class="entries-filter-option" data-sort="lowest">Lowest Amount</button>
-        <button type="button" class="entries-filter-option" data-sort="latest">Latest First</button>
-        <button type="button" class="entries-filter-option" data-sort="oldest">Oldest First</button>
       </div>
     </div>
   </div>
@@ -1917,6 +1916,8 @@ function updateEntriesSortLabel() {
   };
   document.getElementById('entriesSortLabel').textContent =
     labels[appliedEntriesFilters.sort];
+  document.getElementById('entriesSortPicker').value =
+    appliedEntriesFilters.sort;
 }
 function renderEntries(entries) {
   const list = document.getElementById('entriesList');
@@ -2441,41 +2442,12 @@ function openEntriesFilter() {
   updateEntriesFilterUI();
   entriesFilterModal.hidden = false;
 }
-const entriesSortModal = document.getElementById('entriesSortModal');
-const entriesSortClose = document.getElementById('entriesSortClose');
-function openEntriesSort() {
-  entriesSortModal
-    .querySelectorAll('[data-sort]')
-    .forEach(button => {
-      button.classList.toggle(
-        'selected',
-        button.dataset.sort === appliedEntriesFilters.sort
-      );
-    });
-  document.documentElement.classList.add('modal-open');
-  document.body.classList.add('modal-open');
-  entriesSortModal.hidden = false;
-}
-function closeEntriesSort() {
-  entriesSortModal.hidden = true;
-  document.documentElement.classList.remove('modal-open');
-  document.body.classList.remove('modal-open');
-}
-document.getElementById('entriesSortButton')
-  .addEventListener('click', openEntriesSort);
-entriesSortClose.addEventListener('click', closeEntriesSort);
-entriesSortModal.addEventListener('click', event => {
-  if (event.target === entriesSortModal) {
-    closeEntriesSort();
-    return;
-  }
-  const button = event.target.closest('[data-sort]');
-  if (!button) return;
-  appliedEntriesFilters.sort = button.dataset.sort;
+const entriesSortPicker = document.getElementById('entriesSortPicker');
+entriesSortPicker.addEventListener('change', () => {
+  appliedEntriesFilters.sort = entriesSortPicker.value;
   draftEntriesFilters = { ...appliedEntriesFilters };
   updateEntriesSortLabel();
   renderEntries(currentEntries);
-  closeEntriesSort();
 });
 function closeEntriesFilter() {
   entriesFilterModal.hidden = true;
@@ -2493,9 +2465,6 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   if (!entriesFilterModal.hidden) {
     closeEntriesFilter();
-  }
-  if (!entriesSortModal.hidden) {
-    closeEntriesSort();
   }
 });
 function renderGreeting() {

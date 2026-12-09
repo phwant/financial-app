@@ -198,22 +198,15 @@ h1{
 }
 
 .period-native{
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  border: 0;
-  color: transparent;
-  position:absolute;
-  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance:none;
+  appearance:none;
+  position:fixed;
+  left:-10000px;
+  top:0;
   width:1px;
   height:1px;
-  left:50%;
-  top:50%;
-  inset:auto;
-  transform:translate(-50%,-50%);
   opacity:0;
-  cursor:pointer;
-  font-size:16px;
+  pointer-events:none;
 }
 
 .month-part{

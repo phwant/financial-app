@@ -1930,12 +1930,14 @@ function renderEntries(entries) {
     const amount = Number(item.amount || 0);
     const expenseType = String(item.expense_type || '').toLowerCase().trim();
     const matchesExpenseType =
-      type !== 'expense' ||
       filters.expenseType === 'all' ||
       (
-        filters.expenseType === 'uncategorized'
-          ? !expenseType || expenseType === 'uncategorized'
-          : expenseType === filters.expenseType
+        type === 'expense' &&
+        (
+          filters.expenseType === 'uncategorized'
+            ? !expenseType || expenseType === 'uncategorized'
+            : expenseType === filters.expenseType
+        )
       );
     const matchesMin =
       filters.minAmount === '' ||

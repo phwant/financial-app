@@ -29,7 +29,6 @@
       --modal-backdrop-blur: 5px;
       --modal-surface: rgba(255,255,255,.05);
       --modal-surface-blur: 30px;
-      color-scheme: dark;
     }
 *{box-sizing:border-box}
 html,
@@ -186,31 +185,24 @@ h1{
   width:1px;
   background:rgba(255,255,255,.55);
 }
-.period-select {
-  position: relative;
-  -webkit-tap-highlight-color: transparent;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+
+.period-select{
+  position:relative;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
 }
-.period-native {
-  color-scheme: dark;
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  border: 0;
-  outline: none;
-  color: transparent;
-  position: absolute;
-  -webkit-tap-highlight-color: transparent;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
+
+.period-native{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+  font-size:16px;
 }
 
 .month-part{
@@ -642,26 +634,8 @@ h1{
   height:26px;
   stroke-width:2.5;
 }
-.toast{
-  position:fixed;
-  z-index:30;
-  left:50%;
-  bottom:calc(112px + env(safe-area-inset-bottom));
-  transform:translate(-50%,12px);
-  background:#173e49;
-  color:white;
-  padding:10px 16px;
-  border-radius:20px;
-  font-size:12px;
-  opacity:0;
-  pointer-events:none;
-  transition:.2s;
-  white-space:nowrap;
-}
-html.modal-open .toast{
-  top:calc(env(safe-area-inset-top) + 16px);
-  bottom:auto;
-}
+
+.toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .crop-modal{
   position:fixed;
@@ -1117,7 +1091,6 @@ body::-webkit-scrollbar{
   font-weight: 800;
 }
 .entries-sort-button {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1127,24 +1100,6 @@ body::-webkit-scrollbar{
   padding: 7px 0 7px 7px;
   font-size: 11px;
   font-weight: 650;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.entries-sort-button select {
-  color-scheme: dark;
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  border: 0;
-  outline: none;
-  color: transparent;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
 }
 .entries-sort-button svg {
   width: 15px;
@@ -1391,16 +1346,12 @@ body::-webkit-scrollbar{
         </div>
         <div class="entries-list-header">
           <h3>Entries</h3>
-         <label class="entries-sort-button">
-          <span id="entriesSortLabel">Highest Amount</span>
-          <i data-lucide="arrow-up-down"></i>
-          <select id="entriesSortPicker" aria-label="Sort entries">
-            <option value="highest">Highest Amount</option>
-            <option value="lowest">Lowest Amount</option>
-            <option value="latest">Latest First</option>
-            <option value="oldest">Oldest First</option>
-          </select>
-        </label>
+          <button type="button"
+            class="entries-sort-button"
+            id="entriesSortButton">
+            <span id="entriesSortLabel">Highest Amount</span>
+            <i data-lucide="arrow-up-down"></i>
+          </button>
         </div>
         <div id="entriesList" class="entries-list"></div>
         <div id="entriesEmpty" class="entries-empty" hidden>
@@ -1489,6 +1440,15 @@ body::-webkit-scrollbar{
         </label>
       </div>
     </section>
+      <section class="entries-filter-section">
+        <h3>Sort By</h3>
+        <div class="entries-filter-options">
+          <button type="button" class="entries-filter-option selected" data-sort="highest">Highest Amount</button>
+          <button type="button" class="entries-filter-option" data-sort="lowest">Lowest Amount</button>
+          <button type="button" class="entries-filter-option" data-sort="latest">Latest First</button>
+          <button type="button" class="entries-filter-option" data-sort="oldest">Oldest First</button>
+        </div>
+      </section>
       <div class="entries-filter-actions">
         <button type="button" class="entries-filter-clear">
           Clear All
@@ -1911,6 +1871,12 @@ function updateEntriesFilterUI() {
       button.dataset.expenseType === draftEntriesFilters.expenseType
     );
   });
+  entriesFilterModal.querySelectorAll('[data-sort]').forEach(button => {
+    button.classList.toggle(
+      'selected',
+      button.dataset.sort === draftEntriesFilters.sort
+    );
+  });
   entriesMinAmount.value = draftEntriesFilters.minAmount;
   entriesMaxAmount.value = draftEntriesFilters.maxAmount;
   const hasActiveFilterConditions =
@@ -1920,7 +1886,10 @@ function updateEntriesFilterUI() {
   document
     .getElementById('entriesFilterButton')
     .classList.toggle('has-active-filter', hasActiveFilterConditions);
-    entriesFilterClear.disabled = !hasActiveFilterConditions;
+  const hasActiveFilters =
+    hasActiveFilterConditions ||
+    appliedEntriesFilters.sort !== 'highest';
+  entriesFilterClear.disabled = !hasActiveFilters;
 }
 function updateEntriesSortLabel() {
   const labels = {
@@ -1931,29 +1900,41 @@ function updateEntriesSortLabel() {
   };
   document.getElementById('entriesSortLabel').textContent =
     labels[appliedEntriesFilters.sort];
-  document.getElementById('entriesSortPicker').value =
-    appliedEntriesFilters.sort;
 }
 function renderEntries(entries) {
   const list = document.getElementById('entriesList');
   const empty = document.getElementById('entriesEmpty');
-  const filters = appliedEntriesFilters;
-  const query = document.getElementById('entriesSearch').value.trim().toLowerCase();
+  const grouped = {
+    income: [],
+    expense: [],
+    deduction: []
+  };
+  entries.forEach(item => {
+    const type = String(item.financial_type || '').toLowerCase();
+    if (grouped[type]) grouped[type].push(item);
+  });
+  document.getElementById('countAll').textContent = entries.length;
+  document.getElementById('countIncome').textContent = grouped.income.length;
+  document.getElementById('countExpense').textContent = grouped.expense.length;
+  document.getElementById('countDeduction').textContent = grouped.deduction.length;
   document.getElementById('entriesSubtitle').textContent =
     `Entries in ${months[selected.getMonth()]} ${selected.getFullYear()}`;
-  const filteredEntries = entries.filter(item => {
+  const filters = appliedEntriesFilters;
+  const query = document.getElementById('entriesSearch').value.trim().toLowerCase();
+  let visibleEntries = entries.filter(item => {
     const type = String(item.financial_type || '').toLowerCase();
     const amount = Number(item.amount || 0);
+    const matchesCategory =
+      activeEntriesCategory === 'all' ||
+      type === activeEntriesCategory;
     const expenseType = String(item.expense_type || '').toLowerCase().trim();
     const matchesExpenseType =
+      type !== 'expense' ||
       filters.expenseType === 'all' ||
       (
-        type === 'expense' &&
-        (
-          filters.expenseType === 'uncategorized'
-            ? !expenseType || expenseType === 'uncategorized'
-            : expenseType === filters.expenseType
-        )
+        filters.expenseType === 'uncategorized'
+          ? !expenseType || expenseType === 'uncategorized'
+          : expenseType === filters.expenseType
       );
     const matchesMin =
       filters.minAmount === '' ||
@@ -1968,55 +1949,39 @@ function renderEntries(entries) {
       title.includes(query) ||
       note.includes(query);
     return (
+      matchesCategory &&
       matchesExpenseType &&
       matchesMin &&
       matchesMax &&
       matchesSearch
     );
   });
-  const filteredGrouped = {
-    income: [],
-    expense: [],
-    deduction: []
-  };
-  filteredEntries.forEach(item => {
-    const type = String(item.financial_type || '').toLowerCase();
-    if (filteredGrouped[type]) filteredGrouped[type].push(item);
-  });
-  document.getElementById('countAll').textContent = filteredEntries.length;
-  document.getElementById('countIncome').textContent = filteredGrouped.income.length;
-  document.getElementById('countExpense').textContent = filteredGrouped.expense.length;
-  document.getElementById('countDeduction').textContent = filteredGrouped.deduction.length;
-  let visibleEntries = filteredEntries.filter(item => {
-    const type = String(item.financial_type || '').toLowerCase();
-    return (
-      activeEntriesCategory === 'all' ||
-      type === activeEntriesCategory
-    );
-  });
-  const typeOrder = {
-    income: 1,
-    expense: 2,
-    deduction: 3
-  };
-  visibleEntries.sort((a, b) => {
-    const typeA = String(a.financial_type || '').toLowerCase();
-    const typeB = String(b.financial_type || '').toLowerCase();
-    if (typeOrder[typeA] !== typeOrder[typeB]) {
-      return typeOrder[typeA] - typeOrder[typeB];
-    }
-    if (filters.sort === 'highest') {
-      return Number(b.amount || 0) - Number(a.amount || 0);
-    }
-    if (filters.sort === 'lowest') {
-      return Number(a.amount || 0) - Number(b.amount || 0);
-    }
-    const dateA = new Date(a.created_at || 0).getTime();
-    const dateB = new Date(b.created_at || 0).getTime();
-    return filters.sort === 'latest'
-      ? dateB - dateA
-      : dateA - dateB;
-  });
+  if (filters.sort === 'highest' || filters.sort === 'lowest') {
+    const direction = filters.sort === 'highest' ? -1 : 1;
+    visibleEntries.sort((a, b) => {
+      const typeOrder = {
+        income: 1,
+        expense: 2,
+        deduction: 3
+      };
+      const typeA = String(a.financial_type || '').toLowerCase();
+      const typeB = String(b.financial_type || '').toLowerCase();
+      if (typeOrder[typeA] !== typeOrder[typeB]) {
+        return typeOrder[typeA] - typeOrder[typeB];
+      }
+      return direction * (
+        Number(a.amount || 0) - Number(b.amount || 0)
+      );
+    });
+  } else {
+    visibleEntries.sort((a, b) => {
+      const dateA = new Date(a.created_at || 0).getTime();
+      const dateB = new Date(b.created_at || 0).getTime();
+      return filters.sort === 'latest'
+        ? dateB - dateA
+        : dateA - dateB;
+    });
+  }
   list.replaceChildren();
   if (visibleEntries.length === 0) {
     list.hidden = true;
@@ -2089,9 +2054,14 @@ function renderEntries(entries) {
 });
 entriesFilterModal.addEventListener('click', event => {
   const expenseButton = event.target.closest('[data-expense-type]');
+  const sortOption = event.target.closest('[data-sort]');
   if (expenseButton) {
     draftEntriesFilters.expenseType =
       expenseButton.dataset.expenseType;
+    updateEntriesFilterUI();
+  }
+  if (sortOption) {
+    draftEntriesFilters.sort = sortOption.dataset.sort;
     updateEntriesFilterUI();
   }
 });
@@ -2122,10 +2092,10 @@ entriesFilterApply.addEventListener('click', () => {
 });
 entriesFilterClear.addEventListener('click', () => {
   appliedEntriesFilters = {
-    ...appliedEntriesFilters,
     expenseType: 'all',
     minAmount: '',
-    maxAmount: ''
+    maxAmount: '',
+    sort: 'highest'
   };
   draftEntriesFilters = { ...appliedEntriesFilters };
   updateEntriesSortLabel();
@@ -2452,11 +2422,20 @@ function openEntriesFilter() {
   updateEntriesFilterUI();
   entriesFilterModal.hidden = false;
 }
-const entriesSortPicker = document.getElementById('entriesSortPicker');
-entriesSortPicker.addEventListener('change', () => {
-  appliedEntriesFilters.sort = entriesSortPicker.value;
+document.getElementById('entriesSortButton').addEventListener('click', () => {
+  const current = appliedEntriesFilters.sort;
+  if (current === 'highest') {
+    appliedEntriesFilters.sort = 'lowest';
+  } else if (current === 'lowest') {
+    appliedEntriesFilters.sort = 'highest';
+  } else if (current === 'latest') {
+    appliedEntriesFilters.sort = 'oldest';
+  } else {
+    appliedEntriesFilters.sort = 'latest';
+  }
   draftEntriesFilters = { ...appliedEntriesFilters };
   updateEntriesSortLabel();
+  updateEntriesFilterUI();
   renderEntries(currentEntries);
 });
 function closeEntriesFilter() {
@@ -2472,8 +2451,7 @@ entriesFilterModal.addEventListener('click', event => {
   }
 });
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape') return;
-  if (!entriesFilterModal.hidden) {
+  if (event.key === 'Escape' && !entriesFilterModal.hidden) {
     closeEntriesFilter();
   }
 });

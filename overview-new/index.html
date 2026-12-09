@@ -634,8 +634,26 @@ h1{
   height:26px;
   stroke-width:2.5;
 }
-
-.toast{position:fixed;z-index:10;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#173e49;color:white;padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+.toast{
+  position:fixed;
+  z-index:30;
+  left:50%;
+  bottom:calc(112px + env(safe-area-inset-bottom));
+  transform:translate(-50%,12px);
+  background:#173e49;
+  color:white;
+  padding:10px 16px;
+  border-radius:20px;
+  font-size:12px;
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+  white-space:nowrap;
+}
+html.modal-open .toast{
+  top:calc(env(safe-area-inset-top) + 16px);
+  bottom:auto;
+}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .crop-modal{
   position:fixed;
@@ -2113,34 +2131,60 @@ function renderHighlights(entries, previous) {
       candidates.push(currentItem);
     }
   });
-  const grouped = {
+  const filters = appliedEntriesFilters;
+  const query = document.getElementById('entriesSearch').value.trim().toLowerCase();
+  document.getElementById('entriesSubtitle').textContent =
+    `Entries in ${months[selected.getMonth()]} ${selected.getFullYear()}`;
+  const filteredEntries = entries.filter(item => {
+    const type = String(item.financial_type || '').toLowerCase();
+    const amount = Number(item.amount || 0);
+    const expenseType = String(item.expense_type || '').toLowerCase().trim();
+    const matchesExpenseType =
+      type !== 'expense' ||
+      filters.expenseType === 'all' ||
+      (
+        filters.expenseType === 'uncategorized'
+          ? !expenseType || expenseType === 'uncategorized'
+          : expenseType === filters.expenseType
+      );
+    const matchesMin =
+      filters.minAmount === '' ||
+      amount >= Number(filters.minAmount);
+    const matchesMax =
+      filters.maxAmount === '' ||
+      amount <= Number(filters.maxAmount);
+    const title = String(item.title || '').toLowerCase();
+    const note = String(item.note || '').toLowerCase();
+    const matchesSearch =
+      !query ||
+      title.includes(query) ||
+      note.includes(query);
+    return (
+      matchesExpenseType &&
+      matchesMin &&
+      matchesMax &&
+      matchesSearch
+    );
+  });
+  const filteredGrouped = {
     income: [],
     expense: [],
     deduction: []
   };
-  candidates.forEach(item => {
+  filteredEntries.forEach(item => {
     const type = String(item.financial_type || '').toLowerCase();
-    if (grouped[type]) grouped[type].push(item);
+    if (filteredGrouped[type]) filteredGrouped[type].push(item);
   });
-  Object.values(grouped).forEach(items => {
-    items.sort((a, b) => Number(b.amount) - Number(a.amount));
-  });
-  const highlights = [];
-  if (grouped.income.length) {
-    highlights.push(grouped.income[0]);
-  }
-  grouped.expense.slice(0, 2).forEach(item => {
-    highlights.push(item);
-  });
-  if (grouped.deduction.length) {
-    highlights.push(grouped.deduction[0]);
-  }
-  const selectedIds = new Set(highlights.map(item => item.id));
-  const remaining = candidates
-    .filter(item => !selectedIds.has(item.id))
-    .sort((a, b) => Number(b.amount) - Number(a.amount));
-  remaining.slice(0, 6 - highlights.length).forEach(item => {
-    highlights.push(item);
+  document.getElementById('countAll').textContent = filteredEntries.length;
+  document.getElementById('countIncome').textContent = filteredGrouped.income.length;
+  document.getElementById('countExpense').textContent = filteredGrouped.expense.length;
+  document.getElementById('countDeduction').textContent = filteredGrouped.deduction.length;
+  let visibleEntries = filteredEntries.filter(item => {
+    const type = String(item.financial_type || '').toLowerCase();
+    return (
+      activeEntriesCategory === 'all' ||
+      type === activeEntriesCategory
+    );
   });
   const typeOrder = {
     income: 1,

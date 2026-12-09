@@ -2074,14 +2074,9 @@ function renderEntries(entries) {
 });
 entriesFilterModal.addEventListener('click', event => {
   const expenseButton = event.target.closest('[data-expense-type]');
-  const sortOption = event.target.closest('[data-sort]');
   if (expenseButton) {
     draftEntriesFilters.expenseType =
       expenseButton.dataset.expenseType;
-    updateEntriesFilterUI();
-  }
-  if (sortOption) {
-    draftEntriesFilters.sort = sortOption.dataset.sort;
     updateEntriesFilterUI();
   }
 });

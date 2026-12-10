@@ -1887,6 +1887,17 @@ body::-webkit-scrollbar{
         <select class="entry-field" id="entryItem" required>
           <option value="">Select item</option>
         </select>
+        <button
+          type="button"
+          class="entry-field"
+          id="manageItemsOpen"
+          aria-haspopup="dialog"
+          aria-controls="manageItemsModal"
+          style="display:flex; align-items:center; justify-content:space-between; margin-top:9px; text-align:left; cursor:pointer;"
+        >
+          <span>Manage Items</span>
+          <i data-lucide="chevron-right"></i>
+        </button>
       </div>
       <div class="entry-section">
         <label for="entryAmount">Amount</label>
@@ -1908,6 +1919,53 @@ body::-webkit-scrollbar{
         </button>
       </div>
     </form>
+  </div>
+</div>
+<div
+  class="entry-modal manage-items-modal"
+  id="manageItemsModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="manageItemsTitle"
+  hidden
+>
+  <div class="entry-panel manage-items-panel">
+    <div class="entry-handle"></div>
+    <div class="entry-header">
+      <h2 id="manageItemsTitle">Manage Items</h2>
+      <button
+        type="button"
+        class="entry-close"
+        id="manageItemsClose"
+        aria-label="Close"
+      >
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <p class="manage-items-description">
+      Manage your saved items across all categories.
+    </p>
+    <section class="manage-items-group">
+      <div class="manage-items-group-title">
+        <span>Income</span>
+        <span class="manage-items-count" id="manageIncomeCount">0 items</span>
+      </div>
+      <div class="manage-items-list" id="manageIncomeList"></div>
+    </section>
+    <section class="manage-items-group">
+      <div class="manage-items-group-title">
+        <span>Expense</span>
+        <span class="manage-items-count" id="manageExpenseCount">0 items</span>
+      </div>
+      <div class="manage-items-list" id="manageExpenseList"></div>
+    </section>
+    <section class="manage-items-group">
+      <div class="manage-items-group-title">
+        <span>Deduction</span>
+        <span class="manage-items-count" id="manageDeductionCount">0 items</span>
+      </div>
+      <div class="manage-items-list" id="manageDeductionList"></div>
+    </section>
   </div>
 </div>
 <div class="delete-confirm-modal" id="deleteConfirmModal" hidden>

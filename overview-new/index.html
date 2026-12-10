@@ -3498,7 +3498,7 @@ async function loadEntryItemSources() {
     const [customResult, expenseResult] = await Promise.all([
       supabaseClient
         .from('custom_items')
-        .select('id, type, name, icon, expense_type, is_active')
+        .select('id, type, name, icon, expense_type, is_active, source_name')
         .order('created_at', { ascending: true }),
       supabaseClient
         .from('financial_entries')
@@ -3534,6 +3534,7 @@ async function loadEntryItemSources() {
         id: item.id,
         type,
         name,
+        source_name: item.source_name || null,
         icon: icon || 'circle-help',
         expense_type: item.expense_type || '',
         is_active: isActive

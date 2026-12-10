@@ -946,6 +946,99 @@ html.modal-open .toast{
   width: 15px;
   height: 15px;
 }
+.manage-item-editor-modal {
+  z-index: 26;
+}
+.manage-item-editor-panel {
+  max-height: calc(85dvh - env(safe-area-inset-top));
+}
+.manage-item-editor-description {
+  margin: -10px 0 20px;
+  color: rgba(255,255,255,.55);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.manage-item-editor-section {
+  margin-bottom: 20px;
+}
+.manage-item-editor-section > label {
+  display: block;
+  margin-bottom: 9px;
+  color: rgba(255,255,255,.82);
+  font-size: 12px;
+  font-weight: 750;
+}
+.manage-item-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+.manage-item-icon-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 13px;
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.65);
+}
+.manage-item-icon-option svg {
+  width: 20px;
+  height: 20px;
+}
+.manage-item-icon-option.active {
+  border-color: var(--color-accent);
+  background: rgba(113,155,178,.16);
+  color: #A8C9D8;
+}
+.manage-item-expense-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.manage-item-expense-option {
+  height: 46px;
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 13px;
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.62);
+  font-size: 12px;
+  font-weight: 700;
+}
+.manage-item-expense-option.active {
+  border-color: var(--color-accent);
+  background: rgba(113,155,178,.16);
+  color: #fff;
+}
+.manage-item-editor-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 26px;
+}
+.manage-item-editor-cancel {
+  height: 46px;
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.20);
+  border-radius: 15px;
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.78);
+  font-size: 14px;
+  font-weight: 750;
+}
+.manage-item-editor-save {
+  height: 46px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--color-accent);
+  color: #202522;
+  font-size: 14px;
+  font-weight: 750;
+}
 .manage-items-empty {
   padding: 16px;
   color: rgba(255,255,255,.45);
@@ -2010,6 +2103,134 @@ body::-webkit-scrollbar{
       <span>Add Deduction Item</span>
     </button>
     </section>
+  </div>
+</div>
+<div
+  class="entry-modal manage-item-editor-modal"
+  id="manageItemEditorModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="manageItemEditorTitle"
+  hidden
+>
+  <div class="entry-panel manage-item-editor-panel">
+    <div class="entry-handle"></div>
+    <div class="entry-header">
+      <h2 id="manageItemEditorTitle">Add Item</h2>
+      <button
+        type="button"
+        class="entry-close"
+        id="manageItemEditorClose"
+        aria-label="Close"
+      >
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <p class="manage-item-editor-description">
+      Add or customize an item in this category.
+    </p>
+    <form id="manageItemForm">
+      <div class="manage-item-editor-section">
+        <label for="manageItemName">Item Name</label>
+        <input
+          class="entry-field"
+          type="text"
+          id="manageItemName"
+          placeholder="Enter item name"
+          maxlength="60"
+          required
+        >
+      </div>
+      <div class="manage-item-editor-section">
+        <label>Choose Icon</label>
+        <div class="manage-item-icon-grid">
+          <button type="button" class="manage-item-icon-option active" data-manage-icon="wallet" aria-label="Wallet">
+            <i data-lucide="wallet"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="briefcase-business" aria-label="Work">
+            <i data-lucide="briefcase-business"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="music" aria-label="Music">
+            <i data-lucide="music"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="trending-up" aria-label="Growth">
+            <i data-lucide="trending-up"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="banknote" aria-label="Money">
+            <i data-lucide="banknote"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="wifi" aria-label="Internet">
+            <i data-lucide="wifi"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="smartphone" aria-label="Phone">
+            <i data-lucide="smartphone"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="shopping-cart" aria-label="Shopping">
+            <i data-lucide="shopping-cart"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="car" aria-label="Car">
+            <i data-lucide="car"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="house" aria-label="Home">
+            <i data-lucide="house"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="credit-card" aria-label="Card">
+            <i data-lucide="credit-card"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="receipt" aria-label="Receipt">
+            <i data-lucide="receipt"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="pill" aria-label="Health">
+            <i data-lucide="pill"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="clock" aria-label="Time">
+            <i data-lucide="clock"></i>
+          </button>
+          <button type="button" class="manage-item-icon-option" data-manage-icon="landmark" aria-label="Savings">
+            <i data-lucide="landmark"></i>
+          </button>
+        </div>
+      </div>
+      <div
+        class="manage-item-editor-section"
+        id="manageItemExpenseTypeSection"
+        hidden
+      >
+        <label>Default Expense Type</label>
+        <div class="manage-item-expense-options">
+          <button
+            type="button"
+            class="manage-item-expense-option"
+            data-manage-expense="FIXED"
+          >
+            Fixed
+          </button>
+          <button
+            type="button"
+            class="manage-item-expense-option"
+            data-manage-expense="VARIABLE"
+          >
+            Variable
+          </button>
+        </div>
+      </div>
+      <div class="manage-item-editor-actions">
+        <button
+          type="button"
+          class="manage-item-editor-cancel"
+          id="manageItemEditorCancel"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="manage-item-editor-save"
+          id="manageItemEditorSave"
+        >
+          Save Item
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 <div class="delete-confirm-modal" id="deleteConfirmModal" hidden>

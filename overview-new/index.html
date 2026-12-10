@@ -3555,10 +3555,19 @@ entriesList.addEventListener('keydown', event => {
   if (entry) openEditEntryModal(entry);
 });
 entryModalClose.addEventListener('click', closeEntryModal);
-manageItemsOpen.addEventListener('click', () => {
+manageItemsOpen.addEventListener('click', async () => {
   if (entryModal.hidden) return;
-  renderManageItems();
-  manageItemsModal.hidden = false;
+  manageItemsOpen.disabled = true;
+  try {
+    await loadEntryItemSources();
+    renderManageItems();
+    manageItemsModal.hidden = false;
+  } catch (error) {
+    console.error('Load manage items error:', error);
+    showToast('Unable to load items');
+  } finally {
+    manageItemsOpen.disabled = false;
+  }
 });
 manageItemsClose.addEventListener('click', () => {
   manageItemsModal.hidden = true;

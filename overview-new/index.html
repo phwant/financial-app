@@ -2596,6 +2596,9 @@ function showPage(page) {
   document.getElementById('overviewHighlights').hidden =
     !isOverview;
   entriesPage.hidden = isOverview;
+  if (isOverview) {
+    renderOverviewSummary(currentEntries);
+  }
   renderEntriesSummary(currentEntries, previousEntries);
   overviewNav.classList.toggle('active', isOverview);
   entriesNav.classList.toggle('active', !isOverview);

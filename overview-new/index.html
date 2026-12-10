@@ -891,6 +891,9 @@ html.modal-open .toast{
   gap: 10px;
   margin-top: 26px;
 }
+.entry-actions:has(.entry-delete[hidden]) {
+  grid-template-columns: 1fr;
+}
 .entry-save,
 .entry-delete {
   height: 46px;

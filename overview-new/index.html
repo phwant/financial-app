@@ -887,7 +887,7 @@ html.modal-open .toast{
 }
 .entry-actions {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 26px;
 }
@@ -1027,6 +1027,29 @@ html.modal-open .toast{
   font-size: 14px;
   font-weight: 650;
   padding: 8px 0;
+}
+.crop-header button,
+.entries-filter-close,
+.entry-close {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  background: rgba(255,255,255,.06);
+  color: #FF8A8A;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.crop-header button i,
+.entries-filter-close i,
+.entry-close i {
+  width: 18px;
+  height: 18px;
 }
 .entries-filter-section {
   margin-bottom: 22px;
@@ -1660,7 +1683,14 @@ body::-webkit-scrollbar{
   <div class="crop-panel">
     <div class="crop-header">
       <h2>Adjust Profile Photo</h2>
-      <button type="button" id="cancelCrop">Cancel</button>
+      <button
+  type="button"
+  id="cancelCrop"
+  class="modal-close-button"
+  aria-label="Close"
+>
+  <i data-lucide="x"></i>
+</button>
     </div>
     <p class="crop-description">
       Drag the photo to reposition it.
@@ -1678,9 +1708,13 @@ body::-webkit-scrollbar{
       <div class="entries-filter-handle"></div>
       <div class="entries-filter-header">
         <h2>Filter Entries</h2>
-        <button type="button" class="entries-filter-close">
-          Close
-        </button>
+      <button
+        type="button"
+        class="entries-filter-close"
+        aria-label="Close"
+      >
+        <i data-lucide="x"></i>
+      </button>
       </div>
       <section class="entries-filter-section" id="expenseTypeFilterSection">
         <h3>Expense Type</h3>
@@ -1719,8 +1753,13 @@ body::-webkit-scrollbar{
     <div class="entry-handle"></div>
     <div class="entry-header">
       <h2 id="entryModalTitle">Add Entry</h2>
-      <button type="button" class="entry-close" id="entryModalClose">
-        Close
+      <button
+        type="button"
+        class="entry-close"
+        id="entryModalClose"
+        aria-label="Close"
+      >
+        <i data-lucide="x"></i>
       </button>
     </div>
     <form id="entryForm">

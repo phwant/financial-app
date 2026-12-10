@@ -3685,7 +3685,23 @@ function renderManageItems() {
 }
 function updateManageItemEditorIcon(iconName) {
   manageItemEditorIcon = iconName;
-  document.querySelectorAll('[data-manage-icon]').forEach(button => {
+  const grid = document.querySelector('.manage-item-icon-grid');
+  let option = Array.from(
+    grid.querySelectorAll('[data-manage-icon]')
+  ).find(button => button.dataset.manageIcon === iconName);
+  if (!option && iconName) {
+    option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'manage-item-icon-option';
+    option.dataset.manageIcon = iconName;
+    option.setAttribute('aria-label', iconName);
+    const icon = document.createElement('i');
+    icon.setAttribute('data-lucide', iconName);
+    option.appendChild(icon);
+    grid.appendChild(option);
+    lucide.createIcons();
+  }
+  grid.querySelectorAll('[data-manage-icon]').forEach(button => {
     button.classList.toggle(
       'active',
       button.dataset.manageIcon === iconName
@@ -3709,8 +3725,9 @@ function openManageItemEditor(type, itemName = '', record = null) {
     ? 'Edit Item'
     : `Add ${type} Item`;
   manageItemEditorName.value = itemName;
-  manageItemEditorIcon =
-    record?.icon || getEntryIcon(type, itemName) || 'wallet';
+  manageItemEditorIcon = record
+    ? (record.icon || 'wallet')
+    : (itemName ? getEntryIcon(type, itemName) : 'wallet');
   manageItemEditorExpenseType =
     type === 'Expense'
       ? String(record?.expense_type || '').toUpperCase()

@@ -1034,9 +1034,9 @@ html.modal-open .toast{
 .crop-header button,
 .entries-filter-close,
 .entry-close {
-  width: 25px;
-  height: 25px;
-  min-width: 25px;
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -1802,10 +1802,10 @@ body::-webkit-scrollbar{
           placeholder="Add a note"></textarea>
       </div>
       <div class="entry-actions">
-        <button type="submit" class="entry-save" id="entrySaveButton">
+        <button type="button" class="entry-delete" id="entryDeleteButton" hidden>
           Delete Entry
         </button>
-        <button type="button" class="entry-delete" id="entryDeleteButton" hidden>
+        <button type="submit" class="entry-save" id="entrySaveButton">
           Save Entry
         </button>
       </div>

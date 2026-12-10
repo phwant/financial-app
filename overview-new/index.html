@@ -3245,7 +3245,7 @@ entriesList.addEventListener('keydown', event => {
 });
 entryModalClose.addEventListener('click', closeEntryModal);
 entryDeleteButton.addEventListener('click', () => {
-  if (editingEntryId === null) return;
+  if (entryModal.hidden) return;
   deleteConfirmModal.hidden = false;
 });
 deleteConfirmCancel.addEventListener('click', () => {

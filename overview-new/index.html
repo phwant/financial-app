@@ -2840,6 +2840,33 @@ const entryItemOptions = {
     'อื่นๆ'
   ]
 };
+const entryBuiltInIcons = {
+  'เงินเดือน': 'briefcase-business',
+  'apple music': 'music',
+  'ยอดขายทะลุเป้าหมาย': 'trending-up',
+  'อื่นๆ': 'ellipsis',
+
+  '3BB': 'wifi',
+  'แม่': 'user-round',
+  'AIS Bill': 'smartphone',
+  'ศรีสวัสดิ์': 'motorbike',
+  'สยามชัย': 'plug',
+  'แชร์': 'repeat-2',
+  'Spay later': 'shopping-basket',
+  'SEasy': 'credit-card',
+  'Tpay later': 'shopping-cart',
+
+  'มาสาย': 'clock-8',
+  'ลืมรูดบัตร': 'scan-line',
+  'ออนไลน์ออกก่อนเกิน': 'clock-alert',
+  'ออนไลน์ออกก่อน': 'clock-arrow-right',
+  'ไม่สแกนนิ้ว': 'fingerprint',
+  'ผิดกฎระเบียบ': 'circle-alert',
+  'ลาป่วย': 'pill',
+  'ออมทรัพย์': 'landmark',
+  'ผ่อนสินค้า': 'scan-barcode'
+};
+let entryCustomIcons = {};
 let selectedEntryType = 'Income';
 let entryCustomItems = {
   Income: [],
@@ -2887,7 +2914,7 @@ async function loadEntryItemSources() {
     const [customResult, expenseResult] = await Promise.all([
       supabaseClient
         .from('custom_items')
-        .select('type, name, expense_type')
+        .select('type, name, icon, expense_type')
         .order('created_at', { ascending: true }),
       supabaseClient
         .from('financial_entries')
@@ -2905,10 +2932,16 @@ async function loadEntryItemSources() {
       Deduction: []
     };
     entryCustomExpenseTypes = {};
+    entryCustomIcons = {};
     entryLastUsedExpenseTypes = {};
     (customResult.data || []).forEach(item => {
       const type = item.type;
       const name = String(item.name || '').trim();
+      const icon = String(item.icon || '').trim();
+      if (type && name) {
+        entryCustomIcons[`${type}::${name}`] =
+          icon || 'circle-help';
+      }
       if (!entryCustomItems[type] || !name) return;
       if (!entryCustomItems[type].some(
         existing => existing.toLowerCase() === name.toLowerCase()
@@ -2965,6 +2998,13 @@ function getEntryRememberedExpenseType(item) {
     entryLastUsedExpenseTypes[key] ||
     entryCustomExpenseTypes[key] ||
     ''
+  );
+}
+function getEntryIcon(type, item) {
+  return (
+    entryCustomIcons[`${type}::${item}`] ||
+    entryBuiltInIcons[item] ||
+    'circle-help'
   );
 }
 function updateEntryExpenseTypeSelection(value = '') {
@@ -3073,9 +3113,66 @@ entryItem.addEventListener('change', () => {
       : getEntryRememberedExpenseType(item);
   updateEntryExpenseTypeSelection(rememberedType);
 });
-entryForm.addEventListener('submit', event => {
+entryForm.addEventListener('submit', async event => {
   event.preventDefault();
-  showToast('Saving will be available in the next step');
+  if (!entryForm.reportValidity()) return;
+  const type = selectedEntryType;
+  const item = entryItem.value;
+  const dateValue =
+    document.getElementById('entryDate').value;
+  const amount = Number(
+    document.getElementById('entryAmount').value
+  );
+  const note =
+    document.getElementById('entryNote').value.trim();
+  const selectedExpenseButton =
+    entryModal.querySelector(
+      '[data-entry-expense].active'
+    );
+  let expenseType = null;
+  if (type === 'Expense' && item !== 'อื่นๆ') {
+    expenseType =
+      selectedExpenseButton?.dataset.entryExpense || null;
+    if (!expenseType) {
+      showToast('Please select Expense Type');
+      return;
+    }
+  }
+  if (!dateValue || !Number.isFinite(amount) || amount <= 0) {
+    showToast('Please check the Date and Amount');
+    return;
+  }
+  const entryDate = `${dateValue}-01`;
+  const icon = getEntryIcon(type, item);
+  const payload = {
+    entry_date: entryDate,
+    financial_type: type,
+    title: item,
+    amount,
+    icon,
+    note: note || null,
+    expense_type: expenseType
+  };
+  const saveButton =
+    document.getElementById('entrySaveButton');
+  if (saveButton.disabled) return;
+  saveButton.disabled = true;
+  saveButton.textContent = 'Saving...';
+  try {
+    const { error } = await supabaseClient
+      .from('financial_entries')
+      .insert(payload);
+    if (error) throw error;
+    closeEntryModal();
+    await fetchOverviewData();
+    showToast('Entry saved successfully');
+  } catch (error) {
+    console.error('Save entry error:', error);
+    showToast('Unable to save entry');
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = 'Save Entry';
+  }
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;

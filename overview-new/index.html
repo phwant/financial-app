@@ -909,6 +909,67 @@ html.modal-open .toast{
   background: rgba(255,255,255,.055);
   color: #FF8A8A;
 }
+.delete-confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(var(--modal-backdrop-blur));
+  -webkit-backdrop-filter: blur(var(--modal-backdrop-blur));
+}
+.delete-confirm-modal[hidden] {
+  display: none !important;
+}
+.delete-confirm-panel {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px 20px 20px;
+  background: var(--modal-surface);
+  backdrop-filter: blur(var(--modal-surface-blur));
+  -webkit-backdrop-filter: blur(var(--modal-surface-blur));
+  border: 1px solid rgba(255,255,255,.40);
+  border-radius: 26px;
+  box-shadow: 0 8px 30px rgba(15,23,42,.16);
+}
+.delete-confirm-panel h3 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 750;
+}
+.delete-confirm-panel p {
+  margin: 0;
+  color: rgba(255,255,255,.68);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.delete-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 24px;
+}
+.delete-confirm-actions button {
+  min-width: 0;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.delete-confirm-cancel {
+  border: 1px solid rgba(255,255,255,.20);
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.85);
+}
+.delete-confirm-submit {
+  border: 0;
+  background: #D95C5C;
+  color: #fff;
+}
 .entries-filter-modal {
   position: fixed;
   inset: 0;
@@ -1708,6 +1769,31 @@ body::-webkit-scrollbar{
         </button>
       </div>
     </form>
+  </div>
+</div>
+<div class="delete-confirm-modal" id="deleteConfirmModal" hidden>
+  <div class="delete-confirm-panel">
+    <h3>Delete Entry?</h3>
+    <p>
+      This entry will be permanently deleted.
+      This action cannot be undone.
+    </p>
+    <div class="delete-confirm-actions">
+      <button
+        type="button"
+        class="delete-confirm-cancel"
+        id="deleteConfirmCancel"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="delete-confirm-submit"
+        id="deleteConfirmSubmit"
+      >
+        Delete
+      </button>
+    </div>
   </div>
 </div>
   <div class="toast" id="toast" role="status"></div>
@@ -3098,8 +3184,7 @@ function openEditEntryModal(entry) {
   document.getElementById('entryModalTitle').textContent = 'Edit Entry';
   document.getElementById('entrySaveButton').textContent = 'Save Changes';
   document.getElementById('entrySaveButton').disabled = false;
-  
-  document.getElementById('entryDeleteButton').hidden = true;
+  document.getElementById('entryDeleteButton').hidden = false;
   selectEntryType(entry.financial_type);
   document.getElementById('entryDate').value =
     String(entry.entry_date || '').slice(0, 7);

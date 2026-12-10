@@ -3208,15 +3208,16 @@ entryForm.addEventListener('submit', async event => {
     return;
   }
   const entryDate = `${dateValue}-01`;
+  const editingEntry = editingEntryId !== null
+    ? currentEntries.find(
+        entry => String(entry.id) === String(editingEntryId)
+      )
+    : null;
   const icon =
-    editingEntryId !== null &&
-    type === selectedEntryType &&
-    item === currentEntries.find(
-      entry => String(entry.id) === String(editingEntryId)
-    )?.title
-      ? currentEntries.find(
-          entry => String(entry.id) === String(editingEntryId)
-        )?.icon || getEntryIcon(type, item)
+    editingEntry &&
+    editingEntry.financial_type === type &&
+    editingEntry.title === item
+      ? editingEntry.icon || getEntryIcon(type, item)
       : getEntryIcon(type, item);
   const payload = {
     entry_date: entryDate,

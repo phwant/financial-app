@@ -3383,6 +3383,8 @@ let manageItemEditorType = '';
 let manageItemEditorRecordId = null;
 let manageItemEditorIcon = '';
 let manageItemEditorExpenseType = '';
+let manageItemEditorSourceName = null;
+let manageItemSaveInProgress = false;
 const entryExpenseTypeSection =
 document.getElementById('entryExpenseTypeSection');
 const entryItemOptions = {
@@ -3771,6 +3773,15 @@ function openManageItemEditor(type, itemName = '', record = null) {
   if (!['Income', 'Expense', 'Deduction'].includes(type)) return;
   manageItemEditorType = type;
   manageItemEditorRecordId = record?.id || null;
+  manageItemEditorSourceName = record?.source_name || null;
+  if (!record && itemName) {
+    const builtInName = (entryItemOptions[type] || []).find(
+      name =>
+        name.trim().toLowerCase() ===
+        itemName.trim().toLowerCase()
+    );
+    manageItemEditorSourceName = builtInName || null;
+  }
   manageItemEditorTitle.textContent = record
     ? 'Edit Item'
     : `Add ${type} Item`;
@@ -3787,7 +3798,10 @@ function openManageItemEditor(type, itemName = '', record = null) {
   updateManageItemEditorExpenseType(
     manageItemEditorExpenseType
   );
-  manageItemEditorSave.disabled = true;
+  manageItemSaveInProgress = false;
+  manageItemEditorSave.disabled =
+    !manageItemEditorName.value.trim();
+  manageItemEditorSave.textContent = 'Save Item';
   manageItemEditorModal.hidden = false;
   lucide.createIcons();
 }
@@ -4037,6 +4051,132 @@ manageItemEditorCancel.addEventListener(
   'click',
   closeManageItemEditor
 );
+manageItemEditorName.addEventListener('input', () => {
+  manageItemEditorSave.disabled =
+    !manageItemEditorName.value.trim() ||
+    manageItemSaveInProgress;
+});
+manageItemEditorForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (manageItemSaveInProgress) return;
+  if (!manageItemEditorForm.reportValidity()) return;
+  const type = manageItemEditorType;
+  const name = manageItemEditorName.value.trim();
+  if (!['Income', 'Expense', 'Deduction'].includes(type)) return;
+  if (!name || name.length > 60) {
+    showToast('Please enter a valid item name');
+    return;
+  }
+  const currentRecord = entrySavedItemRecords.find(
+    record =>
+      String(record.id) ===
+      String(manageItemEditorRecordId)
+  ) || null;
+  const duplicateNames = new Set();
+  (entryItemOptions[type] || []).forEach(originalName => {
+    const override = entrySavedItemRecords.find(record =>
+      record.type === type &&
+      record.source_name &&
+      record.source_name.trim().toLowerCase() ===
+        originalName.trim().toLowerCase()
+    );
+    if (
+      currentRecord &&
+      override &&
+      String(override.id) === String(currentRecord.id)
+    ) {
+      return;
+    }
+    duplicateNames.add(
+      (override ? override.name : originalName)
+        .trim()
+        .toLowerCase()
+    );
+  });
+  entrySavedItemRecords
+    .filter(record =>
+      record.type === type &&
+      !record.source_name &&
+      (
+        !currentRecord ||
+        String(record.id) !== String(currentRecord.id)
+      )
+    )
+    .forEach(record => {
+      duplicateNames.add(record.name.trim().toLowerCase());
+    });
+  if (duplicateNames.has(name.toLowerCase())) {
+    showToast('An item with this name already exists');
+    return;
+  }
+  const expenseType =
+    type === 'Expense' &&
+    ['FIXED', 'VARIABLE'].includes(
+      manageItemEditorExpenseType
+    )
+      ? manageItemEditorExpenseType
+      : null;
+  const payload = {
+    type,
+    name,
+    icon: manageItemEditorIcon || 'wallet',
+    expense_type: expenseType,
+    is_active: currentRecord
+      ? currentRecord.is_active !== false
+      : true,
+    source_name: currentRecord
+      ? currentRecord.source_name
+      : manageItemEditorSourceName
+  };
+  manageItemSaveInProgress = true;
+  manageItemEditorSave.disabled = true;
+  manageItemEditorSave.textContent = 'Saving...';
+  try {
+    let result;
+    if (currentRecord) {
+      result = await supabaseClient
+        .from('custom_items')
+        .update(payload)
+        .eq('id', currentRecord.id)
+        .select(
+          'id, type, name, icon, expense_type, is_active, source_name'
+        )
+        .single();
+    } else {
+      result = await supabaseClient
+        .from('custom_items')
+        .insert(payload)
+        .select(
+          'id, type, name, icon, expense_type, is_active, source_name'
+        )
+        .single();
+    }
+    if (result.error) throw result.error;
+    closeManageItemEditor();
+    entryItemsLoaded = false;
+    try {
+      await loadEntryItemSources();
+      renderManageItems();
+      updateEntryItemPicker();
+      showToast(
+        currentRecord
+          ? 'Item updated successfully'
+          : 'Item added successfully'
+      );
+    } catch (refreshError) {
+      console.error('Refresh saved items error:', refreshError);
+      showToast('Item saved, but refresh failed');
+    }
+  } catch (error) {
+    console.error('Save item error:', error);
+    showToast('Unable to save item');
+  } finally {
+    manageItemSaveInProgress = false;
+    manageItemEditorSave.disabled =
+      !manageItemEditorName.value.trim();
+    manageItemEditorSave.textContent = 'Save Item';
+  }
+});
 manageItemsModal.addEventListener('click', event => {
   if (event.target === manageItemsModal) {
     manageItemsModal.hidden = true;

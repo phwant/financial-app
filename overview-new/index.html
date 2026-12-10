@@ -29,7 +29,6 @@
       --modal-backdrop-blur: 5px;
       --modal-surface: rgba(255,255,255,.05);
       --modal-surface-blur: 30px;
-      color-scheme: light;
     }
 *{box-sizing:border-box}
 html,
@@ -164,6 +163,7 @@ h1{
   padding:0;
   cursor:pointer;
 }
+
 .period button svg{
   width:18px;
   height:18px;
@@ -179,52 +179,38 @@ h1{
   font-size:15px;
   font-weight:700;
 }
+
 .period-divider{
   height:17px;
   width:1px;
   background:rgba(255,255,255,.55);
 }
-.period-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  flex-shrink: 0;
+
+.period-select{
+  position:relative;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
 }
-.month-wrapper {
-  width: 92px;
+
+.period-native{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+  font-size:16px;
 }
-.year-wrapper {
-  width: 48px;
+
+.month-part{
+  min-width:92px;
 }
-.period-label {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-  color: inherit;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  text-align: center;
-  white-space: nowrap;
-}
-.period-native {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  -webkit-appearance: none;
-  appearance: none;
-  border: none;
-  outline: none;
-  margin: 0;
-  padding: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+
+.year-part{
+  min-width:48px;
 }
 .balance{
   text-align:center;
@@ -1137,13 +1123,6 @@ body::-webkit-scrollbar{
   -webkit-tap-highlight-color: transparent;
 }
 .entries-sort-button select {
-  color-scheme: dark;
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  border: 0;
-  outline: none;
-  color: transparent;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1306,25 +1285,25 @@ body::-webkit-scrollbar{
   <button id="prevMonth" aria-label="Previous month">
   <i data-lucide="chevron-left"></i>
 </button>
-<div class="period-labels">
-  <div class="period-wrapper month-wrapper">
-    <span class="period-label" id="monthLabel">December</span>
-    <select
-      id="monthPicker"
-      class="period-native"
-      aria-label="Select month">
-    </select>
+  <div class="period-labels">
+    <label class="period-select month-part">
+      <span id="monthName">December</span>
+      <select
+        id="monthPicker"
+        class="period-native"
+        aria-label="Select month">
+      </select>
+    </label>
+    <span class="period-divider"></span>
+    <label class="period-select year-part">
+      <span id="yearName">2026</span>
+      <select
+        id="yearPicker"
+        class="period-native"
+        aria-label="Select year">
+      </select>
+    </label>
   </div>
-  <span class="period-divider"></span>
-  <div class="period-wrapper year-wrapper">
-    <span class="period-label" id="yearLabel">2026</span>
-    <select
-      id="yearPicker"
-      class="period-native"
-      aria-label="Select year">
-    </select>
-  </div>
-</div>
   <button id="nextMonth" aria-label="Next month">
   <i data-lucide="chevron-right"></i>
   </button>
@@ -1545,6 +1524,8 @@ const months = [
 ];
 let selected = new Date();
 selected.setDate(1);
+const monthName = document.getElementById('monthName');
+const yearName = document.getElementById('yearName');
 const monthPicker = document.getElementById('monthPicker');
 const yearPicker = document.getElementById('yearPicker');
 months.forEach((month, index) => {
@@ -1560,12 +1541,10 @@ for (let year = 2000; year <= 2100; year++) {
   yearPicker.appendChild(option);
 }
 function renderPeriod() {
+  monthName.textContent = months[selected.getMonth()];
+  yearName.textContent = String(selected.getFullYear());
   monthPicker.value = String(selected.getMonth());
   yearPicker.value = String(selected.getFullYear());
-  document.getElementById('monthLabel').textContent =
-    months[selected.getMonth()];
-  document.getElementById('yearLabel').textContent =
-    String(selected.getFullYear());
 }
 document.getElementById('prevMonth').addEventListener('click', () => {
   selected.setMonth(selected.getMonth() - 1);

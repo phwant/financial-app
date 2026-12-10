@@ -2339,6 +2339,9 @@ function renderEntries(entries) {
     const isOther = item.title === 'อื่นๆ' && item.note;
     const card = document.createElement('div');
     card.className = 'highlight-card';
+    card.dataset.entryId = String(item.id);
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
     const icon = document.createElement('div');
     icon.className = `highlight-icon ${type}`;
     const iconElement = document.createElement('i');
@@ -2867,6 +2870,7 @@ const entryBuiltInIcons = {
   'ผ่อนสินค้า': 'scan-barcode'
 };
 let entryCustomIcons = {};
+let editingEntryId = null;
 let selectedEntryType = 'Income';
 let entryCustomItems = {
   Income: [],
@@ -3046,8 +3050,10 @@ function selectEntryType(type) {
 }
 function openEntryModal() {
   entryForm.reset();
+  editingEntryId = null;
   document.getElementById('entryModalTitle').textContent = 'Add Entry';
   document.getElementById('entrySaveButton').textContent = 'Save Entry';
+  document.getElementById('entrySaveButton').disabled = false;
   document.getElementById('entryDeleteButton').hidden = true;
   document.getElementById('entryDate').value =
     `${selected.getFullYear()}-${String(
@@ -3085,6 +3091,65 @@ document.getElementById('addButton').addEventListener(
   'click',
   openEntryModal
 );
+const entriesList = document.getElementById('entriesList');
+function openEditEntryModal(entry) {
+  editingEntryId = entry.id;
+  entryForm.reset();
+  document.getElementById('entryModalTitle').textContent = 'Edit Entry';
+  document.getElementById('entrySaveButton').textContent = 'Save Changes';
+  document.getElementById('entrySaveButton').disabled = false;
+  
+  document.getElementById('entryDeleteButton').hidden = true;
+  selectEntryType(entry.financial_type);
+  document.getElementById('entryDate').value =
+    String(entry.entry_date || '').slice(0, 7);
+  document.getElementById('entryAmount').value = entry.amount;
+  document.getElementById('entryNote').value = entry.note || '';
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
+  entryModal.hidden = false;
+  loadEntryItemSources()
+    .then(() => {
+      if (entryModal.hidden || editingEntryId !== entry.id) return;
+      updateEntryItemPicker();
+      if (!Array.from(entryItem.options).some(
+        option => option.value === entry.title
+      )) {
+        const option = document.createElement('option');
+        option.value = entry.title;
+        option.textContent = entry.title;
+        entryItem.appendChild(option);
+      }
+      entryItem.value = entry.title;
+      updateEntryExpenseTypeSelection(
+        entry.financial_type === 'Expense'
+          ? String(entry.expense_type || '').toUpperCase()
+          : ''
+      );
+    })
+    .catch(error => {
+      console.error('Load entry items error:', error);
+      showToast('Unable to load items');
+    });
+}
+entriesList.addEventListener('click', event => {
+  const card = event.target.closest('.highlight-card[data-entry-id]');
+  if (!card) return;
+  const entry = currentEntries.find(
+    item => String(item.id) === card.dataset.entryId
+  );
+  if (entry) openEditEntryModal(entry);
+});
+entriesList.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const card = event.target.closest('.highlight-card[data-entry-id]');
+  if (!card) return;
+  event.preventDefault();
+  const entry = currentEntries.find(
+    item => String(item.id) === card.dataset.entryId
+  );
+  if (entry) openEditEntryModal(entry);
+});
 entryModalClose.addEventListener('click', closeEntryModal);
 entryModal.addEventListener('click', event => {
   if (event.target === entryModal) {
@@ -3143,7 +3208,16 @@ entryForm.addEventListener('submit', async event => {
     return;
   }
   const entryDate = `${dateValue}-01`;
-  const icon = getEntryIcon(type, item);
+  const icon =
+    editingEntryId !== null &&
+    type === selectedEntryType &&
+    item === currentEntries.find(
+      entry => String(entry.id) === String(editingEntryId)
+    )?.title
+      ? currentEntries.find(
+          entry => String(entry.id) === String(editingEntryId)
+        )?.icon || getEntryIcon(type, item)
+      : getEntryIcon(type, item);
   const payload = {
     entry_date: entryDate,
     financial_type: type,
@@ -3158,20 +3232,39 @@ entryForm.addEventListener('submit', async event => {
   if (saveButton.disabled) return;
   saveButton.disabled = true;
   saveButton.textContent = 'Saving...';
+  const isEditing = editingEntryId !== null;
+  const targetEntryId = editingEntryId;
   try {
-    const { error } = await supabaseClient
-      .from('financial_entries')
-      .insert(payload);
-    if (error) throw error;
+    let result;
+    if (isEditing) {
+      result = await supabaseClient
+        .from('financial_entries')
+        .update(payload)
+        .eq('id', targetEntryId)
+        .select('id')
+        .single();
+    } else {
+      result = await supabaseClient
+        .from('financial_entries')
+        .insert(payload);
+    }
+    if (result.error) throw result.error;
     closeEntryModal();
+    editingEntryId = null;
     await fetchOverviewData();
-    showToast('Entry saved successfully');
+    showToast(
+      isEditing
+        ? 'Entry updated successfully'
+        : 'Entry saved successfully'
+    );
   } catch (error) {
     console.error('Save entry error:', error);
     showToast('Unable to save entry');
   } finally {
     saveButton.disabled = false;
-    saveButton.textContent = 'Save Entry';
+    saveButton.textContent = editingEntryId !== null
+  ? 'Save Changes'
+  : 'Save Entry';
   }
 });
 document.addEventListener('keydown', event => {

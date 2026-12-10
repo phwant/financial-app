@@ -926,6 +926,26 @@ html.modal-open .toast{
   background: rgba(255,255,255,.045);
   color: rgba(255,255,255,.42);
 }
+.manage-item-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 9px;
+  border: 1px dashed rgba(255,255,255,.20);
+  border-radius: 13px;
+  background: rgba(255,255,255,.035);
+  color: rgba(255,255,255,.72);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.manage-item-add svg {
+  width: 15px;
+  height: 15px;
+}
 .manage-items-empty {
   padding: 16px;
   color: rgba(255,255,255,.45);
@@ -1951,6 +1971,14 @@ body::-webkit-scrollbar{
         <span class="manage-items-count" id="manageIncomeCount">0 items</span>
       </div>
       <div class="manage-items-list" id="manageIncomeList"></div>
+      <button
+        type="button"
+        class="manage-item-add"
+        data-manage-add="Income"
+      >
+        <i data-lucide="plus"></i>
+        <span>Add Income Item</span>
+      </button>
     </section>
     <section class="manage-items-group">
       <div class="manage-items-group-title">
@@ -1958,6 +1986,14 @@ body::-webkit-scrollbar{
         <span class="manage-items-count" id="manageExpenseCount">0 items</span>
       </div>
       <div class="manage-items-list" id="manageExpenseList"></div>
+      <button
+      type="button"
+      class="manage-item-add"
+      data-manage-add="Expense"
+    >
+      <i data-lucide="plus"></i>
+      <span>Add Expense Item</span>
+    </button>
     </section>
     <section class="manage-items-group">
       <div class="manage-items-group-title">
@@ -1965,6 +2001,14 @@ body::-webkit-scrollbar{
         <span class="manage-items-count" id="manageDeductionCount">0 items</span>
       </div>
       <div class="manage-items-list" id="manageDeductionList"></div>
+      <button
+      type="button"
+      class="manage-item-add"
+      data-manage-add="Deduction"
+    >
+      <i data-lucide="plus"></i>
+      <span>Add Deduction Item</span>
+    </button>
     </section>
   </div>
 </div>

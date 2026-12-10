@@ -2997,6 +2997,12 @@ const entryBuiltInIcons = {
   'ผ่อนสินค้า': 'scan-barcode'
 };
 let entryCustomIcons = {};
+let entrySavedItemRecords = [];
+let entryHiddenItems = {
+  Income: new Set(),
+  Expense: new Set(),
+  Deduction: new Set()
+};
 let editingEntryId = null;
 let selectedEntryType = 'Income';
 let entryCustomItems = {

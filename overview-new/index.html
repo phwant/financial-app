@@ -740,6 +740,149 @@ html.modal-open .toast{
   padding:14px;
   cursor:pointer;
 }
+.entry-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 22;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(var(--modal-backdrop-blur));
+  -webkit-backdrop-filter: blur(var(--modal-backdrop-blur));
+  padding-top: env(safe-area-inset-top);
+}
+.entry-modal[hidden] {
+  display: none !important;
+}
+.entry-panel {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(90dvh - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--modal-surface);
+  backdrop-filter: blur(var(--modal-surface-blur));
+  -webkit-backdrop-filter: blur(var(--modal-surface-blur));
+  border: 1px solid rgba(255,255,255,.40);
+  border-bottom: 0;
+  border-radius: 32px 32px 0 0;
+  box-shadow:
+    0 4px 14px rgba(15,23,42,.07),
+    0 1px 3px rgba(15,23,42,.04);
+}
+.entry-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.38);
+  margin: 0 auto 18px;
+}
+.entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.entry-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 750;
+}
+.entry-close {
+  border: 0;
+  background: none;
+  color: #FF8A8A;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px 0;
+}
+.entry-section {
+  margin-bottom: 18px;
+}
+.entry-section > label {
+  display: block;
+  margin-bottom: 9px;
+  color: rgba(255,255,255,.82);
+  font-size: 12px;
+  font-weight: 750;
+}
+.entry-type-options,
+.entry-expense-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 9px;
+}
+.entry-type-option,
+.entry-expense-option {
+  min-height: 43px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 13px;
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.62);
+  font-size: 12px;
+  font-weight: 700;
+}
+.entry-type-option.active,
+.entry-expense-option.active {
+  border-color: var(--color-accent);
+  background: rgba(155,203,67,.10);
+  color: #fff;
+}
+.entry-field {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 13px;
+  outline: none;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+.entry-field:focus {
+  border-color: var(--color-accent);
+  background: rgba(155,203,67,.08);
+}
+.entry-field option {
+  color: #202522;
+  background: #fff;
+}
+.entry-field::placeholder {
+  color: rgba(255,255,255,.42);
+}
+.entry-note {
+  min-height: 76px;
+  padding: 12px 13px;
+  resize: vertical;
+}
+.entry-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 26px;
+}
+.entry-save,
+.entry-delete {
+  min-height: 48px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.entry-save {
+  border: 0;
+  background: var(--color-accent);
+  color: #202522;
+}
+.entry-delete {
+  border: 1px solid rgba(255,255,255,.20);
+  background: rgba(255,255,255,.055);
+  color: #FF8A8A;
+}
 .entries-filter-modal {
   position: fixed;
   inset: 0;
@@ -1484,7 +1627,64 @@ body::-webkit-scrollbar{
       </div>
     </div>
   </div>
-    <div class="toast" id="toast" role="status"></div>
+<div class="entry-modal" id="entryModal" hidden>
+  <div class="entry-panel">
+    <div class="entry-handle"></div>
+    <div class="entry-header">
+      <h2 id="entryModalTitle">Add Entry</h2>
+      <button type="button" class="entry-close" id="entryModalClose">
+        Close
+      </button>
+    </div>
+    <form id="entryForm">
+      <div class="entry-section">
+        <label>Type</label>
+        <div class="entry-type-options">
+          <button type="button" class="entry-type-option active" data-entry-type="Income">Income</button>
+          <button type="button" class="entry-type-option" data-entry-type="Expense">Expense</button>
+          <button type="button" class="entry-type-option" data-entry-type="Deduction">Deduction</button>
+        </div>
+      </div>
+      <div class="entry-section" id="entryExpenseTypeSection" hidden>
+        <label>Expense Type</label>
+        <div class="entry-expense-options">
+          <button type="button" class="entry-expense-option" data-entry-expense="FIXED">Fixed</button>
+          <button type="button" class="entry-expense-option" data-entry-expense="VARIABLE">Variable</button>
+        </div>
+      </div>
+      <div class="entry-section">
+        <label for="entryDate">Date</label>
+        <input class="entry-field" type="month" id="entryDate" required>
+      </div>
+      <div class="entry-section">
+        <label for="entryItem">Item</label>
+        <select class="entry-field" id="entryItem" required>
+          <option value="">Select item</option>
+        </select>
+      </div>
+      <div class="entry-section">
+        <label for="entryAmount">Amount</label>
+        <input class="entry-field" type="number" id="entryAmount"
+          step="any" min="0" inputmode="decimal"
+          placeholder="0.00" required>
+      </div>
+      <div class="entry-section">
+        <label for="entryNote">Note</label>
+        <textarea class="entry-field entry-note" id="entryNote"
+          placeholder="Add a note"></textarea>
+      </div>
+      <div class="entry-actions">
+        <button type="submit" class="entry-save" id="entrySaveButton">
+          Save Entry
+        </button>
+        <button type="button" class="entry-delete" id="entryDeleteButton" hidden>
+          Delete Entry
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+  <div class="toast" id="toast" role="status"></div>
 <div class="floating-actions-group">
   <nav class="bottom-nav" aria-label="Main Navigation">
     <button class="nav-item active" type="button"

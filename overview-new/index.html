@@ -3525,41 +3525,43 @@ async function loadEntryItemSources() {
       Deduction: new Set()
     };
     (customResult.data || []).forEach(item => {
-      const type = item.type;
-      const name = String(item.name || '').trim();
-      const icon = String(item.icon || '').trim();
-      const isActive = item.is_active !== false;
-      if (!type || !name) return;
-      entrySavedItemRecords.push({
-        id: item.id,
-        type,
-        name,
-        source_name: item.source_name || null,
-        icon: icon || 'circle-help',
-        expense_type: item.expense_type || '',
-        is_active: isActive
-      });
-      if (!entryHiddenItems[type]) return;
-      if (!isActive) {
-        entryHiddenItems[type].add(name.toLowerCase());
-        return;
-      }
-      entryCustomIcons[`${type}::${name}`] =
-        icon || 'circle-help';
-      if (!entryCustomItems[type].some(
-        existing => existing.toLowerCase() === name.toLowerCase()
-      )) {
-        entryCustomItems[type].push(name);
-      }
-      const expenseType = String(item.expense_type || '')
-        .trim()
-        .toUpperCase();
-      if (
-        type === 'Expense' &&
-        ['FIXED', 'VARIABLE'].includes(expenseType)
-      ) {
-        entryCustomExpenseTypes[`Expense::${name}`] = expenseType;
-      }
+    const type = item.type;
+    const name = String(item.name || '').trim();
+    const sourceName = String(item.source_name || '').trim();
+    const icon = String(item.icon || '').trim();
+    const isActive = item.is_active !== false;
+    if (!type || !name) return;
+    entrySavedItemRecords.push({
+      id: item.id,
+      type,
+      name,
+      source_name: sourceName || null,
+      icon: icon || 'circle-help',
+      expense_type: item.expense_type || '',
+      is_active: isActive
+    });
+    if (!entryHiddenItems[type]) return;
+    const identityName = sourceName || name;
+    if (!isActive) {
+      entryHiddenItems[type].add(identityName.toLowerCase());
+      return;
+    }
+    entryCustomIcons[`${type}::${name}`] =
+      icon || 'circle-help';
+    if (!sourceName && !entryCustomItems[type].some(
+      existing => existing.toLowerCase() === name.toLowerCase()
+    )) {
+      entryCustomItems[type].push(name);
+    }
+    const expenseType = String(item.expense_type || '')
+      .trim()
+      .toUpperCase();
+    if (
+      type === 'Expense' &&
+      ['FIXED', 'VARIABLE'].includes(expenseType)
+    ) {
+      entryCustomExpenseTypes[`Expense::${name}`] = expenseType;
+    }
     });
     (expenseResult.data || []).forEach(item => {
       const name = String(item.title || '').trim();

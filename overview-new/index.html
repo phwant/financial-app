@@ -1308,7 +1308,7 @@ body::-webkit-scrollbar{
   <i data-lucide="chevron-right"></i>
   </button>
     </div>
-      <section class="balance">
+      <div class="balance-label" id="balanceLabel">Balance</div>
         <div class="balance-label">Balance</div>
         <div class="balance-value" id="balanceValue">฿0.00</div>
         <div class="balance-comparison" id="balanceComparison"></div>
@@ -1632,7 +1632,7 @@ async function fetchOverviewData() {
     currentEntries = currentResult.data || [];
     previousEntries = previousResult.data || [];
     renderOverviewSummary(currentEntries);
-    renderBalanceComparison(currentEntries, previousEntries);
+    renderEntriesSummary(currentEntries, previousEntries);
     renderHighlights(currentEntries, previousEntries);
     renderEntries(currentEntries);
     document.querySelector('.balance').classList.remove('is-loading');
@@ -1858,6 +1858,105 @@ function getBalance(entries) {
     element.classList.add('down');
   }
 }
+function renderEntriesSummary(current, previous) {
+  const label = document.getElementById('balanceLabel');
+  const value = document.getElementById('balanceValue');
+  if (document.getElementById('entriesPage').hidden) {
+    label.textContent = 'Balance';
+    renderBalanceComparison(current, previous);
+    return;
+  }
+  const category = activeEntriesCategory;
+  const categoryLabels = {
+    all: 'Balance',
+    income: 'Income',
+    expense: 'Expense',
+    deduction: 'Deduction'
+  };
+  label.textContent = categoryLabels[category] || 'Balance';
+  function getTotal(entries, type) {
+    let total = 0;
+    entries.forEach(item => {
+      const itemType = String(item.financial_type || '').toLowerCase();
+      if (type === 'all') {
+        if (itemType === 'income') total += Number(item.amount) || 0;
+        if (itemType === 'expense') total -= Number(item.amount) || 0;
+      } else if (itemType === type) {
+        total += Number(item.amount) || 0;
+      }
+    });
+    return total;
+  }
+  function formatBaht(amount) {
+    return '฿' + Math.abs(amount).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+  const currentTotal = getTotal(current, category);
+  const previousTotal = getTotal(previous, category);
+  value.textContent = category === 'all'
+    ? (currentTotal < 0 ? '−' : '') + formatBaht(currentTotal)
+    : formatBaht(currentTotal);
+  if (category === 'all') {
+    renderBalanceComparison(current, previous);
+    return;
+  }
+  const comparison = document.getElementById('balanceComparison');
+  comparison.className = 'balance-comparison neutral';
+  comparison.hidden = false;
+  const now = new Date();
+  const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const selectedMonth = new Date(
+    selected.getFullYear(),
+    selected.getMonth(),
+    1
+  );
+  if (selectedMonth > currentMonth) {
+    comparison.textContent = 'Upcoming';
+    return;
+  }
+  if (current.length === 0) {
+    comparison.textContent = 'No Data';
+    return;
+  }
+  const previousHasCategory = previous.some(item =>
+    String(item.financial_type || '').toLowerCase() === category
+  );
+  if (previous.length === 0 || !previousHasCategory) {
+    comparison.textContent = 'No Previous Month Data';
+    return;
+  }
+  const difference = currentTotal - previousTotal;
+  if (previousTotal === 0) {
+    comparison.textContent = 'No Previous Month Data';
+    return;
+  }
+  const percent = Math.round(
+    difference / Math.abs(previousTotal) * 100
+  );
+  const percentText = percent > 0
+    ? `+${percent}%`
+    : percent < 0
+      ? `−${Math.abs(percent)}%`
+      : '0%';
+  const amountText = difference > 0
+    ? `+${formatBaht(difference)}`
+    : difference < 0
+      ? `−${formatBaht(difference)}`
+      : formatBaht(0);
+  const percentValue = document.createElement('span');
+  percentValue.className = 'comparison-percent';
+  percentValue.textContent = percentText;
+  const labelText = document.createElement('span');
+  labelText.className = 'comparison-label';
+  labelText.textContent = 'vs Previous Month (';
+  comparison.replaceChildren(
+    percentValue,
+    labelText,
+    document.createTextNode(`${amountText})`)
+  );
+}
 function renderHighlightsState(state) {
   const empty = document.getElementById('emptyHighlights');
   const list = document.getElementById('highlightsList');
@@ -2070,8 +2169,9 @@ function renderEntries(entries) {
       tab.classList.toggle('active', isActive);
       tab.setAttribute('aria-pressed', String(isActive));
     });
+  renderEntriesSummary(currentEntries, previousEntries);
   renderEntries(currentEntries);
-});
+  });
 entriesFilterModal.addEventListener('click', event => {
   const expenseButton = event.target.closest('[data-expense-type]');
   if (expenseButton) {
@@ -2496,6 +2596,7 @@ function showPage(page) {
   document.getElementById('overviewHighlights').hidden =
     !isOverview;
   entriesPage.hidden = isOverview;
+  renderEntriesSummary(currentEntries, previousEntries);
   overviewNav.classList.toggle('active', isOverview);
   entriesNav.classList.toggle('active', !isOverview);
   overviewNav.setAttribute(

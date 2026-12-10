@@ -3586,8 +3586,20 @@ async function loadEntryItemSources() {
 }
 function getEntryItemNames(type) {
   const hidden = entryHiddenItems[type] || new Set();
+  const savedRecords = entrySavedItemRecords.filter(
+    record => record.type === type
+  );
   const builtIn = (entryItemOptions[type] || [])
-    .filter(item => !hidden.has(item.toLowerCase()));
+    .filter(item => !hidden.has(item.toLowerCase()))
+    .map(item => {
+      const override = savedRecords.find(record =>
+        record.source_name &&
+        record.is_active !== false &&
+        record.source_name.trim().toLowerCase() ===
+          item.toLowerCase()
+      );
+      return override ? override.name : item;
+    });
   const custom = entryCustomItems[type] || [];
   const merged = [...builtIn];
   custom.forEach(item => {

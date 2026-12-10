@@ -3632,46 +3632,80 @@ function renderManageItems() {
   groups.forEach(group => {
     const list = document.getElementById(group.listId);
     const count = document.getElementById(group.countId);
+    if (!list || !count) return;
     const savedRecords = entrySavedItemRecords.filter(
       record => record.type === group.type
     );
-    const names = [
-      ...(entryItemOptions[group.type] || []),
-      ...savedRecords.map(record => record.name)
-    ];
-    const uniqueNames = [
-      ...new Map(
-        names
-          .map(name => String(name || '').trim())
-          .filter(Boolean)
-          .map(name => [name.toLowerCase(), name])
-      ).values()
-    ];
-    const sortedNames = sortEntryItems(uniqueNames);
+    const hiddenItems =
+      entryHiddenItems[group.type] || new Set();
+    const builtInRows = (
+      entryItemOptions[group.type] || []
+    ).map(originalName => {
+      const normalizedOriginal =
+        originalName.trim().toLowerCase();
+      const override = savedRecords.find(record =>
+        record.source_name &&
+        record.source_name.trim().toLowerCase() ===
+          normalizedOriginal
+      );
+      return {
+        name: override ? override.name : originalName,
+        record: override || null,
+        identityName: originalName
+      };
+    });
+    const customRows = savedRecords
+      .filter(record => !record.source_name)
+      .map(record => ({
+        name: record.name,
+        record,
+        identityName: record.name
+      }));
+    const rowsByName = new Map();
+    [...builtInRows, ...customRows].forEach(item => {
+      const name = String(item.name || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      const existing = rowsByName.get(key);
+      if (!existing || (!existing.record && item.record)) {
+        rowsByName.set(key, {
+          ...item,
+          name
+        });
+      }
+    });
+    const uniqueRows = Array.from(rowsByName.values());
+    const sortedNames = sortEntryItems(
+      uniqueRows.map(item => item.name)
+    );
+    const sortedRows = sortedNames
+      .map(name => rowsByName.get(name.toLowerCase()))
+      .filter(Boolean);
     list.replaceChildren();
-    count.textContent = `${sortedNames.length} items`;
-    if (sortedNames.length === 0) {
+    count.textContent = `${sortedRows.length} items`;
+    if (sortedRows.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'manage-items-empty';
       empty.textContent = 'No items available';
       list.appendChild(empty);
       return;
     }
-    sortedNames.forEach(name => {
-      const normalizedName = name.toLowerCase();
-      const savedRecord = savedRecords.find(
-        record =>
-          record.name.trim().toLowerCase() === normalizedName
-      );
+    sortedRows.forEach(item => {
+      const name = item.name;
+      const savedRecord = item.record;
       const isActive = savedRecord
         ? savedRecord.is_active !== false
-        : !(entryHiddenItems[group.type] || new Set())
-            .has(normalizedName);
+        : !hiddenItems.has(
+            item.identityName.trim().toLowerCase()
+          );
       const row = document.createElement('div');
       row.className = 'manage-item-row';
       row.dataset.manageItemType = group.type;
       row.dataset.manageItemName = name;
-      row.dataset.manageItemRecordId = savedRecord?.id || '';
+      row.dataset.manageItemRecordId =
+        savedRecord?.id != null
+          ? String(savedRecord.id)
+          : '';
       row.setAttribute('role', 'button');
       row.setAttribute('tabindex', '0');
       const info = document.createElement('div');
@@ -3681,7 +3715,8 @@ function renderManageItems() {
       const icon = document.createElement('i');
       icon.setAttribute(
         'data-lucide',
-        savedRecord?.icon || getEntryIcon(group.type, name)
+        savedRecord?.icon ||
+          getEntryIcon(group.type, name)
       );
       iconContainer.appendChild(icon);
       const itemName = document.createElement('span');

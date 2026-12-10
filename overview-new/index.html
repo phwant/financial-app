@@ -3363,6 +3363,26 @@ const manageItemsOpen =
   document.getElementById('manageItemsOpen');
 const manageItemsClose =
   document.getElementById('manageItemsClose');
+const manageItemEditorModal =
+  document.getElementById('manageItemEditorModal');
+const manageItemEditorForm =
+  document.getElementById('manageItemForm');
+const manageItemEditorTitle =
+  document.getElementById('manageItemEditorTitle');
+const manageItemEditorName =
+  document.getElementById('manageItemName');
+const manageItemEditorClose =
+  document.getElementById('manageItemEditorClose');
+const manageItemEditorCancel =
+  document.getElementById('manageItemEditorCancel');
+const manageItemEditorSave =
+  document.getElementById('manageItemEditorSave');
+const manageItemExpenseTypeSection =
+  document.getElementById('manageItemExpenseTypeSection');
+let manageItemEditorType = '';
+let manageItemEditorRecordId = null;
+let manageItemEditorIcon = '';
+let manageItemEditorExpenseType = '';
 const entryExpenseTypeSection =
 document.getElementById('entryExpenseTypeSection');
 const entryItemOptions = {
@@ -3634,6 +3654,11 @@ function renderManageItems() {
             .has(normalizedName);
       const row = document.createElement('div');
       row.className = 'manage-item-row';
+      row.dataset.manageItemType = group.type;
+      row.dataset.manageItemName = name;
+      row.dataset.manageItemRecordId = savedRecord?.id || '';
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
       const info = document.createElement('div');
       info.className = 'manage-item-info';
       const iconContainer = document.createElement('div');
@@ -3657,6 +3682,50 @@ function renderManageItems() {
     });
   });
   lucide.createIcons();
+}
+function updateManageItemEditorIcon(iconName) {
+  manageItemEditorIcon = iconName;
+  document.querySelectorAll('[data-manage-icon]').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.manageIcon === iconName
+    );
+  });
+}
+function updateManageItemEditorExpenseType(value = '') {
+  manageItemEditorExpenseType = value;
+  document.querySelectorAll('[data-manage-expense]').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.manageExpense === value
+    );
+  });
+}
+function openManageItemEditor(type, itemName = '', record = null) {
+  if (!['Income', 'Expense', 'Deduction'].includes(type)) return;
+  manageItemEditorType = type;
+  manageItemEditorRecordId = record?.id || null;
+  manageItemEditorTitle.textContent = record
+    ? 'Edit Item'
+    : `Add ${type} Item`;
+  manageItemEditorName.value = itemName;
+  manageItemEditorIcon =
+    record?.icon || getEntryIcon(type, itemName) || 'wallet';
+  manageItemEditorExpenseType =
+    type === 'Expense'
+      ? String(record?.expense_type || '').toUpperCase()
+      : '';
+  manageItemExpenseTypeSection.hidden = type !== 'Expense';
+  updateManageItemEditorIcon(manageItemEditorIcon);
+  updateManageItemEditorExpenseType(
+    manageItemEditorExpenseType
+  );
+  manageItemEditorSave.disabled = true;
+  manageItemEditorModal.hidden = false;
+  lucide.createIcons();
+}
+function closeManageItemEditor() {
+  manageItemEditorModal.hidden = true;
 }
 function getEntryRememberedExpenseType(item) {
   const key = `Expense::${item}`;
@@ -3838,13 +3907,85 @@ manageItemsClose.addEventListener('click', () => {
   manageItemsModal.hidden = true;
 });
 manageItemsModal.addEventListener('click', event => {
+  const addButton = event.target.closest('[data-manage-add]');
+  if (addButton) {
+    openManageItemEditor(addButton.dataset.manageAdd);
+    return;
+  }
+  const row = event.target.closest(
+    '.manage-item-row[data-manage-item-type]'
+  );
+  if (!row) return;
+  const record = entrySavedItemRecords.find(
+    item => String(item.id) === row.dataset.manageItemRecordId
+  ) || null;
+  openManageItemEditor(
+    row.dataset.manageItemType,
+    row.dataset.manageItemName,
+    record
+  );
+});
+manageItemsModal.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const row = event.target.closest(
+    '.manage-item-row[data-manage-item-type]'
+  );
+  if (!row) return;
+  event.preventDefault();
+  const record = entrySavedItemRecords.find(
+    item => String(item.id) === row.dataset.manageItemRecordId
+  ) || null;
+  openManageItemEditor(
+    row.dataset.manageItemType,
+    row.dataset.manageItemName,
+    record
+  );
+});
+manageItemEditorModal.addEventListener('click', event => {
+  if (event.target === manageItemEditorModal) {
+    closeManageItemEditor();
+    return;
+  }
+  const iconButton = event.target.closest('[data-manage-icon]');
+  if (iconButton) {
+    updateManageItemEditorIcon(
+      iconButton.dataset.manageIcon
+    );
+    return;
+  }
+  const expenseButton = event.target.closest(
+    '[data-manage-expense]'
+  );
+  if (expenseButton) {
+    updateManageItemEditorExpenseType(
+      expenseButton.dataset.manageExpense
+    );
+  }
+});
+manageItemEditorClose.addEventListener(
+  'click',
+  closeManageItemEditor
+);
+manageItemEditorCancel.addEventListener(
+  'click',
+  closeManageItemEditor
+);
+manageItemsModal.addEventListener('click', event => {
   if (event.target === manageItemsModal) {
     manageItemsModal.hidden = true;
   }
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
+  if (!manageItemEditorModal.hidden) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    closeManageItemEditor();
+    return;
+  }
   if (!manageItemsModal.hidden) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
     manageItemsModal.hidden = true;
   }
 });

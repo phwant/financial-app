@@ -3092,6 +3092,12 @@ const entryModal = document.getElementById('entryModal');
 const entryForm = document.getElementById('entryForm');
 const entryModalClose = document.getElementById('entryModalClose');
 const entryItem = document.getElementById('entryItem');
+const manageItemsModal =
+  document.getElementById('manageItemsModal');
+const manageItemsOpen =
+  document.getElementById('manageItemsOpen');
+const manageItemsClose =
+  document.getElementById('manageItemsClose');
 const entryExpenseTypeSection =
 document.getElementById('entryExpenseTypeSection');
 const entryItemOptions = {
@@ -3305,6 +3311,88 @@ function getEntryItemNames(type) {
   });
   return sortEntryItems(merged);
 }
+function renderManageItems() {
+  const groups = [
+    {
+      type: 'Income',
+      listId: 'manageIncomeList',
+      countId: 'manageIncomeCount'
+    },
+    {
+      type: 'Expense',
+      listId: 'manageExpenseList',
+      countId: 'manageExpenseCount'
+    },
+    {
+      type: 'Deduction',
+      listId: 'manageDeductionList',
+      countId: 'manageDeductionCount'
+    }
+  ];
+  groups.forEach(group => {
+    const list = document.getElementById(group.listId);
+    const count = document.getElementById(group.countId);
+    const savedRecords = entrySavedItemRecords.filter(
+      record => record.type === group.type
+    );
+    const names = [
+      ...(entryItemOptions[group.type] || []),
+      ...savedRecords.map(record => record.name)
+    ];
+    const uniqueNames = [
+      ...new Map(
+        names
+          .map(name => String(name || '').trim())
+          .filter(Boolean)
+          .map(name => [name.toLowerCase(), name])
+      ).values()
+    ];
+    const sortedNames = sortEntryItems(uniqueNames);
+    list.replaceChildren();
+    count.textContent = `${sortedNames.length} items`;
+    if (sortedNames.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'manage-items-empty';
+      empty.textContent = 'No items available';
+      list.appendChild(empty);
+      return;
+    }
+    sortedNames.forEach(name => {
+      const normalizedName = name.toLowerCase();
+      const savedRecord = savedRecords.find(
+        record =>
+          record.name.trim().toLowerCase() === normalizedName
+      );
+      const isActive = savedRecord
+        ? savedRecord.is_active !== false
+        : !(entryHiddenItems[group.type] || new Set())
+            .has(normalizedName);
+      const row = document.createElement('div');
+      row.className = 'manage-item-row';
+      const info = document.createElement('div');
+      info.className = 'manage-item-info';
+      const iconContainer = document.createElement('div');
+      iconContainer.className = 'manage-item-icon';
+      const icon = document.createElement('i');
+      icon.setAttribute(
+        'data-lucide',
+        savedRecord?.icon || getEntryIcon(group.type, name)
+      );
+      iconContainer.appendChild(icon);
+      const itemName = document.createElement('span');
+      itemName.className = 'manage-item-name';
+      itemName.textContent = name;
+      info.append(iconContainer, itemName);
+      const status = document.createElement('span');
+      status.className =
+        `manage-item-status ${isActive ? 'active' : 'hidden'}`;
+      status.textContent = isActive ? 'Active' : 'Hidden';
+      row.append(info, status);
+      list.appendChild(row);
+    });
+  });
+  lucide.createIcons();
+}
 function getEntryRememberedExpenseType(item) {
   const key = `Expense::${item}`;
   return (
@@ -3467,6 +3555,25 @@ entriesList.addEventListener('keydown', event => {
   if (entry) openEditEntryModal(entry);
 });
 entryModalClose.addEventListener('click', closeEntryModal);
+manageItemsOpen.addEventListener('click', () => {
+  if (entryModal.hidden) return;
+  renderManageItems();
+  manageItemsModal.hidden = false;
+});
+manageItemsClose.addEventListener('click', () => {
+  manageItemsModal.hidden = true;
+});
+manageItemsModal.addEventListener('click', event => {
+  if (event.target === manageItemsModal) {
+    manageItemsModal.hidden = true;
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (!manageItemsModal.hidden) {
+    manageItemsModal.hidden = true;
+  }
+});
 entryDeleteButton.addEventListener('click', () => {
   if (entryModal.hidden) return;
   deleteConfirmModal.hidden = false;

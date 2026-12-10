@@ -2776,8 +2776,286 @@ function renderGreeting() {
   }
   document.getElementById('greeting').textContent = greeting;
 }
-document.getElementById('addButton').addEventListener('click', () => {
-  showToast('Add Entry will be available in a future update');
+const entryModal = document.getElementById('entryModal');
+const entryForm = document.getElementById('entryForm');
+const entryModalClose = document.getElementById('entryModalClose');
+const entryItem = document.getElementById('entryItem');
+const entryExpenseTypeSection =
+document.getElementById('entryExpenseTypeSection');
+const entryItemOptions = {
+  Income: [
+    'เงินเดือน',
+    'apple music',
+    'ยอดขายทะลุเป้าหมาย',
+    'อื่นๆ'
+  ],
+  Expense: [
+    '3BB',
+    'แม่',
+    'AIS Bill',
+    'ศรีสวัสดิ์',
+    'สยามชัย',
+    'แชร์',
+    'Spay later',
+    'SEasy',
+    'Tpay later',
+    'อื่นๆ'
+  ],
+  Deduction: [
+    'มาสาย',
+    'ลืมรูดบัตร',
+    'ออนไลน์ออกก่อนเกิน',
+    'ออนไลน์ออกก่อน',
+    'ไม่สแกนนิ้ว',
+    'ผิดกฎระเบียบ',
+    'ลาป่วย',
+    'ออมทรัพย์',
+    'ผ่อนสินค้า',
+    'อื่นๆ'
+  ]
+};
+let selectedEntryType = 'Income';
+let entryCustomItems = {
+  Income: [],
+  Expense: [],
+  Deduction: []
+};
+let entryCustomExpenseTypes = {};
+let entryLastUsedExpenseTypes = {};
+let entryItemsLoaded = false;
+let entryItemsLoading = null;
+function sortEntryItems(items) {
+  const normalItems = (items || [])
+    .filter(item => item !== 'อื่นๆ');
+  const getGroup = item => {
+    const firstChar = String(item || '').trim().charAt(0);
+    if (/^[0-9]/.test(firstChar)) return 1;
+    if (/^[A-Za-z]/.test(firstChar)) return 2;
+    return 3;
+  };
+  normalItems.sort((a, b) => {
+    const groupA = getGroup(a);
+    const groupB = getGroup(b);
+    if (groupA !== groupB) return groupA - groupB;
+    return String(a).localeCompare(
+      String(b),
+      'th',
+      {
+        numeric: true,
+        sensitivity: 'base'
+      }
+    );
+  });
+  return [
+    ...normalItems,
+    ...(items || []).includes('อื่นๆ') ? ['อื่นๆ'] : []
+  ];
+}
+async function loadEntryItemSources() {
+  if (entryItemsLoaded) return;
+  if (entryItemsLoading) {
+    await entryItemsLoading;
+    return;
+  }
+  entryItemsLoading = (async () => {
+    const [customResult, expenseResult] = await Promise.all([
+      supabaseClient
+        .from('custom_items')
+        .select('type, name, expense_type')
+        .order('created_at', { ascending: true }),
+      supabaseClient
+        .from('financial_entries')
+        .select('id, title, expense_type, entry_date')
+        .eq('financial_type', 'Expense')
+        .not('expense_type', 'is', null)
+        .order('entry_date', { ascending: false })
+        .order('id', { ascending: false })
+    ]);
+    if (customResult.error) throw customResult.error;
+    if (expenseResult.error) throw expenseResult.error;
+    entryCustomItems = {
+      Income: [],
+      Expense: [],
+      Deduction: []
+    };
+    entryCustomExpenseTypes = {};
+    entryLastUsedExpenseTypes = {};
+    (customResult.data || []).forEach(item => {
+      const type = item.type;
+      const name = String(item.name || '').trim();
+      if (!entryCustomItems[type] || !name) return;
+      if (!entryCustomItems[type].some(
+        existing => existing.toLowerCase() === name.toLowerCase()
+      )) {
+        entryCustomItems[type].push(name);
+      }
+      const expenseType = String(item.expense_type || '')
+        .trim()
+        .toUpperCase();
+      if (
+        type === 'Expense' &&
+        ['FIXED', 'VARIABLE'].includes(expenseType)
+      ) {
+        entryCustomExpenseTypes[`Expense::${name}`] = expenseType;
+      }
+    });
+    (expenseResult.data || []).forEach(item => {
+      const name = String(item.title || '').trim();
+      const expenseType = String(item.expense_type || '')
+        .trim()
+        .toUpperCase();
+      if (
+        name &&
+        ['FIXED', 'VARIABLE'].includes(expenseType) &&
+        !entryLastUsedExpenseTypes[`Expense::${name}`]
+      ) {
+        entryLastUsedExpenseTypes[`Expense::${name}`] = expenseType;
+      }
+    });
+    entryItemsLoaded = true;
+  })();
+  try {
+    await entryItemsLoading;
+  } finally {
+    entryItemsLoading = null;
+  }
+}
+function getEntryItemNames(type) {
+  const builtIn = entryItemOptions[type] || [];
+  const custom = entryCustomItems[type] || [];
+  const merged = [...builtIn];
+  custom.forEach(item => {
+    if (!merged.some(
+      existing => existing.toLowerCase() === item.toLowerCase()
+    )) {
+      merged.push(item);
+    }
+  });
+  return sortEntryItems(merged);
+}
+function getEntryRememberedExpenseType(item) {
+  const key = `Expense::${item}`;
+  return (
+    entryLastUsedExpenseTypes[key] ||
+    entryCustomExpenseTypes[key] ||
+    ''
+  );
+}
+function updateEntryExpenseTypeSelection(value = '') {
+  document.querySelectorAll('[data-entry-expense]').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.entryExpense === value
+    );
+  });
+}
+function updateEntryItemPicker() {
+  const items = getEntryItemNames(selectedEntryType);
+  entryItem.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Select item';
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  entryItem.appendChild(placeholder);
+  items.forEach(item => {
+    const option = document.createElement('option');
+    option.value = item;
+    option.textContent = item;
+    entryItem.appendChild(option);
+  });
+  entryExpenseTypeSection.hidden =
+    selectedEntryType !== 'Expense';
+  updateEntryExpenseTypeSelection('');
+}
+function selectEntryType(type) {
+  selectedEntryType = type;
+  document.querySelectorAll('[data-entry-type]').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.entryType === type
+    );
+  });
+  updateEntryItemPicker();
+}
+function openEntryModal() {
+  entryForm.reset();
+  document.getElementById('entryModalTitle').textContent = 'Add Entry';
+  document.getElementById('entrySaveButton').textContent = 'Save Entry';
+  document.getElementById('entryDeleteButton').hidden = true;
+  document.getElementById('entryDate').value =
+    `${selected.getFullYear()}-${String(
+      selected.getMonth() + 1
+    ).padStart(2, '0')}`;
+  let defaultType = 'Income';
+  if (!document.getElementById('entriesPage').hidden) {
+    if (activeEntriesCategory === 'expense') {
+      defaultType = 'Expense';
+    } else if (activeEntriesCategory === 'deduction') {
+      defaultType = 'Deduction';
+    }
+  }
+  selectEntryType(defaultType);
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
+  entryModal.hidden = false;
+  loadEntryItemSources()
+    .then(() => {
+      if (!entryModal.hidden) {
+        updateEntryItemPicker();
+      }
+    })
+    .catch(error => {
+      console.error('Load entry items error:', error);
+      showToast('Unable to load items');
+    });
+}
+function closeEntryModal() {
+  entryModal.hidden = true;
+  document.documentElement.classList.remove('modal-open');
+  document.body.classList.remove('modal-open');
+}
+document.getElementById('addButton').addEventListener(
+  'click',
+  openEntryModal
+);
+entryModalClose.addEventListener('click', closeEntryModal);
+entryModal.addEventListener('click', event => {
+  if (event.target === entryModal) {
+    closeEntryModal();
+  }
+});
+entryModal.addEventListener('click', event => {
+  const typeButton = event.target.closest('[data-entry-type]');
+  if (typeButton) {
+    selectEntryType(typeButton.dataset.entryType);
+    return;
+  }
+  const expenseButton = event.target.closest('[data-entry-expense]');
+  if (expenseButton) {
+    updateEntryExpenseTypeSelection(
+      expenseButton.dataset.entryExpense
+    );
+  }
+});
+entryItem.addEventListener('change', () => {
+  if (selectedEntryType !== 'Expense') return;
+  const item = entryItem.value;
+  const rememberedType =
+    item === 'อื่นๆ'
+      ? ''
+      : getEntryRememberedExpenseType(item);
+  updateEntryExpenseTypeSelection(rememberedType);
+});
+entryForm.addEventListener('submit', event => {
+  event.preventDefault();
+  showToast('Saving will be available in the next step');
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (!entryModal.hidden) {
+    closeEntryModal();
+  }
 });
 function showPage(page) {
   if (page !== 'overview' && page !== 'entries') return;

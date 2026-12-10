@@ -3178,6 +3178,14 @@ document.getElementById('addButton').addEventListener(
   openEntryModal
 );
 const entriesList = document.getElementById('entriesList');
+const entryDeleteButton =
+  document.getElementById('entryDeleteButton');
+const deleteConfirmModal =
+  document.getElementById('deleteConfirmModal');
+const deleteConfirmCancel =
+  document.getElementById('deleteConfirmCancel');
+const deleteConfirmSubmit =
+  document.getElementById('deleteConfirmSubmit');
 function openEditEntryModal(entry) {
   editingEntryId = entry.id;
   entryForm.reset();
@@ -3236,6 +3244,49 @@ entriesList.addEventListener('keydown', event => {
   if (entry) openEditEntryModal(entry);
 });
 entryModalClose.addEventListener('click', closeEntryModal);
+entryDeleteButton.addEventListener('click', () => {
+  if (editingEntryId === null) return;
+  deleteConfirmModal.hidden = false;
+});
+deleteConfirmCancel.addEventListener('click', () => {
+  deleteConfirmModal.hidden = true;
+});
+deleteConfirmSubmit.addEventListener('click', async () => {
+  if (deleteConfirmSubmit.disabled) return;
+  const targetEntryId = editingEntryId;
+  if (targetEntryId === null) return;
+  const saveButton =
+    document.getElementById('entrySaveButton');
+  deleteConfirmSubmit.disabled = true;
+  deleteConfirmCancel.disabled = true;
+  entryDeleteButton.disabled = true;
+  saveButton.disabled = true;
+  deleteConfirmSubmit.textContent = 'Deleting...';
+  try {
+    const result = await supabaseClient
+      .from('financial_entries')
+      .delete()
+      .eq('id', targetEntryId)
+      .select('id')
+      .single();
+    if (result.error) throw result.error;
+    deleteConfirmModal.hidden = true;
+    closeEntryModal();
+    editingEntryId = null;
+    await fetchOverviewData();
+    showToast('Entry deleted successfully');
+  } catch (error) {
+    console.error('Delete entry error:', error);
+    deleteConfirmModal.hidden = true;
+    showToast('Unable to delete entry');
+  } finally {
+    deleteConfirmSubmit.disabled = false;
+    deleteConfirmCancel.disabled = false;
+    entryDeleteButton.disabled = false;
+    saveButton.disabled = false;
+    deleteConfirmSubmit.textContent = 'Delete';
+  }
+});
 entryModal.addEventListener('click', event => {
   if (event.target === entryModal) {
     closeEntryModal();
@@ -3355,6 +3406,10 @@ entryForm.addEventListener('submit', async event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
+  if (!deleteConfirmModal.hidden) {
+    deleteConfirmModal.hidden = true;
+    return;
+  }
   if (!entryModal.hidden) {
     closeEntryModal();
   }

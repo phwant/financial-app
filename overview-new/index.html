@@ -3828,6 +3828,9 @@ function updateManageItemEditorIcon(iconName) {
   const normalized = String(iconName || '')
     .trim()
     .toLowerCase();
+  if (manageItemEditorIconName.value !== normalized) {
+  manageItemEditorIconName.value = normalized;
+  }
   const validFormat =
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalized);
   manageItemIconPreview.innerHTML =
@@ -3897,7 +3900,9 @@ function openManageItemEditor(type, itemName = '', record = null) {
   );
   manageItemSaveInProgress = false;
   manageItemEditorSave.disabled =
-    !manageItemEditorName.value.trim();
+    !manageItemEditorName.value.trim() ||
+    !manageItemEditorIcon ||
+    !manageItemIconPreview.querySelector('svg');
   manageItemEditorSave.textContent = 'Save Item';
   manageItemEditorModal.hidden = false;
   lucide.createIcons();
@@ -4252,6 +4257,8 @@ manageItemEditorIconName.addEventListener('input', () => {
 manageItemEditorName.addEventListener('input', () => {
   manageItemEditorSave.disabled =
     !manageItemEditorName.value.trim() ||
+    !manageItemEditorIcon ||
+    !manageItemIconPreview.querySelector('svg') ||
     manageItemSaveInProgress;
 });
 manageItemEditorForm.addEventListener('submit', async event => {

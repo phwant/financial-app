@@ -2283,6 +2283,31 @@ body::-webkit-scrollbar{
     </div>
   </div>
 </div>
+<div class="delete-confirm-modal" id="manageItemConfirmModal" hidden>
+  <div class="delete-confirm-panel">
+    <h3 id="manageItemConfirmTitle">Hide Item?</h3>
+    <p id="manageItemConfirmMessage">
+      This item will no longer appear when adding entries.
+      Existing entries will remain unchanged.
+    </p>
+    <div class="delete-confirm-actions">
+      <button
+        type="button"
+        class="delete-confirm-cancel"
+        id="manageItemConfirmCancel"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="delete-confirm-submit"
+        id="manageItemConfirmSubmit"
+      >
+        Hide Item
+      </button>
+    </div>
+  </div>
+</div>
   <div class="toast" id="toast" role="status"></div>
 <div class="floating-actions-group">
   <nav class="bottom-nav" aria-label="Main Navigation">
@@ -3404,6 +3429,16 @@ const manageItemEditorSave =
   document.getElementById('manageItemEditorSave');
 const manageItemEditorToggle =
   document.getElementById('manageItemEditorToggle');
+const manageItemConfirmModal =
+  document.getElementById('manageItemConfirmModal');
+const manageItemConfirmTitle =
+  document.getElementById('manageItemConfirmTitle');
+const manageItemConfirmMessage =
+  document.getElementById('manageItemConfirmMessage');
+const manageItemConfirmCancel =
+  document.getElementById('manageItemConfirmCancel');
+const manageItemConfirmSubmit =
+  document.getElementById('manageItemConfirmSubmit');
 const manageItemExpenseTypeSection =
   document.getElementById('manageItemExpenseTypeSection');
 let manageItemEditorType = '';

@@ -4145,7 +4145,21 @@ manageItemEditorForm.addEventListener('submit', async event => {
   manageItemEditorSave.textContent = 'Saving...';
   try {
     let result;
-    if (currentRecord) {
+    if (manageItemEditorSourceName) {
+      result = await supabaseClient.rpc(
+        'save_builtin_item',
+        {
+          p_type: type,
+          p_source_name: manageItemEditorSourceName,
+          p_name: name,
+          p_icon: manageItemEditorIcon || 'wallet',
+          p_expense_type: expenseType,
+          p_is_active: currentRecord
+            ? currentRecord.is_active !== false
+            : true
+        }
+      );
+    } else if (currentRecord) {
       result = await supabaseClient
         .from('custom_items')
         .update(payload)

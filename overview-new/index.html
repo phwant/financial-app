@@ -3413,6 +3413,10 @@ const manageItemEditorTitle =
   document.getElementById('manageItemEditorTitle');
 const manageItemEditorName =
   document.getElementById('manageItemName');
+const manageItemEditorIconName =
+  document.getElementById('manageItemIconName');
+const manageItemIconPreview =
+  document.getElementById('manageItemIconPreview');
 const manageItemEditorClose =
   document.getElementById('manageItemEditorClose');
 const manageItemEditorCancel =
@@ -3821,29 +3825,26 @@ function renderManageItems() {
   lucide.createIcons();
 }
 function updateManageItemEditorIcon(iconName) {
-  manageItemEditorIcon = iconName;
-  const grid = document.querySelector('.manage-item-icon-grid');
-  let option = Array.from(
-    grid.querySelectorAll('[data-manage-icon]')
-  ).find(button => button.dataset.manageIcon === iconName);
-  if (!option && iconName) {
-    option = document.createElement('button');
-    option.type = 'button';
-    option.className = 'manage-item-icon-option';
-    option.dataset.manageIcon = iconName;
-    option.setAttribute('aria-label', iconName);
-    const icon = document.createElement('i');
-    icon.setAttribute('data-lucide', iconName);
-    option.appendChild(icon);
-    grid.appendChild(option);
-    lucide.createIcons();
-  }
-  grid.querySelectorAll('[data-manage-icon]').forEach(button => {
-    button.classList.toggle(
-      'active',
-      button.dataset.manageIcon === iconName
-    );
-  });
+  const normalized = String(iconName || '')
+    .trim()
+    .toLowerCase();
+  const validFormat =
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(normalized);
+  manageItemIconPreview.innerHTML =
+    `<i data-lucide="${validFormat ? normalized : 'wallet'}"></i>`;
+  lucide.createIcons();
+  const isValid =
+    validFormat &&
+    !!manageItemIconPreview.querySelector('svg');
+  manageItemEditorIcon = isValid ? normalized : '';
+  manageItemIconPreview.classList.toggle(
+    'is-active',
+    isValid
+  );
+  manageItemEditorSave.disabled =
+    !manageItemEditorName.value.trim() ||
+    !isValid ||
+    manageItemSaveInProgress;
 }
 function updateManageItemEditorExpenseType(value = '') {
   manageItemEditorExpenseType = value;
@@ -4242,6 +4243,11 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
         ? 'Restore Item'
         : 'Hide Item';
   }
+});
+manageItemEditorIconName.addEventListener('input', () => {
+  updateManageItemEditorIcon(
+    manageItemEditorIconName.value
+  );
 });
 manageItemEditorName.addEventListener('input', () => {
   manageItemEditorSave.disabled =

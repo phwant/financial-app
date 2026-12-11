@@ -2045,13 +2045,13 @@ body::-webkit-scrollbar{
   id="manageItemsModal"
   role="dialog"
   aria-modal="true"
-  aria-labelledby="manageItemsTitle"
+  aria-labelledby="manageItemEditorTitle"
   hidden
 >
   <div class="entry-panel manage-items-panel">
     <div class="entry-handle"></div>
     <div class="entry-header">
-      <h2 id="manageItemsTitle">Manage Items</h2>
+      <h2 id="manageItemEditorTitle">Add New Item</h2>
       <button
         type="button"
         class="entry-close"
@@ -2061,81 +2061,16 @@ body::-webkit-scrollbar{
         <i data-lucide="x"></i>
       </button>
     </div>
-    <p class="manage-items-description">
-      Manage your saved items across all categories.
-    </p>
-    <section class="manage-items-group">
-      <div class="manage-items-group-title">
-        <span>Income</span>
-        <span class="manage-items-count" id="manageIncomeCount">0 items</span>
-      </div>
-      <div class="manage-items-list" id="manageIncomeList"></div>
-      <button
-        type="button"
-        class="manage-item-add"
-        data-manage-add="Income"
-      >
-        <i data-lucide="plus"></i>
-        <span>Add Income Item</span>
-      </button>
-    </section>
-    <section class="manage-items-group">
-      <div class="manage-items-group-title">
-        <span>Expense</span>
-        <span class="manage-items-count" id="manageExpenseCount">0 items</span>
-      </div>
-      <div class="manage-items-list" id="manageExpenseList"></div>
-      <button
-      type="button"
-      class="manage-item-add"
-      data-manage-add="Expense"
-    >
-      <i data-lucide="plus"></i>
-      <span>Add Expense Item</span>
-    </button>
-    </section>
-    <section class="manage-items-group">
-      <div class="manage-items-group-title">
-        <span>Deduction</span>
-        <span class="manage-items-count" id="manageDeductionCount">0 items</span>
-      </div>
-      <div class="manage-items-list" id="manageDeductionList"></div>
-      <button
-      type="button"
-      class="manage-item-add"
-      data-manage-add="Deduction"
-    >
-      <i data-lucide="plus"></i>
-      <span>Add Deduction Item</span>
-    </button>
-    </section>
-  </div>
-</div>
-<div
-  class="entry-modal manage-item-editor-modal"
-  id="manageItemEditorModal"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="manageItemEditorTitle"
-  hidden
->
-  <div class="entry-panel manage-item-editor-panel">
-    <div class="entry-handle"></div>
-    <div class="entry-header">
-      <h2 id="manageItemEditorTitle">Add Item</h2>
-      <button
-        type="button"
-        class="entry-close"
-        id="manageItemEditorClose"
-        aria-label="Close"
-      >
-        <i data-lucide="x"></i>
-      </button>
-    </div>
-    <p class="manage-item-editor-description">
-      Add or customize an item in this category.
+    <p class="manage-items-description" id="manageItemsDescription">
+      Choose an item to edit or add a new one.
     </p>
     <form id="manageItemForm">
+      <div class="manage-item-editor-section">
+        <label for="manageItemPicker">Item</label>
+        <select class="entry-field" id="manageItemPicker">
+          <option value="__add_new_item__">+ Add New Item</option>
+        </select>
+      </div>
       <div class="manage-item-editor-section">
         <label for="manageItemName">Item Name</label>
         <input
@@ -2144,57 +2079,29 @@ body::-webkit-scrollbar{
           id="manageItemName"
           placeholder="Enter item name"
           maxlength="60"
+          autocomplete="off"
           required
         >
       </div>
       <div class="manage-item-editor-section">
-        <label>Choose Icon</label>
-        <div class="manage-item-icon-grid">
-          <button type="button" class="manage-item-icon-option active" data-manage-icon="wallet" aria-label="Wallet">
-            <i data-lucide="wallet"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="briefcase-business" aria-label="Work">
-            <i data-lucide="briefcase-business"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="music" aria-label="Music">
-            <i data-lucide="music"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="trending-up" aria-label="Growth">
-            <i data-lucide="trending-up"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="banknote" aria-label="Money">
-            <i data-lucide="banknote"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="wifi" aria-label="Internet">
-            <i data-lucide="wifi"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="smartphone" aria-label="Phone">
-            <i data-lucide="smartphone"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="shopping-cart" aria-label="Shopping">
-            <i data-lucide="shopping-cart"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="car" aria-label="Car">
-            <i data-lucide="car"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="house" aria-label="Home">
-            <i data-lucide="house"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="credit-card" aria-label="Card">
-            <i data-lucide="credit-card"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="receipt" aria-label="Receipt">
-            <i data-lucide="receipt"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="pill" aria-label="Health">
-            <i data-lucide="pill"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="clock" aria-label="Time">
-            <i data-lucide="clock"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="landmark" aria-label="Savings">
-            <i data-lucide="landmark"></i>
-          </button>
+        <label for="manageItemIconInput">Icon</label>
+        <div class="manage-item-icon-preview-wrap">
+          <div
+            class="manage-item-icon-preview"
+            id="manageItemIconPreview"
+            aria-hidden="true"
+          >
+            <i data-lucide="circle-help"></i>
+          </div>
+          <input
+            class="entry-field"
+            type="text"
+            id="manageItemIconInput"
+            placeholder="Enter icon name"
+            maxlength="80"
+            autocomplete="off"
+            required
+          >
         </div>
       </div>
       <div
@@ -2226,14 +2133,14 @@ body::-webkit-scrollbar{
           class="manage-item-editor-cancel"
           id="manageItemEditorCancel"
         >
-          Cancel
+          Close
         </button>
         <button
           type="submit"
           class="manage-item-editor-save"
           id="manageItemEditorSave"
         >
-          Save Item
+          Add Item
         </button>
       </div>
       <button

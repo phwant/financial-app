@@ -2017,17 +2017,6 @@ body::-webkit-scrollbar{
         <select class="entry-field" id="entryItem" required>
           <option value="">Select item</option>
         </select>
-        <button
-          type="button"
-          class="entry-field"
-          id="manageItemsOpen"
-          aria-haspopup="dialog"
-          aria-controls="manageItemsModal"
-          style="display:flex; align-items:center; justify-content:space-between; margin-top:9px; text-align:left; cursor:pointer;"
-        >
-          <span>Manage Items</span>
-          <i data-lucide="chevron-right"></i>
-        </button>
       </div>
       <div class="entry-section">
         <label for="entryAmount">Amount</label>
@@ -3409,8 +3398,9 @@ const entryModalClose = document.getElementById('entryModalClose');
 const entryItem = document.getElementById('entryItem');
 const manageItemsModal =
   document.getElementById('manageItemsModal');
-const manageItemsOpen =
-  document.getElementById('manageItemsOpen');
+const manageItemsDescription =
+  document.querySelector('.manage-items-description');
+let manageItemsActiveType = 'Income';
 const manageItemsClose =
   document.getElementById('manageItemsClose');
 const manageItemEditorModal =
@@ -3722,6 +3712,11 @@ function renderManageItems() {
   groups.forEach(group => {
     const list = document.getElementById(group.listId);
     const count = document.getElementById(group.countId);
+    const section = list?.closest('.manage-items-group');
+    if (section) {
+      section.hidden = group.type !== manageItemsActiveType;
+    }
+    if (group.type !== manageItemsActiveType) return;
     if (!list || !count) return;
     const savedRecords = entrySavedItemRecords.filter(
       record => record.type === group.type
@@ -3945,6 +3940,10 @@ function updateEntryItemPicker() {
     option.textContent = item;
     entryItem.appendChild(option);
   });
+  const manageOption = document.createElement('option');
+  manageOption.value = '__manage_items__';
+  manageOption.textContent = 'Add or Manage Items';
+  entryItem.appendChild(manageOption);
   entryExpenseTypeSection.hidden =
     selectedEntryType !== 'Expense';
   updateEntryExpenseTypeSelection('');
@@ -4069,20 +4068,6 @@ entriesList.addEventListener('keydown', event => {
   if (entry) openEditEntryModal(entry);
 });
 entryModalClose.addEventListener('click', closeEntryModal);
-manageItemsOpen.addEventListener('click', async () => {
-  if (entryModal.hidden) return;
-  manageItemsOpen.disabled = true;
-  try {
-    await loadEntryItemSources();
-    renderManageItems();
-    manageItemsModal.hidden = false;
-  } catch (error) {
-    console.error('Load manage items error:', error);
-    showToast('Unable to load items');
-  } finally {
-    manageItemsOpen.disabled = false;
-  }
-});
 manageItemsClose.addEventListener('click', () => {
   manageItemsModal.hidden = true;
 });
@@ -4495,7 +4480,24 @@ entryModal.addEventListener('click', event => {
     );
   }
 });
-entryItem.addEventListener('change', () => {
+entryItem.addEventListener('change', async () => {
+  if (entryItem.value === '__manage_items__') {
+    entryItem.value = '';
+    manageItemsActiveType = selectedEntryType;
+    if (manageItemsDescription) {
+      manageItemsDescription.textContent =
+        `Manage your saved ${selectedEntryType} items.`;
+    }
+    try {
+      await loadEntryItemSources();
+      renderManageItems();
+      manageItemsModal.hidden = false;
+    } catch (error) {
+      console.error('Load manage items error:', error);
+      showToast('Unable to load items');
+    }
+    return;
+  }
   if (selectedEntryType !== 'Expense') return;
   const item = entryItem.value;
   const rememberedType =

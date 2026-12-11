@@ -4153,17 +4153,13 @@ manageItemEditorCancel.addEventListener(
 );
 manageItemEditorToggle.addEventListener('click', () => {
   if (manageItemSaveInProgress) return;
-  const restoring = !manageItemEditorIsActive;
-  manageItemPendingActiveState = restoring;
-  manageItemConfirmTitle.textContent = restoring
-    ? 'Restore Item?'
-    : 'Hide Item?';
-  manageItemConfirmMessage.textContent = restoring
-    ? 'This item will become available again when adding entries.'
-    : 'This item will no longer appear when adding entries. Existing entries will remain unchanged.';
-  manageItemConfirmSubmit.textContent = restoring
-    ? 'Restore Item'
-    : 'Hide Item';
+  manageItemPendingActiveState = false;
+  manageItemConfirmTitle.textContent = 'Delete Item?';
+  manageItemConfirmMessage.textContent =
+    'This item will be removed from your saved items. ' +
+    'Existing financial entries will remain unchanged. ' +
+    'Adding the same name again will create a new item.';
+  manageItemConfirmSubmit.textContent = 'Delete';
   manageItemConfirmModal.hidden = false;
 });
 manageItemConfirmCancel.addEventListener('click', () => {
@@ -4176,8 +4172,7 @@ manageItemConfirmModal.addEventListener('click', event => {
 });
 manageItemConfirmSubmit.addEventListener('click', async () => {
   if (manageItemSaveInProgress) return;
-  const nextActive = manageItemPendingActiveState;
-  if (typeof nextActive !== 'boolean') return;
+  if (manageItemPendingActiveState !== false) return;
   const type = manageItemEditorType;
   const record = entrySavedItemRecords.find(
     item =>
@@ -4185,39 +4180,39 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
       String(manageItemEditorRecordId)
   ) || null;
   if (!['Income', 'Expense', 'Deduction'].includes(type)) {
-    showToast('Unable to update item');
+    showToast('Unable to delete item');
     return;
   }
   manageItemSaveInProgress = true;
   manageItemConfirmSubmit.disabled = true;
   manageItemConfirmCancel.disabled = true;
-  manageItemConfirmSubmit.textContent =
-    nextActive ? 'Restoring...' : 'Hiding...';
+  manageItemConfirmSubmit.textContent = 'Deleting...';
   try {
     let result;
     if (manageItemEditorSourceName) {
-      const expenseType =
-        type === 'Expense' &&
-        ['FIXED', 'VARIABLE'].includes(
-          manageItemEditorExpenseType
-        )
-          ? manageItemEditorExpenseType
-          : null;
+      const preservedName =
+        record?.name || manageItemEditorSourceName;
+      const preservedIcon =
+        record?.icon ||
+        getEntryIcon(type, manageItemEditorSourceName) ||
+        'wallet';
+      const preservedExpenseType =
+        record?.expense_type || null;
       result = await supabaseClient.rpc(
         'save_builtin_item',
         {
           p_type: type,
           p_source_name: manageItemEditorSourceName,
-          p_name: manageItemEditorName.value.trim(),
-          p_icon: manageItemEditorIcon || 'wallet',
-          p_expense_type: expenseType,
-          p_is_active: nextActive
+          p_name: preservedName,
+          p_icon: preservedIcon,
+          p_expense_type: preservedExpenseType,
+          p_is_active: false
         }
       );
     } else if (record) {
       result = await supabaseClient
         .from('custom_items')
-        .update({ is_active: nextActive })
+        .delete()
         .eq('id', record.id)
         .select('id')
         .single();
@@ -4225,7 +4220,6 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
       throw new Error('Saved item record not found');
     }
     if (result.error) throw result.error;
-    manageItemEditorIsActive = nextActive;
     manageItemPendingActiveState = null;
     manageItemConfirmModal.hidden = true;
     closeManageItemEditor();
@@ -4235,26 +4229,22 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
       renderManageItems();
       updateEntryItemPicker();
       await fetchOverviewData();
-      showToast(
-        nextActive
-          ? 'Item restored successfully'
-          : 'Item hidden successfully'
-      );
+      showToast('Item deleted successfully');
     } catch (refreshError) {
-      console.error('Refresh saved items error:', refreshError);
-      showToast('Item updated, but refresh failed');
+      console.error(
+        'Refresh deleted item error:',
+        refreshError
+      );
+      showToast('Item deleted, but refresh failed');
     }
   } catch (error) {
-    console.error('Hide / Restore item error:', error);
-    showToast('Unable to update item');
+    console.error('Delete item error:', error);
+    showToast('Unable to delete item');
   } finally {
     manageItemSaveInProgress = false;
     manageItemConfirmSubmit.disabled = false;
     manageItemConfirmCancel.disabled = false;
-    manageItemConfirmSubmit.textContent =
-      manageItemPendingActiveState === true
-        ? 'Restore Item'
-        : 'Hide Item';
+    manageItemConfirmSubmit.textContent = 'Delete';
   }
 });
 manageItemEditorIconName.addEventListener('input', () => {

@@ -4208,6 +4208,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
       await loadEntryItemSources();
       renderManageItems();
       updateEntryItemPicker();
+      await fetchOverviewData();
       showToast(
         currentRecord
           ? 'Item updated successfully'

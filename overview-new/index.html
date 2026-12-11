@@ -4284,6 +4284,14 @@ manageItemEditorForm.addEventListener('submit', async event => {
     const normalizedOriginal =
       originalName.trim().toLowerCase();
     if (
+      currentRecord &&
+      !currentRecord.source_name &&
+      normalizedOriginal ===
+        String(currentRecord.name || '').trim().toLowerCase()
+    ) {
+      return;
+    }
+    if (
       editingBuiltInSource &&
       normalizedOriginal === editingBuiltInSource
     ) {

@@ -3508,6 +3508,22 @@ const entryBuiltInIcons = {
 };
 let entryCustomIcons = {};
 let entrySavedItemRecords = [];
+let entryHistoricalBuiltInSources = new Set();
+function getLegacyBuiltInSourceName(record) {
+  if (!record || record.source_name) return null;
+  const type = String(record.type || '').trim();
+  const name = String(record.name || '').trim().toLowerCase();
+  if (!type || !name) return null;
+  const matches = (entryItemOptions[type] || []).filter(sourceName => {
+    const key = [
+      type,
+      name,
+      sourceName.trim().toLowerCase()
+    ].join('::');
+    return entryHistoricalBuiltInSources.has(key);
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
 let entryHiddenItems = {
   Income: new Set(),
   Expense: new Set(),
@@ -3558,21 +3574,27 @@ async function loadEntryItemSources() {
     return;
   }
   entryItemsLoading = (async () => {
-    const [customResult, expenseResult] = await Promise.all([
-      supabaseClient
-        .from('custom_items')
-        .select('id, type, name, icon, expense_type, is_active, source_name')
-        .order('created_at', { ascending: true }),
-      supabaseClient
-        .from('financial_entries')
-        .select('id, title, expense_type, entry_date')
-        .eq('financial_type', 'Expense')
-        .not('expense_type', 'is', null)
-        .order('entry_date', { ascending: false })
-        .order('id', { ascending: false })
-    ]);
+    const [customResult, expenseResult, identityResult] =
+      await Promise.all([
+        supabaseClient
+          .from('custom_items')
+          .select('id, type, name, icon, expense_type, is_active, source_name')
+          .order('created_at', { ascending: true }),
+        supabaseClient
+          .from('financial_entries')
+          .select('id, title, expense_type, entry_date')
+          .eq('financial_type', 'Expense')
+          .not('expense_type', 'is', null)
+          .order('entry_date', { ascending: false })
+          .order('id', { ascending: false }),
+        supabaseClient
+          .from('financial_entries')
+          .select('financial_type, title, item_source_name')
+          .not('item_source_name', 'is', null)
+      ]);
     if (customResult.error) throw customResult.error;
     if (expenseResult.error) throw expenseResult.error;
+    if (identityResult.error) throw identityResult.error;
     entryCustomItems = {
       Income: [],
       Expense: [],
@@ -3587,6 +3609,23 @@ async function loadEntryItemSources() {
       Expense: new Set(),
       Deduction: new Set()
     };
+    entryHistoricalBuiltInSources = new Set();
+    (identityResult.data || []).forEach(item => {
+      const type = String(item.financial_type || '').trim();
+      const title = String(item.title || '').trim().toLowerCase();
+      const sourceName = String(item.item_source_name || '')
+        .trim()
+        .toLowerCase();
+      if (!type || !title || !sourceName) return;
+      const isBuiltIn = (entryItemOptions[type] || []).some(
+        originalName =>
+          originalName.trim().toLowerCase() === sourceName
+      );
+      if (!isBuiltIn) return;
+      entryHistoricalBuiltInSources.add(
+        [type, title, sourceName].join('::')
+      );
+    });
     (customResult.data || []).forEach(item => {
     const type = item.type;
     const name = String(item.name || '').trim();
@@ -3604,16 +3643,26 @@ async function loadEntryItemSources() {
       is_active: isActive
     });
     if (!entryHiddenItems[type]) return;
-    const identityName = sourceName || name;
+    const legacyBuiltInSource = getLegacyBuiltInSourceName({
+      type,
+      name,
+      source_name: sourceName || null
+    });
+    const identityName =
+      sourceName || legacyBuiltInSource || name;
     if (!isActive) {
       entryHiddenItems[type].add(identityName.toLowerCase());
       return;
     }
     entryCustomIcons[`${type}::${name}`] =
       icon || 'circle-help';
-    if (!sourceName && !entryCustomItems[type].some(
-      existing => existing.toLowerCase() === name.toLowerCase()
-    )) {
+    if (
+      !sourceName &&
+      !legacyBuiltInSource &&
+      !entryCustomItems[type].some(
+        existing => existing.toLowerCase() === name.toLowerCase()
+      )
+    ) {
       entryCustomItems[type].push(name);
     }
     const expenseType = String(item.expense_type || '')
@@ -3736,8 +3785,12 @@ function renderManageItems() {
       const normalizedOriginal =
         originalName.trim().toLowerCase();
       const override = savedRecords.find(record =>
-        record.source_name &&
-        record.source_name.trim().toLowerCase() ===
+        (
+          record.source_name &&
+          record.source_name.trim().toLowerCase() ===
+            normalizedOriginal
+        ) ||
+        getLegacyBuiltInSourceName(record)?.trim().toLowerCase() ===
           normalizedOriginal
       );
       return (
@@ -3748,8 +3801,12 @@ function renderManageItems() {
       const normalizedOriginal =
         originalName.trim().toLowerCase();
       const override = savedRecords.find(record =>
-        record.source_name &&
-        record.source_name.trim().toLowerCase() ===
+        (
+          record.source_name &&
+          record.source_name.trim().toLowerCase() ===
+            normalizedOriginal
+        ) ||
+        getLegacyBuiltInSourceName(record)?.trim().toLowerCase() ===
           normalizedOriginal
       );
       return {
@@ -3759,7 +3816,10 @@ function renderManageItems() {
       };
     });
     const customRows = savedRecords
-      .filter(record => !record.source_name)
+      .filter(record =>
+        !record.source_name &&
+        !getLegacyBuiltInSourceName(record)
+      )
       .map(record => ({
         name: record.name,
         record,
@@ -3875,7 +3935,10 @@ function openManageItemEditor(type, itemName = '', record = null) {
   if (!['Income', 'Expense', 'Deduction'].includes(type)) return;
   manageItemEditorType = type;
   manageItemEditorRecordId = record?.id || null;
-  manageItemEditorSourceName = record?.source_name || null;
+  manageItemEditorSourceName =
+    record?.source_name ||
+    getLegacyBuiltInSourceName(record) ||
+    null;
   if (!record && itemName) {
     const builtInName = (entryItemOptions[type] || []).find(
       name =>
@@ -4359,20 +4422,39 @@ manageItemEditorForm.addEventListener('submit', async event => {
   manageItemEditorSave.textContent = 'Saving...';
   try {
     let result;
-    if (manageItemEditorSourceName) {
-      result = await supabaseClient.rpc(
-        'save_builtin_item',
-        {
-          p_type: type,
-          p_source_name: manageItemEditorSourceName,
-          p_name: name,
-          p_icon: manageItemEditorIcon || 'wallet',
-          p_expense_type: expenseType,
-          p_is_active: currentRecord
-            ? currentRecord.is_active !== false
-            : true
-        }
-      );
+  if (manageItemEditorSourceName) {
+    if (
+      currentRecord &&
+      !currentRecord.source_name &&
+      getLegacyBuiltInSourceName(currentRecord)
+    ) {
+      const promoteResult = await supabaseClient
+        .from('custom_items')
+        .update({
+          source_name: manageItemEditorSourceName,
+          name,
+          icon: manageItemEditorIcon || 'wallet',
+          expense_type: expenseType,
+          is_active: currentRecord.is_active !== false
+        })
+        .eq('id', currentRecord.id)
+        .select('id')
+        .single();
+      if (promoteResult.error) throw promoteResult.error;
+    }
+    result = await supabaseClient.rpc(
+      'save_builtin_item',
+      {
+        p_type: type,
+        p_source_name: manageItemEditorSourceName,
+        p_name: name,
+        p_icon: manageItemEditorIcon || 'wallet',
+        p_expense_type: expenseType,
+        p_is_active: currentRecord
+          ? currentRecord.is_active !== false
+          : true
+      }
+    );
     } else if (currentRecord) {
       result = await supabaseClient
         .from('custom_items')

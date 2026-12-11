@@ -4150,6 +4150,35 @@ manageItemEditorCancel.addEventListener(
   'click',
   closeManageItemEditor
 );
+manageItemEditorToggle.addEventListener('click', () => {
+  if (manageItemSaveInProgress) return;
+
+  const restoring = !manageItemEditorIsActive;
+
+  manageItemConfirmTitle.textContent = restoring
+    ? 'Restore Item?'
+    : 'Hide Item?';
+
+  manageItemConfirmMessage.textContent = restoring
+    ? 'This item will become available again when adding entries.'
+    : 'This item will no longer appear when adding entries. Existing entries will remain unchanged.';
+
+  manageItemConfirmSubmit.textContent = restoring
+    ? 'Restore Item'
+    : 'Hide Item';
+
+  manageItemConfirmModal.hidden = false;
+});
+
+manageItemConfirmCancel.addEventListener('click', () => {
+  manageItemConfirmModal.hidden = true;
+});
+
+manageItemConfirmModal.addEventListener('click', event => {
+  if (event.target === manageItemConfirmModal) {
+    manageItemConfirmModal.hidden = true;
+  }
+});
 manageItemEditorName.addEventListener('input', () => {
   manageItemEditorSave.disabled =
     !manageItemEditorName.value.trim() ||
@@ -4310,6 +4339,12 @@ manageItemsModal.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
+  if (!manageItemConfirmModal.hidden) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  manageItemConfirmModal.hidden = true;
+  return;
+  }
   if (!manageItemEditorModal.hidden) {
     event.preventDefault();
     event.stopImmediatePropagation();

@@ -3613,6 +3613,30 @@ function getEntryItemNames(type) {
   });
   return sortEntryItems(merged);
 }
+function getEntryItemSourceName(type, item) {
+  const normalizedItem = String(item || '')
+    .trim()
+    .toLowerCase();
+  if (!normalizedItem) return null;
+  for (const originalName of entryItemOptions[type] || []) {
+    const override = entrySavedItemRecords.find(record =>
+      record.type === type &&
+      record.source_name &&
+      record.is_active !== false &&
+      record.source_name.trim().toLowerCase() ===
+        originalName.trim().toLowerCase()
+    );
+    const visibleName = override
+      ? override.name
+      : originalName;
+    if (
+      visibleName.trim().toLowerCase() === normalizedItem
+    ) {
+      return originalName;
+    }
+  }
+  return null;
+}
 function renderManageItems() {
   const groups = [
     {
@@ -4333,10 +4357,21 @@ entryForm.addEventListener('submit', async event => {
     editingEntry.title === item
       ? editingEntry.icon || getEntryIcon(type, item)
       : getEntryIcon(type, item);
+
+const itemSourceName =
+  editingEntry &&
+  editingEntry.financial_type === type &&
+  editingEntry.title === item
+    ? (
+        editingEntry.item_source_name ||
+        getEntryItemSourceName(type, item)
+      )
+    : getEntryItemSourceName(type, item);
   const payload = {
     entry_date: entryDate,
     financial_type: type,
     title: item,
+    item_source_name: itemSourceName,
     amount,
     icon,
     note: note || null,

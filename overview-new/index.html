@@ -4252,26 +4252,47 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
   manageItemConfirmSubmit.textContent = 'Deleting...';
   try {
     let result;
-    if (manageItemEditorSourceName) {
-      const preservedName =
-        record?.name || manageItemEditorSourceName;
-      const preservedIcon =
-        record?.icon ||
-        getEntryIcon(type, manageItemEditorSourceName) ||
-        'wallet';
-      const preservedExpenseType =
-        record?.expense_type || null;
-      result = await supabaseClient.rpc(
-        'save_builtin_item',
-        {
-          p_type: type,
-          p_source_name: manageItemEditorSourceName,
-          p_name: preservedName,
-          p_icon: preservedIcon,
-          p_expense_type: preservedExpenseType,
-          p_is_active: false
-        }
-      );
+  if (manageItemEditorSourceName) {
+    const preservedName =
+      record?.name || manageItemEditorSourceName;
+    const preservedIcon =
+      record?.icon ||
+      getEntryIcon(type, manageItemEditorSourceName) ||
+      'wallet';
+    const preservedExpenseType =
+      record?.expense_type || null;
+    if (
+      record &&
+      !record.source_name &&
+      getLegacyBuiltInSourceName(record)
+    ) {
+      const promoteResult = await supabaseClient
+        .from('custom_items')
+        .update({
+          source_name: manageItemEditorSourceName,
+          name: preservedName,
+          icon: preservedIcon,
+          expense_type: preservedExpenseType,
+          is_active: record.is_active !== false
+        })
+        .eq('id', record.id)
+        .select('id')
+        .single();
+      if (promoteResult.error) {
+        throw promoteResult.error;
+      }
+    }
+    result = await supabaseClient.rpc(
+      'save_builtin_item',
+      {
+        p_type: type,
+        p_source_name: manageItemEditorSourceName,
+        p_name: preservedName,
+        p_icon: preservedIcon,
+        p_expense_type: preservedExpenseType,
+        p_is_active: false
+      }
+    );
     } else if (record) {
       result = await supabaseClient
         .from('custom_items')

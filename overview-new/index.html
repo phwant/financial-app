@@ -993,6 +993,37 @@ html.modal-open .toast{
   background: rgba(113,155,178,.16);
   color: #A8C9D8;
 }
+
+.manage-item-icon-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.manage-item-icon-preview {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.65);
+  transition: border-color .18s ease, color .18s ease;
+}
+.manage-item-icon-preview svg {
+  width: 21px;
+  height: 21px;
+}
+.manage-item-icon-preview.is-active {
+  border-color: var(--color-accent);
+  color: #fff;
+}
+.manage-item-icon-input-row .entry-field {
+  flex: 1;
+  min-width: 0;
+}
 .manage-item-expense-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2147,56 +2178,27 @@ body::-webkit-scrollbar{
           required
         >
       </div>
-      <div class="manage-item-editor-section">
-        <label>Choose Icon</label>
-        <div class="manage-item-icon-grid">
-          <button type="button" class="manage-item-icon-option active" data-manage-icon="wallet" aria-label="Wallet">
-            <i data-lucide="wallet"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="briefcase-business" aria-label="Work">
-            <i data-lucide="briefcase-business"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="music" aria-label="Music">
-            <i data-lucide="music"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="trending-up" aria-label="Growth">
-            <i data-lucide="trending-up"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="banknote" aria-label="Money">
-            <i data-lucide="banknote"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="wifi" aria-label="Internet">
-            <i data-lucide="wifi"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="smartphone" aria-label="Phone">
-            <i data-lucide="smartphone"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="shopping-cart" aria-label="Shopping">
-            <i data-lucide="shopping-cart"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="car" aria-label="Car">
-            <i data-lucide="car"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="house" aria-label="Home">
-            <i data-lucide="house"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="credit-card" aria-label="Card">
-            <i data-lucide="credit-card"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="receipt" aria-label="Receipt">
-            <i data-lucide="receipt"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="pill" aria-label="Health">
-            <i data-lucide="pill"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="clock" aria-label="Time">
-            <i data-lucide="clock"></i>
-          </button>
-          <button type="button" class="manage-item-icon-option" data-manage-icon="landmark" aria-label="Savings">
-            <i data-lucide="landmark"></i>
-          </button>
+    <div class="manage-item-editor-section">
+      <label for="manageItemIconName">Choose Icon</label>
+      <div class="manage-item-icon-input-row">
+        <div
+          class="manage-item-icon-preview"
+          id="manageItemIconPreview"
+          aria-hidden="true"
+        >
+          <i data-lucide="wallet"></i>
         </div>
+        <input
+          class="entry-field"
+          type="text"
+          id="manageItemIconName"
+          placeholder="Enter icon name"
+          autocomplete="off"
+          maxlength="80"
+          required
+        >
       </div>
+    </div>
       <div
         class="manage-item-editor-section"
         id="manageItemExpenseTypeSection"

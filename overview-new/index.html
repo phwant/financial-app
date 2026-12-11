@@ -1039,6 +1039,23 @@ html.modal-open .toast{
   font-size: 14px;
   font-weight: 750;
 }
+.manage-item-editor-toggle {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 1px solid rgba(255,110,110,.22);
+  border-radius: 13px;
+  background: rgba(255,80,80,.07);
+  color: #FF9292;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.manage-item-editor-toggle.restore {
+  border-color: rgba(155,203,67,.25);
+  background: rgba(155,203,67,.08);
+  color: var(--color-accent);
+}
 .manage-items-empty {
   padding: 16px;
   color: rgba(255,255,255,.45);
@@ -2230,6 +2247,14 @@ body::-webkit-scrollbar{
           Save Item
         </button>
       </div>
+      <button
+        type="button"
+        class="manage-item-editor-toggle"
+        id="manageItemEditorToggle"
+        hidden
+      >
+        Hide Item
+      </button>
     </form>
   </div>
 </div>

@@ -3846,6 +3846,17 @@ function openManageItemEditor(type, itemName = '', record = null) {
       ? String(record?.expense_type || '').toUpperCase()
       : '';
   manageItemExpenseTypeSection.hidden = type !== 'Expense';
+    manageItemEditorIsActive = record
+    ? record.is_active !== false
+    : true;
+  manageItemEditorToggle.hidden = !itemName;
+  manageItemEditorToggle.textContent = manageItemEditorIsActive
+    ? 'Hide Item'
+    : 'Restore Item';
+  manageItemEditorToggle.classList.toggle(
+    'restore',
+    !manageItemEditorIsActive
+  );
   updateManageItemEditorIcon(manageItemEditorIcon);
   updateManageItemEditorExpenseType(
     manageItemEditorExpenseType

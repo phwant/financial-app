@@ -3508,6 +3508,7 @@ const entryBuiltInIcons = {
 };
 let entryCustomIcons = {};
 let entrySavedItemRecords = [];
+let entryItemIdentityRecords = [];
 let entryHistoricalBuiltInSources = new Set();
 function getLegacyBuiltInSourceName(record) {
   if (!record || record.source_name) return null;
@@ -3574,8 +3575,12 @@ async function loadEntryItemSources() {
     return;
   }
   entryItemsLoading = (async () => {
-    const [customResult, expenseResult, identityResult] =
-      await Promise.all([
+    const [
+      customResult,
+      expenseResult,
+      identityResult,
+      itemIdentityResult
+    ] = await Promise.all([
         supabaseClient
           .from('custom_items')
           .select('id, type, name, icon, expense_type, is_active, source_name')
@@ -3591,10 +3596,20 @@ async function loadEntryItemSources() {
           .from('financial_entries')
           .select('financial_type, title, item_source_name')
           .not('item_source_name', 'is', null)
+        supabaseClient
+          .from('item_identities')
+          .select(
+            'id, type, source_name, current_name, current_icon, expense_type, is_deleted'
+          )
+          .order('created_at', { ascending: true })
       ]);
     if (customResult.error) throw customResult.error;
     if (expenseResult.error) throw expenseResult.error;
     if (identityResult.error) throw identityResult.error;
+    if (itemIdentityResult.error) {
+      throw itemIdentityResult.error;
+    }
+    entryItemIdentityRecords = itemIdentityResult.data || [];
     entryCustomItems = {
       Income: [],
       Expense: [],

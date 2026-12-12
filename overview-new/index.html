@@ -3595,7 +3595,7 @@ async function loadEntryItemSources() {
         supabaseClient
           .from('financial_entries')
           .select('financial_type, title, item_source_name')
-          .not('item_source_name', 'is', null)
+          .not('item_source_name', 'is', null),
         supabaseClient
           .from('item_identities')
           .select(

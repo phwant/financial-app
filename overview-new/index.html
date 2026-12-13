@@ -3583,7 +3583,7 @@ async function loadEntryItemSources() {
     ] = await Promise.all([
         supabaseClient
           .from('custom_items')
-          .select('id, type, name, icon, expense_type, is_active, source_name')
+          .select('id, type, name, icon, expense_type, is_active, source_name, item_identity_id')
           .order('created_at', { ascending: true }),
         supabaseClient
           .from('financial_entries')
@@ -3653,6 +3653,7 @@ async function loadEntryItemSources() {
       type,
       name,
       source_name: sourceName || null,
+      item_identity_id: item.item_identity_id || null,
       icon: icon || 'circle-help',
       expense_type: item.expense_type || '',
       is_active: isActive
@@ -4441,74 +4442,33 @@ manageItemEditorForm.addEventListener('submit', async event => {
     )
       ? manageItemEditorExpenseType
       : null;
-  const payload = {
-    type,
-    name,
-    icon: manageItemEditorIcon || 'wallet',
-    expense_type: expenseType,
-    is_active: currentRecord
-      ? currentRecord.is_active !== false
-      : true,
-    source_name: currentRecord
-      ? currentRecord.source_name
-      : manageItemEditorSourceName
-  };
+  const identityRecord = manageItemEditorSourceName
+    ? entryItemIdentityRecords.find(item =>
+        item.type === type &&
+        item.source_name &&
+        item.source_name.trim().toLowerCase() ===
+          manageItemEditorSourceName.trim().toLowerCase()
+      )
+    : null;
+  const identityId = manageItemEditorSourceName
+    ? identityRecord?.id ?? null
+    : currentRecord?.item_identity_id ?? null;
   manageItemSaveInProgress = true;
   manageItemEditorSave.disabled = true;
   manageItemEditorSave.textContent = 'Saving...';
   try {
-    let result;
-  if (manageItemEditorSourceName) {
-    if (
-      currentRecord &&
-      !currentRecord.source_name &&
-      getLegacyBuiltInSourceName(currentRecord)
-    ) {
-      const promoteResult = await supabaseClient
-        .from('custom_items')
-        .update({
-          source_name: manageItemEditorSourceName,
-          name,
-          icon: manageItemEditorIcon || 'wallet',
-          expense_type: expenseType,
-          is_active: currentRecord.is_active !== false
-        })
-        .eq('id', currentRecord.id)
-        .select('id')
-        .single();
-      if (promoteResult.error) throw promoteResult.error;
-    }
-    result = await supabaseClient.rpc(
-      'save_builtin_item',
+    const result = await supabaseClient.rpc(
+      'save_item_identity_v2',
       {
         p_type: type,
-        p_source_name: manageItemEditorSourceName,
         p_name: name,
         p_icon: manageItemEditorIcon || 'wallet',
         p_expense_type: expenseType,
-        p_is_active: currentRecord
-          ? currentRecord.is_active !== false
-          : true
+        p_identity_id: identityId,
+        p_source_name: manageItemEditorSourceName || null
       }
     );
-    } else if (currentRecord) {
-      result = await supabaseClient
-        .from('custom_items')
-        .update(payload)
-        .eq('id', currentRecord.id)
-        .select(
-          'id, type, name, icon, expense_type, is_active, source_name'
-        )
-        .single();
-    } else {
-      result = await supabaseClient
-        .from('custom_items')
-        .insert(payload)
-        .select(
-          'id, type, name, icon, expense_type, is_active, source_name'
-        )
-        .single();
-    }
+
     if (result.error) throw result.error;
     closeManageItemEditor();
     entryItemsLoaded = false;

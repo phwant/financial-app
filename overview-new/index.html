@@ -3529,6 +3529,7 @@ const entryBuiltInIcons = {
 let entryCustomIcons = {};
 let entrySavedItemRecords = [];
 let entryItemIdentityRecords = [];
+let entryItemIdentityFingerprintRecords = [];
 let entryHistoricalBuiltInSources = new Set();
 function getLegacyBuiltInSourceName(record) {
   if (!record || record.source_name) return null;
@@ -3599,7 +3600,8 @@ async function loadEntryItemSources() {
       customResult,
       expenseResult,
       identityResult,
-      itemIdentityResult
+      itemIdentityResult,
+      fingerprintResult
     ] = await Promise.all([
         supabaseClient
           .from('custom_items')
@@ -3621,7 +3623,10 @@ async function loadEntryItemSources() {
           .select(
             'id, type, source_name, current_name, current_icon, expense_type, is_deleted'
           )
-          .order('created_at', { ascending: true })
+          .order('created_at', { ascending: true }),
+        supabaseClient
+          .from('item_identity_fingerprints')
+          .select('item_identity_id, type, normalized_name, icon')
       ]);
     if (customResult.error) throw customResult.error;
     if (expenseResult.error) throw expenseResult.error;
@@ -3629,7 +3634,12 @@ async function loadEntryItemSources() {
     if (itemIdentityResult.error) {
       throw itemIdentityResult.error;
     }
+    if (fingerprintResult.error) {
+      throw fingerprintResult.error;
+    }
     entryItemIdentityRecords = itemIdentityResult.data || [];
+    entryItemIdentityFingerprintRecords =
+      fingerprintResult.data || [];
     entryCustomItems = {
       Income: [],
       Expense: [],
@@ -4257,7 +4267,7 @@ manageItemEditorToggle.addEventListener('click', () => {
   manageItemConfirmMessage.textContent =
     'This item will be removed from your saved items. ' +
     'Existing financial entries will remain unchanged. ' +
-    'Adding the same name again will create a new item.';
+    'Adding an item with the same type, name, and icon again will restore the existing item and its history.';
   manageItemConfirmSubmit.textContent = 'Delete';
   manageItemConfirmModal.hidden = false;
 });
@@ -4436,6 +4446,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
     .filter(record =>
       record.type === type &&
       !record.source_name &&
+      record.is_active !== false &&
       (
         !currentRecord ||
         String(record.id) !== String(currentRecord.id)
@@ -4455,17 +4466,44 @@ manageItemEditorForm.addEventListener('submit', async event => {
     )
       ? manageItemEditorExpenseType
       : null;
-  const identityRecord = manageItemEditorSourceName
+  const matchingFingerprint =
+    !currentRecord && !manageItemEditorSourceName
+      ? entryItemIdentityFingerprintRecords.find(item =>
+          item.type === type &&
+          String(item.normalized_name || '')
+            .trim()
+            .toLowerCase() === name.toLowerCase() &&
+          String(item.icon || '')
+            .trim()
+            .toLowerCase() ===
+            String(manageItemEditorIcon || '')
+              .trim()
+              .toLowerCase()
+        )
+      : null;
+  const fingerprintIdentity = matchingFingerprint
+    ? entryItemIdentityRecords.find(item =>
+        String(item.id) ===
+        String(matchingFingerprint.item_identity_id)
+      )
+    : null;
+  const resolvedSourceName =
+    manageItemEditorSourceName ||
+    fingerprintIdentity?.source_name ||
+    null;
+  const identityRecord = resolvedSourceName
     ? entryItemIdentityRecords.find(item =>
         item.type === type &&
         item.source_name &&
         item.source_name.trim().toLowerCase() ===
-          manageItemEditorSourceName.trim().toLowerCase()
+          resolvedSourceName.trim().toLowerCase()
       )
     : null;
-  const identityId = manageItemEditorSourceName
-    ? identityRecord?.id ?? null
-    : currentRecord?.item_identity_id ?? null;
+  const identityId = resolvedSourceName
+    ? identityRecord?.id ?? fingerprintIdentity?.id ?? null
+    : currentRecord?.item_identity_id ??
+      fingerprintIdentity?.id ??
+      null;
   manageItemSaveInProgress = true;
   manageItemEditorSave.disabled = true;
   manageItemEditorSave.textContent = 'Saving...';
@@ -4478,7 +4516,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
         p_icon: manageItemEditorIcon || 'wallet',
         p_expense_type: expenseType,
         p_identity_id: identityId,
-        p_source_name: manageItemEditorSourceName || null
+        p_source_name: resolvedSourceName
       }
     );
 

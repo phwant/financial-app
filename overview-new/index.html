@@ -4313,7 +4313,6 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
     if (result.data !== true) {
       throw new Error('Item identity was not deleted');
     }
-    if (result.error) throw result.error;
     manageItemPendingActiveState = null;
     manageItemConfirmModal.hidden = true;
     closeManageItemEditor();

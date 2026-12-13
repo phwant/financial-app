@@ -4662,7 +4662,6 @@ entryForm.addEventListener('submit', async event => {
     editingEntry.title === item
       ? editingEntry.icon || getEntryIcon(type, item)
       : getEntryIcon(type, item);
-
 const itemSourceName =
   editingEntry &&
   editingEntry.financial_type === type &&
@@ -4672,11 +4671,51 @@ const itemSourceName =
         getEntryItemSourceName(type, item)
       )
     : getEntryItemSourceName(type, item);
+  let itemIdentityId = null;
+  if (
+    editingEntry &&
+    editingEntry.financial_type === type &&
+    editingEntry.title === item &&
+    editingEntry.item_identity_id
+  ) {
+    itemIdentityId = editingEntry.item_identity_id;
+  } else if (itemSourceName) {
+    const identityRecord = entryItemIdentityRecords.find(identity =>
+      identity.type === type &&
+      identity.source_name &&
+      identity.source_name.trim().toLowerCase() ===
+        itemSourceName.trim().toLowerCase()
+    );
+    const savedRecord = entrySavedItemRecords.find(record =>
+      record.type === type &&
+      record.source_name &&
+      record.source_name.trim().toLowerCase() ===
+        itemSourceName.trim().toLowerCase()
+    );
+    itemIdentityId =
+      identityRecord?.id ??
+      savedRecord?.item_identity_id ??
+      null;
+  } else {
+    const customRecord = entrySavedItemRecords.find(record =>
+      record.type === type &&
+      !record.source_name &&
+      record.is_active !== false &&
+      record.name.trim().toLowerCase() ===
+        item.trim().toLowerCase()
+    );
+    itemIdentityId = customRecord?.item_identity_id ?? null;
+  }
+  if (!itemIdentityId) {
+    showToast('Unable to find item identity');
+    return;
+  }
   const payload = {
     entry_date: entryDate,
     financial_type: type,
     title: item,
     item_source_name: itemSourceName,
+    item_identity_id: itemIdentityId,
     amount,
     icon,
     note: note || null,

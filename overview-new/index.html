@@ -2428,6 +2428,7 @@ async function fetchOverviewData() {
     return `${y}-${m}-01`;
   }
   try {
+    await loadEntryItemSources();
     const [currentResult, previousResult] = await Promise.all([
       supabaseClient
         .from('financial_entries')
@@ -2445,8 +2446,27 @@ async function fetchOverviewData() {
     if (requestId !== fetchRequestId) return;
     if (currentResult.error) throw currentResult.error;
     if (previousResult.error) throw previousResult.error;
-    currentEntries = currentResult.data || [];
-    previousEntries = previousResult.data || [];
+    const identityById = new Map(
+      entryItemIdentityRecords.map(item => [
+        String(item.id),
+        item
+      ])
+    );
+    function applyItemIdentity(entries) {
+      return (entries || []).map(entry => {
+        const identity = identityById.get(
+          String(entry.item_identity_id || '')
+        );
+        if (!identity) return entry;
+        return {
+          ...entry,
+          title: identity.current_name || entry.title,
+          icon: identity.current_icon || entry.icon
+        };
+      });
+    }
+    currentEntries = applyItemIdentity(currentResult.data);
+    previousEntries = applyItemIdentity(previousResult.data);
     renderOverviewSummary(currentEntries);
     renderEntriesSummary(currentEntries, previousEntries);
     renderHighlights(currentEntries, previousEntries);

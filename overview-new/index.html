@@ -3864,6 +3864,7 @@ function renderManageItems() {
     const customRows = savedRecords
       .filter(record =>
         !record.source_name &&
+        record.is_active !== false &&
         !getLegacyBuiltInSourceName(record)
       )
       .map(record => ({

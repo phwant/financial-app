@@ -4074,37 +4074,74 @@ function getEntryExpenseTypeForMonth(item, dateValue) {
   const name = String(item || '').trim();
   const month = String(dateValue || '').slice(0, 7);
   if (!name || !month) return '';
+  const normalizedName = name.toLowerCase();
   const sourceName =
-    getEntryItemSourceName('Expense', name) || name;
-  const identity = entryItemIdentityRecords.find(record =>
-    record.type === 'Expense' &&
-    (
-      String(record.current_name || '').trim().toLowerCase() ===
-        name.toLowerCase() ||
-      String(record.source_name || '').trim().toLowerCase() ===
-        sourceName.toLowerCase()
-    )
-  );
-  const identityId = identity?.id;
-  const history =
-    identityId != null
-      ? entryExpenseTypeHistoryByIdentity[String(identityId)]
-      : null;
-  const nameHistory =
-    entryExpenseTypeHistoryByName[sourceName.toLowerCase()] ||
-    entryExpenseTypeHistoryByName[name.toLowerCase()] ||
-    {};
-  const historyByMonth = history || nameHistory;
+    getEntryItemSourceName('Expense', name);
+  const savedRecord = entrySavedItemRecords.find(record => {
+    if (
+      record.type !== 'Expense' ||
+      record.is_active === false
+    ) {
+      return false;
+    }
+    if (sourceName) {
+      return (
+        String(record.source_name || '')
+          .trim()
+          .toLowerCase() === sourceName.toLowerCase()
+      );
+    }
+    return (
+      !record.source_name &&
+      String(record.name || '').trim().toLowerCase() ===
+        normalizedName
+    );
+  });
+  let identity = null;
+  if (savedRecord?.item_identity_id != null) {
+    identity = entryItemIdentityRecords.find(record =>
+      String(record.id) ===
+      String(savedRecord.item_identity_id)
+    ) || null;
+  }
+  if (!identity && sourceName) {
+    identity = entryItemIdentityRecords.find(record =>
+      record.type === 'Expense' &&
+      String(record.source_name || '')
+        .trim().toLowerCase() === sourceName.toLowerCase()
+    ) || null;
+  }
+  if (!identity && !sourceName) {
+    identity = entryItemIdentityRecords.find(record =>
+      record.type === 'Expense' &&
+      String(record.current_name || '')
+        .trim().toLowerCase() === normalizedName
+    ) || null;
+  }
+  let historyByMonth = {};
+  if (identity?.id != null) {
+    historyByMonth =
+      entryExpenseTypeHistoryByIdentity[String(identity.id)] || {};
+  } else {
+    const historyName = (
+      sourceName || name
+    ).toLowerCase();
+    historyByMonth =
+      entryExpenseTypeHistoryByName[historyName] || {};
+  }
   const historyMonths = Object.keys(historyByMonth)
     .filter(historyMonth => historyMonth <= month)
     .sort();
   if (historyMonths.length > 0) {
-    return historyByMonth[historyMonths[historyMonths.length - 1]];
+    return historyByMonth[
+      historyMonths[historyMonths.length - 1]
+    ];
   }
   return (
+    savedRecord?.expense_type ||
     entryCustomExpenseTypes[`Expense::${name}`] ||
     identity?.expense_type ||
-    entryDefaultExpenseTypes[sourceName] ||
+    entryDefaultExpenseTypes[sourceName || ''] ||
     entryDefaultExpenseTypes[name] ||
     ''
   );
@@ -4239,7 +4276,13 @@ function openEditEntryModal(entry) {
       entryItem.value = entry.title;
       updateEntryExpenseTypeSelection(
         entry.financial_type === 'Expense'
-          ? String(entry.expense_type || '').toUpperCase()
+          ? (
+              String(entry.expense_type || '').toUpperCase() ||
+              getEntryExpenseTypeForMonth(
+                entry.title,
+                entry.entry_date
+              )
+            )
           : ''
       );
     })
@@ -4763,6 +4806,7 @@ entryForm.addEventListener('submit', async event => {
   const selectedExpenseButton =
     entryModal.querySelector(
       '[data-entry-expense].active'
+      );
   let expenseType = null;
   if (type === 'Expense' && item !== 'อื่นๆ') {
     const selectedType =

@@ -4267,16 +4267,20 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
   manageItemConfirmCancel.disabled = true;
   manageItemConfirmSubmit.textContent = 'Deleting...';
   try {
-    let result;
-  if (manageItemEditorSourceName) {
-    const preservedName =
-      record?.name || manageItemEditorSourceName;
-    const preservedIcon =
-      record?.icon ||
-      getEntryIcon(type, manageItemEditorSourceName) ||
-      'wallet';
-    const preservedExpenseType =
-      record?.expense_type || null;
+    const identityRecord = manageItemEditorSourceName
+      ? entryItemIdentityRecords.find(item =>
+          item.type === type &&
+          item.source_name &&
+          item.source_name.trim().toLowerCase() ===
+            manageItemEditorSourceName.trim().toLowerCase()
+        )
+      : null;
+    const identityId = manageItemEditorSourceName
+      ? identityRecord?.id ?? record?.item_identity_id ?? null
+      : record?.item_identity_id ?? null;
+    if (!identityId) {
+      throw new Error('Item identity not found');
+    }
     if (
       record &&
       !record.source_name &&
@@ -4286,9 +4290,10 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
         .from('custom_items')
         .update({
           source_name: manageItemEditorSourceName,
-          name: preservedName,
-          icon: preservedIcon,
-          expense_type: preservedExpenseType,
+          item_identity_id: identityId,
+          name: record.name,
+          icon: record.icon,
+          expense_type: record.expense_type || null,
           is_active: record.is_active !== false
         })
         .eq('id', record.id)
@@ -4298,26 +4303,15 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
         throw promoteResult.error;
       }
     }
-    result = await supabaseClient.rpc(
-      'save_builtin_item',
+    const result = await supabaseClient.rpc(
+      'delete_item_identity',
       {
-        p_type: type,
-        p_source_name: manageItemEditorSourceName,
-        p_name: preservedName,
-        p_icon: preservedIcon,
-        p_expense_type: preservedExpenseType,
-        p_is_active: false
+        p_identity_id: identityId
       }
     );
-    } else if (record) {
-      result = await supabaseClient
-        .from('custom_items')
-        .delete()
-        .eq('id', record.id)
-        .select('id')
-        .single();
-    } else {
-      throw new Error('Saved item record not found');
+    if (result.error) throw result.error;
+    if (result.data !== true) {
+      throw new Error('Item identity was not deleted');
     }
     if (result.error) throw result.error;
     manageItemPendingActiveState = null;

@@ -3560,6 +3560,19 @@ let entryCustomItems = {
 };
 let entryCustomExpenseTypes = {};
 let entryLastUsedExpenseTypes = {};
+let entryExpenseTypeHistoryByIdentity = {};
+let entryExpenseTypeHistoryByName = {};
+const entryDefaultExpenseTypes = {
+  'แม่': 'FIXED',
+  'ศรีสวัสดิ์': 'FIXED',
+  'สยามชัย': 'FIXED',
+  'แชร์': 'FIXED',
+  '3BB': 'FIXED',
+  'Tpay later': 'VARIABLE',
+  'SEasy': 'VARIABLE',
+  'Spay later': 'VARIABLE',
+  'AIS Bill': 'VARIABLE'
+};
 let entryItemsLoaded = false;
 let entryItemsLoading = null;
 function sortEntryItems(items) {
@@ -3609,7 +3622,7 @@ async function loadEntryItemSources() {
           .order('created_at', { ascending: true }),
         supabaseClient
           .from('financial_entries')
-          .select('id, title, expense_type, entry_date')
+          .select('id, title, expense_type, entry_date, item_identity_id')
           .eq('financial_type', 'Expense')
           .not('expense_type', 'is', null)
           .order('entry_date', { ascending: false })
@@ -3648,6 +3661,8 @@ async function loadEntryItemSources() {
     entryCustomExpenseTypes = {};
     entryCustomIcons = {};
     entryLastUsedExpenseTypes = {};
+    entryExpenseTypeHistoryByIdentity = {};
+    entryExpenseTypeHistoryByName = {};
     entrySavedItemRecords = [];
     entryHiddenItems = {
       Income: new Set(),
@@ -3726,12 +3741,39 @@ async function loadEntryItemSources() {
       const expenseType = String(item.expense_type || '')
         .trim()
         .toUpperCase();
+      const month = String(item.entry_date || '').slice(0, 7);
+      const identityId = item.item_identity_id;
       if (
-        name &&
-        ['FIXED', 'VARIABLE'].includes(expenseType) &&
-        !entryLastUsedExpenseTypes[`Expense::${name}`]
+        !name ||
+        !['FIXED', 'VARIABLE'].includes(expenseType)
       ) {
-        entryLastUsedExpenseTypes[`Expense::${name}`] = expenseType;
+        return;
+      }
+      if (!entryLastUsedExpenseTypes[`Expense::${name}`]) {
+        entryLastUsedExpenseTypes[`Expense::${name}`] =
+          expenseType;
+      }
+      if (identityId != null && month) {
+        const identityKey = String(identityId);
+        if (!entryExpenseTypeHistoryByIdentity[identityKey]) {
+          entryExpenseTypeHistoryByIdentity[identityKey] = {};
+        }
+        if (
+          !entryExpenseTypeHistoryByIdentity[identityKey][month]
+        ) {
+          entryExpenseTypeHistoryByIdentity[identityKey][month] =
+            expenseType;
+        }
+      }
+      if (month) {
+        const nameKey = name.toLowerCase();
+        if (!entryExpenseTypeHistoryByName[nameKey]) {
+          entryExpenseTypeHistoryByName[nameKey] = {};
+        }
+        if (!entryExpenseTypeHistoryByName[nameKey][month]) {
+          entryExpenseTypeHistoryByName[nameKey][month] =
+            expenseType;
+        }
       }
     });
     entryItemsLoaded = true;
@@ -4028,11 +4070,42 @@ function openManageItemEditor(type, itemName = '', record = null) {
 function closeManageItemEditor() {
   manageItemEditorModal.hidden = true;
 }
-function getEntryRememberedExpenseType(item) {
-  const key = `Expense::${item}`;
+function getEntryExpenseTypeForMonth(item, dateValue) {
+  const name = String(item || '').trim();
+  const month = String(dateValue || '').slice(0, 7);
+  if (!name || !month) return '';
+  const sourceName =
+    getEntryItemSourceName('Expense', name) || name;
+  const identity = entryItemIdentityRecords.find(record =>
+    record.type === 'Expense' &&
+    (
+      String(record.current_name || '').trim().toLowerCase() ===
+        name.toLowerCase() ||
+      String(record.source_name || '').trim().toLowerCase() ===
+        sourceName.toLowerCase()
+    )
+  );
+  const identityId = identity?.id;
+  const history =
+    identityId != null
+      ? entryExpenseTypeHistoryByIdentity[String(identityId)]
+      : null;
+  const nameHistory =
+    entryExpenseTypeHistoryByName[sourceName.toLowerCase()] ||
+    entryExpenseTypeHistoryByName[name.toLowerCase()] ||
+    {};
+  const historyByMonth = history || nameHistory;
+  const historyMonths = Object.keys(historyByMonth)
+    .filter(historyMonth => historyMonth <= month)
+    .sort();
+  if (historyMonths.length > 0) {
+    return historyByMonth[historyMonths[historyMonths.length - 1]];
+  }
   return (
-    entryLastUsedExpenseTypes[key] ||
-    entryCustomExpenseTypes[key] ||
+    entryCustomExpenseTypes[`Expense::${name}`] ||
+    identity?.expense_type ||
+    entryDefaultExpenseTypes[sourceName] ||
+    entryDefaultExpenseTypes[name] ||
     ''
   );
 }
@@ -4654,10 +4727,25 @@ entryItem.addEventListener('change', async () => {
   }
   if (selectedEntryType !== 'Expense') return;
   const item = entryItem.value;
+  const dateValue =
+    document.getElementById('entryDate')?.value || '';
   const rememberedType =
     item === 'อื่นๆ'
       ? ''
-      : getEntryRememberedExpenseType(item);
+      : getEntryExpenseTypeForMonth(item, dateValue);
+  updateEntryExpenseTypeSelection(rememberedType);
+});
+document.getElementById('entryDate')?.addEventListener('change', () => {
+  if (selectedEntryType !== 'Expense') return;
+  const item = entryItem.value;
+  if (!item || item === 'อื่นๆ') {
+    updateEntryExpenseTypeSelection('');
+    return;
+  }
+  const rememberedType = getEntryExpenseTypeForMonth(
+    item,
+    document.getElementById('entryDate')?.value || ''
+  );
   updateEntryExpenseTypeSelection(rememberedType);
 });
 entryForm.addEventListener('submit', async event => {
@@ -4675,15 +4763,13 @@ entryForm.addEventListener('submit', async event => {
   const selectedExpenseButton =
     entryModal.querySelector(
       '[data-entry-expense].active'
-    );
   let expenseType = null;
   if (type === 'Expense' && item !== 'อื่นๆ') {
-    expenseType =
-      selectedExpenseButton?.dataset.entryExpense || null;
-    if (!expenseType) {
-      showToast('Please select Expense Type');
-      return;
-    }
+    const selectedType =
+      selectedExpenseButton?.dataset.entryExpense || '';
+    const rememberedType =
+      getEntryExpenseTypeForMonth(item, dateValue);
+    expenseType = selectedType || rememberedType || null;
   }
   if (!dateValue || !Number.isFinite(amount) || amount <= 0) {
     showToast('Please check the Date and Amount');

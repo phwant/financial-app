@@ -2862,10 +2862,12 @@ function renderEntries(entries) {
   document.getElementById('entriesSubtitle').textContent =
     `Entries in ${months[selected.getMonth()]} ${selected.getFullYear()}`;
   const filteredEntries = entries.filter(item => {
-    const type = String(item.financial_type || '').toLowerCase();
-    const amount = Number(item.amount || 0);
-    const expenseType = String(item.expense_type || '').toLowerCase().trim();
-    const matchesExpenseType =
+  const type = String(item.financial_type || '').toLowerCase();
+  const amount = Number(item.amount || 0);
+  const expenseType = getEntryEffectiveExpenseType(item)
+    .toLowerCase()
+    .trim();
+  const matchesExpenseType =
       filters.expenseType === 'all' ||
       (
         type === 'expense' &&
@@ -2875,23 +2877,23 @@ function renderEntries(entries) {
             : expenseType === filters.expenseType
         )
       );
-    const matchesMin =
-      filters.minAmount === '' ||
-      amount >= Number(filters.minAmount);
-    const matchesMax =
-      filters.maxAmount === '' ||
-      amount <= Number(filters.maxAmount);
-    const title = String(item.title || '').toLowerCase();
-    const note = String(item.note || '').toLowerCase();
-    const matchesSearch =
-      !query ||
-      title.includes(query) ||
-      note.includes(query);
-    return (
-      matchesExpenseType &&
-      matchesMin &&
-      matchesMax &&
-      matchesSearch
+  const matchesMin =
+    filters.minAmount === '' ||
+    amount >= Number(filters.minAmount);
+  const matchesMax =
+    filters.maxAmount === '' ||
+    amount <= Number(filters.maxAmount);
+  const title = String(item.title || '').toLowerCase();
+  const note = String(item.note || '').toLowerCase();
+  const matchesSearch =
+    !query ||
+    title.includes(query) ||
+    note.includes(query);
+  return (
+    matchesExpenseType &&
+    matchesMin &&
+    matchesMax &&
+    matchesSearch
     );
   });
   const filteredGrouped = {
@@ -3573,6 +3575,19 @@ const entryDefaultExpenseTypes = {
   'Spay later': 'VARIABLE',
   'AIS Bill': 'VARIABLE'
 };
+function getEntryEffectiveExpenseType(entry) {
+  const databaseType = String(
+    entry?.expense_type || ''
+  ).trim().toUpperCase();
+  if (
+    databaseType === 'FIXED' ||
+    databaseType === 'VARIABLE'
+  ) {
+    return databaseType;
+  }
+  const title = String(entry?.title || '').trim();
+  return entryDefaultExpenseTypes[title] || '';
+}
 let entryItemsLoaded = false;
 let entryItemsLoading = null;
 function sortEntryItems(items) {
@@ -4276,13 +4291,7 @@ function openEditEntryModal(entry) {
       entryItem.value = entry.title;
       updateEntryExpenseTypeSelection(
         entry.financial_type === 'Expense'
-          ? (
-              String(entry.expense_type || '').toUpperCase() ||
-              getEntryExpenseTypeForMonth(
-                entry.title,
-                entry.entry_date
-              )
-            )
+          ? getEntryEffectiveExpenseType(entry)
           : ''
       );
     })

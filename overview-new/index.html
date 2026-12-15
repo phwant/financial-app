@@ -1555,6 +1555,36 @@ body::-webkit-scrollbar{
 .entries-filter-button.has-active-filter {
   color: #82C5B6;
 }
+.entries-filter-explanation {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.075);
+}
+.entries-filter-explanation[hidden] {
+  display: none !important;
+}
+.entries-filter-explanation-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255,255,255,.78);
+  font-size: 11px;
+  font-weight: 700;
+}
+.entries-filter-explanation-title svg {
+  width: 13px;
+  height: 13px;
+  color: #B9E87A;
+}
+.entries-filter-explanation-description {
+  margin-top: 4px;
+  padding-left: 19px;
+  color: rgba(255,255,255,.45);
+  font-size: 10px;
+  line-height: 1.45;
+}
 .entries-categories {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1580,14 +1610,15 @@ body::-webkit-scrollbar{
   font-weight: 700;
   white-space: nowrap;
 }
-
 .entries-category.active {
-  color: #fff;
-  background: rgba(255,255,255,.12);
+  color: #D5FF9A;
+  background: rgba(150, 205, 75, .24);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  box-shadow: 0 4px 12px rgba(0,0,0,.06);
-  border-color: rgba(255,255,255,.25);
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 235, 125, .10),
+    0 4px 12px rgba(0,0,0,.08);
+  border-color: rgba(190, 235, 125, .42);
 }
 .entries-category.active[data-category="income"] {
   color: #A5F28A;
@@ -1728,6 +1759,28 @@ body::-webkit-scrollbar{
   border-radius: 22px;
   background: rgba(255,255,255,.045);
 }
+.entries-empty {
+  min-height: 190px;
+  gap: 11px;
+  padding: 28px 22px;
+}
+.entries-empty svg {
+  width: 34px;
+  height: 34px;
+  color: rgba(255,255,255,.52);
+  margin-bottom: 5px;
+}
+.entries-empty strong {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+}
+.entries-empty span {
+  max-width: 240px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(255,255,255,.58);
+}
 .entries-empty[hidden] {
   display: none !important;
 }
@@ -1754,6 +1807,16 @@ body::-webkit-scrollbar{
   .entries-header h2 {
     font-size: 18px;
   }
+  .entries-header h2 {
+  font-weight: 800;
+  letter-spacing: -.35px;
+}
+.entries-header p {
+  color: rgba(255,255,255,.62);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.45;
+}
   .entry-row {
     padding: 11px;
     gap: 10px;
@@ -1826,6 +1889,19 @@ body::-webkit-scrollbar{
       <div class="balance-label" id="balanceLabel">Balance</div>
       <div class="balance-value" id="balanceValue">฿0.00</div>
       <div class="balance-comparison" id="balanceComparison"></div>
+      <div
+  class="entries-filter-explanation"
+  id="entriesFilterExplanation"
+  hidden
+>
+  <div class="entries-filter-explanation-title">
+    <i data-lucide="filter"></i>
+    <span id="entriesFilterExplanationTitle"></span>
+  </div>
+  <div class="entries-filter-explanation-description">
+    Monthly balance includes all entries and is not affected by filters.
+  </div>
+</div>
     </section>
     <section id="entriesPage" hidden>
       <div class="entries-panel">
@@ -1902,11 +1978,13 @@ body::-webkit-scrollbar{
         </label>
         </div>
         <div id="entriesList" class="entries-list"></div>
-        <div id="entriesEmpty" class="entries-empty" hidden>
-          <i data-lucide="clipboard-list"></i>
-          <strong>No Entries Found</strong>
-          <span>Try changing your search or filters.</span>
-        </div>
+          <div id="entriesEmpty" class="entries-empty" hidden>
+            <i id="entriesEmptyIcon" data-lucide="clipboard-list"></i>
+            <strong id="entriesEmptyTitle">No Entries Yet</strong>
+            <span id="entriesEmptyDescription">
+              There are no entries for this month.
+            </span>
+          </div>
       </div>
     </section>
       <section class="summary-card" id="overviewSummary" aria-label="Summary">
@@ -2859,6 +2937,36 @@ function renderEntries(entries) {
   const empty = document.getElementById('entriesEmpty');
   const filters = appliedEntriesFilters;
   const query = document.getElementById('entriesSearch').value.trim().toLowerCase();
+  const explanation = document.getElementById(
+    'entriesFilterExplanation'
+  );
+  const explanationTitle = document.getElementById(
+    'entriesFilterExplanationTitle'
+  );
+  const activeConditions = [];
+  if (filters.expenseType !== 'all') {
+    const expenseTypeLabels = {
+      fixed: 'Fixed expenses',
+      variable: 'Variable expenses',
+      uncategorized: 'Uncategorized expenses'
+    };
+    activeConditions.push(
+      expenseTypeLabels[filters.expenseType] ||
+      'Filtered expenses'
+    );
+  }
+  if (filters.minAmount !== '' || filters.maxAmount !== '') {
+    activeConditions.push('Amount range');
+  }
+  if (query) {
+    activeConditions.push('Search results');
+  }
+  explanation.hidden = activeConditions.length === 0;
+  if (activeConditions.length > 0) {
+    explanationTitle.textContent =
+      `Showing ${activeConditions.join(' + ')}`;
+  }
+  lucide.createIcons();
   document.getElementById('entriesSubtitle').textContent =
     `Entries in ${months[selected.getMonth()]} ${selected.getFullYear()}`;
   const filteredEntries = entries.filter(item => {
@@ -2943,6 +3051,23 @@ function renderEntries(entries) {
   if (visibleEntries.length === 0) {
     list.hidden = true;
     empty.hidden = false;
+    const emptyIcon = document.getElementById('entriesEmptyIcon');
+    const emptyTitle = document.getElementById('entriesEmptyTitle');
+    const emptyDescription = document.getElementById(
+      'entriesEmptyDescription'
+    );
+    if (entries.length === 0) {
+      emptyIcon.setAttribute('data-lucide', 'receipt-text');
+      emptyTitle.textContent = 'No Entries Yet';
+      emptyDescription.textContent =
+        `There are no entries for ${months[selected.getMonth()]} ${selected.getFullYear()}.`;
+    } else {
+      emptyIcon.setAttribute('data-lucide', 'search-x');
+      emptyTitle.textContent = 'No Matching Entries';
+      emptyDescription.textContent =
+        'No entries match your current search or filters. Try adjusting your search or filters.';
+    }
+    lucide.createIcons();
     return;
   }
   visibleEntries.forEach(item => {
@@ -3000,9 +3125,22 @@ function renderEntries(entries) {
   const button = event.target.closest('.entries-category');
   if (!button) return;
   activeEntriesCategory = button.dataset.category;
+  const isNonExpenseCategory =
+    activeEntriesCategory === 'income' ||
+    activeEntriesCategory === 'deduction';
+  if (isNonExpenseCategory) {
+    appliedEntriesFilters = {
+      ...appliedEntriesFilters,
+      expenseType: 'all'
+    };
+    draftEntriesFilters = {
+      ...draftEntriesFilters,
+      expenseType: 'all'
+    };
+    updateEntriesFilterUI();
+  }
   document.getElementById('expenseTypeFilterSection').hidden =
-  activeEntriesCategory === 'income' ||
-  activeEntriesCategory === 'deduction';
+    isNonExpenseCategory;
   entriesCategories
     .querySelectorAll('.entries-category')
     .forEach(tab => {

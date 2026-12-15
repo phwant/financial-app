@@ -1817,6 +1817,9 @@ body::-webkit-scrollbar{
   font-weight: 550;
   line-height: 1.45;
 }
+#entriesEmptyDescription {
+  white-space: pre-line;
+}
   .entry-row {
     padding: 11px;
     gap: 10px;
@@ -1889,19 +1892,6 @@ body::-webkit-scrollbar{
       <div class="balance-label" id="balanceLabel">Balance</div>
       <div class="balance-value" id="balanceValue">฿0.00</div>
       <div class="balance-comparison" id="balanceComparison"></div>
-      <div
-  class="entries-filter-explanation"
-  id="entriesFilterExplanation"
-  hidden
->
-  <div class="entries-filter-explanation-title">
-    <i data-lucide="filter"></i>
-    <span id="entriesFilterExplanationTitle"></span>
-  </div>
-  <div class="entries-filter-explanation-description">
-    Monthly balance includes all entries and is not affected by filters.
-  </div>
-</div>
     </section>
     <section id="entriesPage" hidden>
       <div class="entries-panel">
@@ -1911,6 +1901,19 @@ body::-webkit-scrollbar{
             <p id="entriesSubtitle">Entries in the selected month</p>
           </div>
         </div>
+      <div
+        class="entries-filter-explanation"
+        id="entriesFilterExplanation"
+        hidden
+      >
+        <div class="entries-filter-explanation-title">
+          <i data-lucide="filter"></i>
+          <span id="entriesFilterExplanationTitle"></span>
+        </div>
+        <div class="entries-filter-explanation-description">
+          Monthly balance includes all entries and is not affected by filters.
+        </div>
+      </div>
         <div class="entries-search-row">
           <div class="entries-search">
             <i data-lucide="search"></i>
@@ -3065,7 +3068,7 @@ function renderEntries(entries) {
       emptyIcon.setAttribute('data-lucide', 'search-x');
       emptyTitle.textContent = 'No Matching Entries';
       emptyDescription.textContent =
-        'No entries match your current search or filters. Try adjusting your search or filters.';
+        'No entries match your current search or filters.\nTry adjusting your search or filters.';
     }
     lucide.createIcons();
     return;

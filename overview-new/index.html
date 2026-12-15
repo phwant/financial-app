@@ -817,6 +817,7 @@ html.modal-open .toast{
   grid-template-columns: repeat(3, minmax(0,1fr));
   gap: 9px;
 }
+
 .entry-type-option,
 .entry-expense-option {
   height: 46px;
@@ -833,6 +834,61 @@ html.modal-open .toast{
   border-color: var(--color-accent);
   background: rgba(155,203,67,.10);
   color: #fff;
+}
+.entry-expense-summary {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 15px;
+  background: rgba(255,255,255,.055);
+  color: #fff;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.entry-expense-summary-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.entry-expense-summary-title {
+  font-size: 12px;
+  font-weight: 750;
+  color: rgba(255,255,255,.88);
+}
+.entry-expense-summary-subtitle {
+  font-size: 10px;
+  font-weight: 550;
+  color: rgba(255,255,255,.42);
+}
+.entry-expense-summary-right {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.entry-expense-value {
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(155,203,67,.13);
+  color: #D5FF9A;
+  font-size: 11px;
+  font-weight: 750;
+}
+.entry-expense-summary-right svg {
+  width: 16px;
+  height: 16px;
+  color: rgba(255,255,255,.55);
+}
+.entry-expense-options {
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  margin-top: 9px;
+}
+.entry-expense-options[hidden] {
+  display: none !important;
 }
 .manage-items-modal {
   z-index: 24;
@@ -2115,10 +2171,50 @@ body::-webkit-scrollbar{
         </div>
       </div>
       <div class="entry-section" id="entryExpenseTypeSection" hidden>
-        <label>Expense Type</label>
-        <div class="entry-expense-options">
-          <button type="button" class="entry-expense-option" data-entry-expense="FIXED">Fixed</button>
-          <button type="button" class="entry-expense-option" data-entry-expense="VARIABLE">Variable</button>
+        <button
+          type="button"
+          class="entry-expense-summary"
+          id="entryExpenseTypeToggle"
+          aria-expanded="false"
+          aria-controls="entryExpenseOptions"
+        >
+          <span class="entry-expense-summary-copy">
+            <span class="entry-expense-summary-title">
+              Expense Type
+            </span>
+            <span class="entry-expense-summary-subtitle">
+              Tap to change
+            </span>
+          </span>
+          <span class="entry-expense-summary-right">
+            <span
+              class="entry-expense-value"
+              id="entryExpenseTypeValue"
+            >
+              Uncategorized
+            </span>
+            <i data-lucide="chevron-down"></i>
+          </span>
+        </button>
+        <div
+          class="entry-expense-options"
+          id="entryExpenseOptions"
+          hidden
+        >
+          <button
+            type="button"
+            class="entry-expense-option"
+            data-entry-expense="FIXED"
+          >
+            Fixed
+          </button>
+          <button
+            type="button"
+            class="entry-expense-option"
+            data-entry-expense="VARIABLE"
+          >
+            Variable
+          </button>
         </div>
       </div>
       <div class="entry-section">
@@ -4317,6 +4413,23 @@ function updateEntryExpenseTypeSelection(value = '') {
       button.dataset.entryExpense === value
     );
   });
+  const valueLabel = document.getElementById(
+    'entryExpenseTypeValue'
+  );
+  const options = document.getElementById(
+    'entryExpenseOptions'
+  );
+  const toggle = document.getElementById(
+    'entryExpenseTypeToggle'
+  );
+  valueLabel.textContent =
+    value === 'FIXED'
+      ? 'Fixed'
+      : value === 'VARIABLE'
+        ? 'Variable'
+        : 'Uncategorized';
+  options.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
 }
 function updateEntryItemPicker() {
   const items = getEntryItemNames(selectedEntryType);
@@ -4894,14 +5007,28 @@ entryModal.addEventListener('click', event => {
     selectEntryType(typeButton.dataset.entryType);
     return;
   }
-  const expenseButton = event.target.closest('[data-entry-expense]');
-  if (expenseButton) {
-    updateEntryExpenseTypeSelection(
-      expenseButton.dataset.entryExpense
+  const expenseTypeToggle = event.target.closest(
+    '#entryExpenseTypeToggle'
+  );
+  if (expenseTypeToggle) {
+    const options = document.getElementById(
+      'entryExpenseOptions'
     );
+    options.hidden = !options.hidden;
+    expenseTypeToggle.setAttribute(
+      'aria-expanded',
+      String(!options.hidden)
+    );
+    return;
   }
-});
-entryItem.addEventListener('change', async () => {
+  const expenseButton = event.target.closest('[data-entry-expense]');
+    if (expenseButton) {
+      updateEntryExpenseTypeSelection(
+        expenseButton.dataset.entryExpense
+      );
+    }
+  });
+  entryItem.addEventListener('change', async () => {
   if (entryItem.value === '__manage_items__') {
     entryItem.value = '';
     manageItemsActiveType = selectedEntryType;

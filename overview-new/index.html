@@ -4817,9 +4817,16 @@ entriesList.addEventListener('keydown', event => {
   if (entry) openEditEntryModal(entry);
 });
 entryModalClose.addEventListener('click', closeEntryModal);
+function hideManageItemsModal() {
+  manageItemsModal.hidden = true;
+  if (manageItemsSearch) {
+    manageItemsSearch.value = '';
+  }
+  renderManageItems();
+}
 manageItemsClose.addEventListener('click', () => {
   if (!closeManageItemEditor()) return;
-  manageItemsModal.hidden = true;
+  hideManageItemsModal();
 });
 manageItemsSearch?.addEventListener('input', () => {
   if (
@@ -4884,14 +4891,12 @@ manageItemsModal.addEventListener('click', event => {
     );
   }
 });
-manageItemEditorClose.addEventListener(
-  'click',
-  closeManageItemEditor
-);
-manageItemEditorCancel.addEventListener(
-  'click',
-  closeManageItemEditor
-);
+manageItemEditorClose.addEventListener('click', () => {
+  closeManageItemEditor();
+});
+manageItemEditorCancel.addEventListener('click', () => {
+  closeManageItemEditor();
+});
 manageItemEditorToggle.addEventListener('click', () => {
   if (manageItemSaveInProgress) return;
   manageItemPendingActiveState = false;
@@ -5182,7 +5187,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
 manageItemsModal.addEventListener('click', event => {
   if (event.target === manageItemsModal) {
     if (!closeManageItemEditor()) return;
-    manageItemsModal.hidden = true;
+    hideManageItemsModal();
   }
 });
 document.addEventListener('keydown', event => {
@@ -5202,7 +5207,7 @@ document.addEventListener('keydown', event => {
   if (!manageItemsModal.hidden) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    manageItemsModal.hidden = true;
+    hideManageItemsModal();
   }
 });
 entryDeleteButton.addEventListener('click', () => {

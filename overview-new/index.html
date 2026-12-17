@@ -3839,6 +3839,13 @@ const manageItemsSearchClear =
   document.getElementById('manageItemsSearchClear');
 const manageItemEditorModal =
   document.getElementById('manageItemEditorModal');
+const manageItemEditorPanel =
+  manageItemEditorModal.querySelector(
+    '.manage-item-editor-panel'
+  );
+const manageItemEditorHome =
+  manageItemEditorPanel.parentElement;
+let manageItemInlineHost = null;
 const manageItemEditorForm =
   document.getElementById('manageItemForm');
 const manageItemEditorTitle =
@@ -4454,8 +4461,21 @@ function updateManageItemEditorExpenseType(value = '') {
     );
   });
 }
-function openManageItemEditor(type, itemName = '', record = null) {
-  if (!['Income', 'Expense', 'Deduction'].includes(type)) return;
+function openManageItemEditor(
+  type,
+  itemName = '',
+  record = null,
+  anchor = null
+) {
+  if (!['Income', 'Expense', 'Deduction'].includes(type)) {
+    return;
+  }
+  if (!anchor) return;
+  const host = document.createElement('div');
+  host.className = 'manage-item-inline-host';
+  anchor.insertAdjacentElement('afterend', host);
+  host.appendChild(manageItemEditorPanel);
+  manageItemInlineHost = host;
   manageItemEditorType = type;
   manageItemEditorRecordId = record?.id || null;
   manageItemEditorSourceName =
@@ -4482,7 +4502,7 @@ function openManageItemEditor(type, itemName = '', record = null) {
       ? String(record?.expense_type || '').toUpperCase()
       : '';
   manageItemExpenseTypeSection.hidden = type !== 'Expense';
-    manageItemEditorIsActive = record
+  manageItemEditorIsActive = record
     ? record.is_active !== false
     : true;
   manageItemEditorToggle.hidden = !itemName;
@@ -4498,10 +4518,16 @@ function openManageItemEditor(type, itemName = '', record = null) {
     !manageItemEditorIcon ||
     !manageItemIconPreview.querySelector('svg');
   manageItemEditorSave.textContent = 'Save Item';
-  manageItemEditorModal.hidden = false;
+  manageItemEditorModal.hidden = true;
   lucide.createIcons();
 }
 function closeManageItemEditor() {
+  if (!manageItemInlineHost) return;
+  manageItemEditorHome.appendChild(
+    manageItemEditorPanel
+  );
+  manageItemInlineHost.remove();
+  manageItemInlineHost = null;
   manageItemEditorModal.hidden = true;
 }
 function getEntryExpenseTypeForMonth(item, dateValue) {

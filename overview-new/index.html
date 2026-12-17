@@ -918,6 +918,10 @@ html.modal-open .toast{
   z-index: 24;
 }
 .manage-items-panel {
+  height: min(
+    80dvh,
+    calc(85dvh - env(safe-area-inset-top))
+  );
   max-height: calc(85dvh - env(safe-area-inset-top));
   display: flex;
   flex-direction: column;
@@ -4733,7 +4737,7 @@ manageItemsSearchClear?.addEventListener('click', () => {
   if (!manageItemsSearch) return;
   manageItemsSearch.value = '';
   renderManageItems();
-  manageItemsSearch.focus();
+  manageItemsSearch.blur();
 });
 manageItemsModal.addEventListener('click', event => {
   const addButton = event.target.closest('[data-manage-add]');

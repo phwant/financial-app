@@ -919,6 +919,21 @@ html.modal-open .toast{
 }
 .manage-items-panel {
   max-height: calc(85dvh - env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.manage-items-panel .entry-handle,
+.manage-items-panel .entry-header {
+  flex: 0 0 auto;
+}
+.manage-items-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .manage-items-description {
   margin: -10px 0 20px;
@@ -1031,6 +1046,21 @@ html.modal-open .toast{
 }
 .manage-item-editor-panel {
   max-height: calc(85dvh - env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.manage-item-editor-panel .entry-handle,
+.manage-item-editor-panel .entry-header {
+  flex: 0 0 auto;
+}
+.manage-item-editor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .manage-item-editor-description {
   margin: -10px 0 20px;
@@ -1499,16 +1529,14 @@ body.modal-open{
   overscroll-behavior:none;
   touch-action:none;
 }
-html,
-body{
-  scrollbar-width:none;
-  -ms-overflow-style:none;
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-html::-webkit-scrollbar,
-body::-webkit-scrollbar{
-  display:none;
-  width:0;
-  height:0;
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 @media(min-width:600px){
   .app{
@@ -2352,6 +2380,14 @@ body::-webkit-scrollbar{
   aria-labelledby="manageItemEditorTitle"
   hidden
 >
+<div
+  class="entry-modal manage-item-editor-modal"
+  id="manageItemEditorModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="manageItemEditorTitle"
+  hidden
+>
   <div class="entry-panel manage-item-editor-panel">
     <div class="entry-handle"></div>
     <div class="entry-header">
@@ -2365,91 +2401,94 @@ body::-webkit-scrollbar{
         <i data-lucide="x"></i>
       </button>
     </div>
-    <p class="manage-item-editor-description">
-      Add or customize an item in this category.
-    </p>
-    <form id="manageItemForm">
-      <div class="manage-item-editor-section">
-        <label for="manageItemName">Item Name</label>
-        <input
-          class="entry-field"
-          type="text"
-          id="manageItemName"
-          placeholder="Enter item name"
-          maxlength="60"
-          required
-        >
-      </div>
-    <div class="manage-item-editor-section">
-      <label for="manageItemIconName">Choose Icon</label>
-      <div class="manage-item-icon-input-row">
+    <div class="manage-item-editor-scroll">
+      <p class="manage-item-editor-description">
+        Add or customize an item in this category.
+      </p>
+      <form id="manageItemForm">
+        <div class="manage-item-editor-section">
+          <label for="manageItemName">Item Name</label>
+          <input
+            class="entry-field"
+            type="text"
+            id="manageItemName"
+            placeholder="Enter item name"
+            maxlength="60"
+            required
+          >
+        </div>
+        <div class="manage-item-editor-section">
+          <label for="manageItemIconName">Choose Icon</label>
+          <div class="manage-item-icon-input-row">
+            <div
+              class="manage-item-icon-preview"
+              id="manageItemIconPreview"
+              aria-hidden="true"
+            >
+              <i data-lucide="wallet"></i>
+            </div>
+            <input
+              class="entry-field"
+              type="text"
+              id="manageItemIconName"
+              placeholder="Enter icon name"
+              autocomplete="off"
+              maxlength="80"
+              required
+            >
+          </div>
+        </div>
         <div
-          class="manage-item-icon-preview"
-          id="manageItemIconPreview"
-          aria-hidden="true"
+          class="manage-item-editor-section"
+          id="manageItemExpenseTypeSection"
+          hidden
         >
-          <i data-lucide="wallet"></i>
+          <label>Default Expense Type</label>
+          <div class="manage-item-expense-options">
+            <button
+              type="button"
+              class="manage-item-expense-option"
+              data-manage-expense="FIXED"
+            >
+              Fixed
+            </button>
+            <button
+              type="button"
+              class="manage-item-expense-option"
+              data-manage-expense="VARIABLE"
+            >
+              Variable
+            </button>
+          </div>
         </div>
-        <input
-          class="entry-field"
-          type="text"
-          id="manageItemIconName"
-          placeholder="Enter icon name"
-          autocomplete="off"
-          maxlength="80"
-          required
-        >
-      </div>
-    </div>
-      <div
-        class="manage-item-editor-section"
-        id="manageItemExpenseTypeSection"
-        hidden
-      >
-        <label>Default Expense Type</label>
-        <div class="manage-item-expense-options">
+        <div class="manage-item-editor-actions">
           <button
             type="button"
-            class="manage-item-expense-option"
-            data-manage-expense="FIXED"
+            class="manage-item-editor-cancel"
+            id="manageItemEditorCancel"
           >
-            Fixed
+            Cancel
           </button>
           <button
-            type="button"
-            class="manage-item-expense-option"
-            data-manage-expense="VARIABLE"
+            type="submit"
+            class="manage-item-editor-save"
+            id="manageItemEditorSave"
           >
-            Variable
+            Save Item
           </button>
         </div>
-      </div>
-      <div class="manage-item-editor-actions">
         <button
           type="button"
-          class="manage-item-editor-cancel"
-          id="manageItemEditorCancel"
+          class="manage-item-editor-toggle"
+          id="manageItemEditorToggle"
+          hidden
         >
-          Cancel
+          Delete Item
         </button>
-        <button
-          type="submit"
-          class="manage-item-editor-save"
-          id="manageItemEditorSave"
-        >
-          Save Item
-        </button>
-      </div>
-      <button
-        type="button"
-        class="manage-item-editor-toggle"
-        id="manageItemEditorToggle"
-        hidden
-      >
-        Delete Item
-      </button>
-    </form>
+      </form>
+    </div>
   </div>
+</div>
 </div>
 <div class="delete-confirm-modal" id="deleteConfirmModal" hidden>
   <div class="delete-confirm-panel">

@@ -859,8 +859,8 @@ html.modal-open .toast{
 }
 .entry-expense-summary {
   width: 100%;
-  height: 46px;
-  min-height: 46px;
+  height: 52px;
+  min-height: 52px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -925,6 +925,9 @@ html.modal-open .toast{
 }
 .manage-items-panel .entry-handle,
 .manage-items-panel .entry-header {
+  flex: 0 0 auto;
+}
+.manage-items-description {
   flex: 0 0 auto;
 }
 .manage-items-scroll {
@@ -1052,6 +1055,9 @@ html.modal-open .toast{
 }
 .manage-item-editor-panel .entry-handle,
 .manage-item-editor-panel .entry-header {
+  flex: 0 0 auto;
+}
+.manage-item-editor-description {
   flex: 0 0 auto;
 }
 .manage-item-editor-scroll {
@@ -2322,10 +2328,10 @@ body.modal-open{
         <i data-lucide="x"></i>
       </button>
     </div>
+    <p class="manage-items-description">
+      Manage your saved items across all categories.
+    </p>
     <div class="manage-items-scroll">
-      <p class="manage-items-description">
-        Manage your saved items across all categories.
-      </p>
       <section class="manage-items-group">
         <div class="manage-items-group-title">
           <span>Income</span>
@@ -2395,10 +2401,10 @@ body.modal-open{
         <i data-lucide="x"></i>
       </button>
     </div>
+    <p class="manage-item-editor-description">
+      Add or customize an item in this category.
+    </p>
     <div class="manage-item-editor-scroll">
-      <p class="manage-item-editor-description">
-        Add or customize an item in this category.
-      </p>
       <form id="manageItemForm">
         <div class="manage-item-editor-section">
           <label for="manageItemName">Item Name</label>

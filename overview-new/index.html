@@ -4782,6 +4782,7 @@ entriesList.addEventListener('keydown', event => {
 });
 entryModalClose.addEventListener('click', closeEntryModal);
 manageItemsClose.addEventListener('click', () => {
+  closeManageItemEditor();
   manageItemsModal.hidden = true;
 });
 manageItemsSearch?.addEventListener('input', () => {
@@ -4796,7 +4797,12 @@ manageItemsSearchClear?.addEventListener('click', () => {
 manageItemsModal.addEventListener('click', event => {
   const addButton = event.target.closest('[data-manage-add]');
   if (addButton) {
-    openManageItemEditor(addButton.dataset.manageAdd);
+    openManageItemEditor(
+      addButton.dataset.manageAdd,
+      '',
+      null,
+      addButton
+    );
     return;
   }
   const editButton = event.target.closest(
@@ -4813,24 +4819,17 @@ manageItemsModal.addEventListener('click', event => {
   openManageItemEditor(
     row.dataset.manageItemType,
     row.dataset.manageItemName,
-    record
+    record,
+    row
   );
 });
-manageItemEditorModal.addEventListener('click', event => {
-  if (event.target === manageItemEditorModal) {
-    closeManageItemEditor();
-    return;
-  }
+manageItemsModal.addEventListener('click', event => {
   const iconButton = event.target.closest('[data-manage-icon]');
   if (iconButton) {
-    updateManageItemEditorIcon(
-      iconButton.dataset.manageIcon
-    );
+    updateManageItemEditorIcon(iconButton.dataset.manageIcon);
     return;
   }
-  const expenseButton = event.target.closest(
-    '[data-manage-expense]'
-  );
+  const expenseButton = event.target.closest('[data-manage-expense]');
   if (expenseButton) {
     updateManageItemEditorExpenseType(
       expenseButton.dataset.manageExpense
@@ -5145,7 +5144,7 @@ document.addEventListener('keydown', event => {
   manageItemConfirmModal.hidden = true;
   return;
   }
-  if (!manageItemEditorModal.hidden) {
+  if (manageItemInlineHost) {
     event.preventDefault();
     event.stopImmediatePropagation();
     closeManageItemEditor();

@@ -774,6 +774,28 @@ html.modal-open .toast{
     0 4px 14px rgba(15,23,42,.07),
     0 1px 3px rgba(15,23,42,.04);
 }
+#entryModal .entry-panel {
+  height: min(
+    80dvh,
+    calc(90dvh - env(safe-area-inset-top))
+  );
+  max-height: calc(90dvh - env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#entryModal .entry-handle,
+#entryModal .entry-header {
+  flex: 0 0 auto;
+}
+#entryModal #entryForm {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 .entry-handle {
   width: 38px;
   height: 4px;
@@ -837,12 +859,14 @@ html.modal-open .toast{
 }
 .entry-expense-summary {
   width: 100%;
-  min-height: 58px;
+  height: 46px;
+  min-height: 46px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 13px;
+  padding: 7px 13px;
   border: 1px solid rgba(255,255,255,.10);
   border-radius: 15px;
   background: rgba(255,255,255,.055);

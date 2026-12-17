@@ -3880,6 +3880,7 @@ let manageItemEditorType = '';
 let manageItemEditorRecordId = null;
 let manageItemEditorIcon = '';
 let manageItemEditorExpenseType = '';
+let manageItemEditorInitialState = null;
 let manageItemEditorSourceName = null;
 let manageItemEditorIsActive = true;
 let manageItemPendingActiveState = null;
@@ -4470,9 +4471,12 @@ function openManageItemEditor(
   if (!['Income', 'Expense', 'Deduction'].includes(type)) {
     return;
   }
-  if (manageItemInlineHost) {
-  closeManageItemEditor();
-}
+  if (
+    manageItemInlineHost &&
+    !closeManageItemEditor()
+  ) {
+    return;
+  }
   if (!anchor) return;
   const host = document.createElement('div');
   host.className = 'manage-item-inline-host';
@@ -4522,16 +4526,45 @@ function openManageItemEditor(
     !manageItemIconPreview.querySelector('svg');
   manageItemEditorSave.textContent = 'Save Item';
   manageItemEditorModal.hidden = true;
+  manageItemEditorInitialState = {
+    name: manageItemEditorName.value.trim(),
+    icon: manageItemEditorIcon,
+    expenseType: manageItemEditorExpenseType
+  };
   lucide.createIcons();
 }
-function closeManageItemEditor() {
-  if (!manageItemInlineHost) return;
+function hasUnsavedManageItemChanges() {
+  if (!manageItemEditorInitialState) return false;
+  return (
+    manageItemEditorName.value.trim() !==
+      manageItemEditorInitialState.name ||
+    manageItemEditorIcon !==
+      manageItemEditorInitialState.icon ||
+    manageItemEditorExpenseType !==
+      manageItemEditorInitialState.expenseType
+  );
+}
+function closeManageItemEditor(force = false) {
+  if (!manageItemInlineHost) return true;
+  if (
+    !force &&
+    hasUnsavedManageItemChanges()
+  ) {
+    const shouldDiscard = window.confirm(
+      'You have unsaved changes.\n\nDiscard your changes?'
+    );
+    if (!shouldDiscard) {
+      return false;
+    }
+  }
   manageItemEditorHome.appendChild(
     manageItemEditorPanel
   );
   manageItemInlineHost.remove();
   manageItemInlineHost = null;
   manageItemEditorModal.hidden = true;
+  manageItemEditorInitialState = null;
+  return true;
 }
 function getEntryExpenseTypeForMonth(item, dateValue) {
   const name = String(item || '').trim();
@@ -4785,19 +4818,25 @@ entriesList.addEventListener('keydown', event => {
 });
 entryModalClose.addEventListener('click', closeEntryModal);
 manageItemsClose.addEventListener('click', () => {
-  closeManageItemEditor();
+  if (!closeManageItemEditor()) return;
   manageItemsModal.hidden = true;
 });
 manageItemsSearch?.addEventListener('input', () => {
-  if (manageItemInlineHost) {
-    closeManageItemEditor();
+  if (
+    manageItemInlineHost &&
+    !closeManageItemEditor()
+  ) {
+    return;
   }
   renderManageItems();
 });
 manageItemsSearchClear?.addEventListener('click', () => {
   if (!manageItemsSearch) return;
-  if (manageItemInlineHost) {
-    closeManageItemEditor();
+  if (
+    manageItemInlineHost &&
+    !closeManageItemEditor()
+  ) {
+    return;
   }
   manageItemsSearch.value = '';
   renderManageItems();
@@ -4938,7 +4977,7 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
     }
     manageItemPendingActiveState = null;
     manageItemConfirmModal.hidden = true;
-    closeManageItemEditor();
+    closeManageItemEditor(true);
     entryItemsLoaded = false;
     try {
       await loadEntryItemSources();
@@ -5114,7 +5153,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
     );
 
     if (result.error) throw result.error;
-    closeManageItemEditor();
+    closeManageItemEditor(true);
     entryItemsLoaded = false;
     try {
       await loadEntryItemSources();
@@ -5142,7 +5181,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
 });
 manageItemsModal.addEventListener('click', event => {
   if (event.target === manageItemsModal) {
-    closeManageItemEditor();
+    if (!closeManageItemEditor()) return;
     manageItemsModal.hidden = true;
   }
 });

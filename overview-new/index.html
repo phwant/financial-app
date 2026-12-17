@@ -4470,6 +4470,9 @@ function openManageItemEditor(
   if (!['Income', 'Expense', 'Deduction'].includes(type)) {
     return;
   }
+  if (manageItemInlineHost) {
+  closeManageItemEditor();
+}
   if (!anchor) return;
   const host = document.createElement('div');
   host.className = 'manage-item-inline-host';
@@ -4786,10 +4789,16 @@ manageItemsClose.addEventListener('click', () => {
   manageItemsModal.hidden = true;
 });
 manageItemsSearch?.addEventListener('input', () => {
+  if (manageItemInlineHost) {
+    closeManageItemEditor();
+  }
   renderManageItems();
 });
 manageItemsSearchClear?.addEventListener('click', () => {
   if (!manageItemsSearch) return;
+  if (manageItemInlineHost) {
+    closeManageItemEditor();
+  }
   manageItemsSearch.value = '';
   renderManageItems();
   manageItemsSearch.blur();
@@ -5133,6 +5142,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
 });
 manageItemsModal.addEventListener('click', event => {
   if (event.target === manageItemsModal) {
+    closeManageItemEditor();
     manageItemsModal.hidden = true;
   }
 });

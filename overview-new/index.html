@@ -2645,6 +2645,31 @@ body.modal-open{
     </div>
   </div>
 </div>
+<div class="delete-confirm-modal" id="manageItemUnsavedModal" hidden>
+  <div class="delete-confirm-panel">
+    <h3>Discard Changes?</h3>
+    <p>
+      You have unsaved changes.
+      Are you sure you want to discard them?
+    </p>
+    <div class="delete-confirm-actions">
+      <button
+        type="button"
+        class="delete-confirm-cancel"
+        id="manageItemUnsavedKeep"
+      >
+        Keep Editing
+      </button>
+      <button
+        type="button"
+        class="delete-confirm-submit"
+        id="manageItemUnsavedDiscard"
+      >
+        Discard Changes
+      </button>
+    </div>
+  </div>
+</div>
   <div class="toast" id="toast" role="status"></div>
 <div class="floating-actions-group">
   <nav class="bottom-nav" aria-label="Main Navigation">
@@ -3874,6 +3899,15 @@ const manageItemConfirmCancel =
   document.getElementById('manageItemConfirmCancel');
 const manageItemConfirmSubmit =
   document.getElementById('manageItemConfirmSubmit');
+const manageItemUnsavedModal =
+  document.getElementById('manageItemUnsavedModal');
+const manageItemUnsavedKeep =
+  document.getElementById('manageItemUnsavedKeep');
+const manageItemUnsavedDiscard =
+  document.getElementById('manageItemUnsavedDiscard');
+let manageItemUnsavedDiscardAction = null;
+let manageItemUnsavedKeepAction = null;
+let manageItemsSearchBeforeInputValue = '';
 const manageItemExpenseTypeSection =
   document.getElementById('manageItemExpenseTypeSection');
 let manageItemEditorType = '';
@@ -4471,10 +4505,15 @@ function openManageItemEditor(
   if (!['Income', 'Expense', 'Deduction'].includes(type)) {
     return;
   }
-  if (
-    manageItemInlineHost &&
-    !closeManageItemEditor()
-  ) {
+  if (manageItemInlineHost) {
+    requestCloseManageItemEditor(() => {
+      openManageItemEditor(
+        type,
+        itemName,
+        record,
+        anchor
+      );
+    });
     return;
   }
   if (!anchor) return;
@@ -4544,19 +4583,8 @@ function hasUnsavedManageItemChanges() {
       manageItemEditorInitialState.expenseType
   );
 }
-function closeManageItemEditor(force = false) {
+function closeManageItemEditor() {
   if (!manageItemInlineHost) return true;
-  if (
-    !force &&
-    hasUnsavedManageItemChanges()
-  ) {
-    const shouldDiscard = window.confirm(
-      'You have unsaved changes.\n\nDiscard your changes?'
-    );
-    if (!shouldDiscard) {
-      return false;
-    }
-  }
   manageItemEditorHome.appendChild(
     manageItemEditorPanel
   );
@@ -4565,6 +4593,40 @@ function closeManageItemEditor(force = false) {
   manageItemEditorModal.hidden = true;
   manageItemEditorInitialState = null;
   return true;
+}
+function requestCloseManageItemEditor(
+  onDiscard = null,
+  onKeep = null
+) {
+  if (!manageItemInlineHost) {
+    closeManageItemEditor();
+    if (onDiscard) onDiscard();
+    return true;
+  }
+  if (!hasUnsavedManageItemChanges()) {
+    closeManageItemEditor();
+    if (onDiscard) onDiscard();
+    return true;
+  }
+  manageItemUnsavedDiscardAction = onDiscard;
+  manageItemUnsavedKeepAction = onKeep;
+  manageItemUnsavedModal.hidden = false;
+  return false;
+}
+function keepManageItemEditorChanges() {
+  manageItemUnsavedModal.hidden = true;
+  const action = manageItemUnsavedKeepAction;
+  manageItemUnsavedDiscardAction = null;
+  manageItemUnsavedKeepAction = null;
+  if (action) action();
+}
+function discardManageItemEditorChanges() {
+  manageItemUnsavedModal.hidden = true;
+  const action = manageItemUnsavedDiscardAction;
+  manageItemUnsavedDiscardAction = null;
+  manageItemUnsavedKeepAction = null;
+  closeManageItemEditor();
+  if (action) action();
 }
 function getEntryExpenseTypeForMonth(item, dateValue) {
   const name = String(item || '').trim();
@@ -4825,29 +4887,42 @@ function hideManageItemsModal() {
   renderManageItems();
 }
 manageItemsClose.addEventListener('click', () => {
-  if (!closeManageItemEditor()) return;
-  hideManageItemsModal();
+  requestCloseManageItemEditor(() => {
+    hideManageItemsModal();
+  });
+});
+manageItemsSearch?.addEventListener('beforeinput', () => {
+  manageItemsSearchBeforeInputValue =
+    manageItemsSearch.value;
 });
 manageItemsSearch?.addEventListener('input', () => {
-  if (
-    manageItemInlineHost &&
-    !closeManageItemEditor()
-  ) {
+  if (manageItemInlineHost) {
+    requestCloseManageItemEditor(
+      () => {
+        renderManageItems();
+      },
+      () => {
+        manageItemsSearch.value =
+          manageItemsSearchBeforeInputValue;
+        renderManageItems();
+      }
+    );
     return;
   }
   renderManageItems();
 });
 manageItemsSearchClear?.addEventListener('click', () => {
   if (!manageItemsSearch) return;
-  if (
-    manageItemInlineHost &&
-    !closeManageItemEditor()
-  ) {
+  const clearSearch = () => {
+    manageItemsSearch.value = '';
+    renderManageItems();
+    manageItemsSearch.blur();
+  };
+  if (manageItemInlineHost) {
+    requestCloseManageItemEditor(clearSearch);
     return;
   }
-  manageItemsSearch.value = '';
-  renderManageItems();
-  manageItemsSearch.blur();
+  clearSearch();
 });
 manageItemsModal.addEventListener('click', event => {
   const addButton = event.target.closest('[data-manage-add]');
@@ -4892,10 +4967,10 @@ manageItemsModal.addEventListener('click', event => {
   }
 });
 manageItemEditorClose.addEventListener('click', () => {
-  closeManageItemEditor();
+  requestCloseManageItemEditor();
 });
 manageItemEditorCancel.addEventListener('click', () => {
-  closeManageItemEditor();
+  requestCloseManageItemEditor();
 });
 manageItemEditorToggle.addEventListener('click', () => {
   if (manageItemSaveInProgress) return;
@@ -4914,6 +4989,17 @@ manageItemConfirmCancel.addEventListener('click', () => {
 manageItemConfirmModal.addEventListener('click', event => {
   if (event.target === manageItemConfirmModal) {
     manageItemConfirmModal.hidden = true;
+  }
+});
+manageItemUnsavedKeep.addEventListener('click', () => {
+  keepManageItemEditorChanges();
+});
+manageItemUnsavedDiscard.addEventListener('click', () => {
+  discardManageItemEditorChanges();
+});
+manageItemUnsavedModal.addEventListener('click', event => {
+  if (event.target === manageItemUnsavedModal) {
+    keepManageItemEditorChanges();
   }
 });
 manageItemConfirmSubmit.addEventListener('click', async () => {
@@ -5186,22 +5272,29 @@ manageItemEditorForm.addEventListener('submit', async event => {
 });
 manageItemsModal.addEventListener('click', event => {
   if (event.target === manageItemsModal) {
-    if (!closeManageItemEditor()) return;
-    hideManageItemsModal();
+    requestCloseManageItemEditor(() => {
+      hideManageItemsModal();
+    });
   }
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
+  if (!manageItemUnsavedModal.hidden) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    keepManageItemEditorChanges();
+    return;
+  }
   if (!manageItemConfirmModal.hidden) {
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  manageItemConfirmModal.hidden = true;
-  return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    manageItemConfirmModal.hidden = true;
+    return;
   }
   if (manageItemInlineHost) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    closeManageItemEditor();
+    requestCloseManageItemEditor();
     return;
   }
   if (!manageItemsModal.hidden) {

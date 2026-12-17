@@ -1006,23 +1006,77 @@ html.modal-open .toast{
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.manage-item-status {
-  flex: 0 0 auto;
-  padding: 5px 9px;
+.manage-item-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   border: 1px solid rgba(255,255,255,.12);
-  border-radius: 20px;
-  color: rgba(255,255,255,.62);
-  font-size: 10px;
-  font-weight: 700;
+  border-radius: 11px;
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.68);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.manage-item-status.active {
-  border-color: rgba(113,155,178,.35);
-  background: rgba(113,155,178,.13);
-  color: #A8C9D8;
+.manage-item-edit:active {
+  background: rgba(255,255,255,.12);
+  color: #fff;
 }
-.manage-item-status.hidden {
-  background: rgba(255,255,255,.045);
+.manage-item-edit svg {
+  width: 16px;
+  height: 16px;
+}
+.manage-items-search {
+  position: relative;
+  flex: 0 0 auto;
+  margin: 0 0 14px;
+}
+.manage-items-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  width: 16px;
+  height: 16px;
+  color: rgba(255,255,255,.45);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.manage-items-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 40px 0 39px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 13px;
+  outline: none;
+  background: rgba(255,255,255,.055);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+}
+.manage-items-search input::placeholder {
   color: rgba(255,255,255,.42);
+}
+.manage-items-search input:focus {
+  border-color: var(--color-accent);
+}
+.manage-items-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: rgba(255,255,255,.55);
+  transform: translateY(-50%);
+}
+.manage-items-search-clear[hidden] {
+  display: none !important;
 }
 .manage-item-add {
   display: flex;
@@ -2331,6 +2385,25 @@ body.modal-open{
     <p class="manage-items-description">
       Manage your saved items across all categories.
     </p>
+        <div class="manage-items-search">
+      <i data-lucide="search" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="manageItemsSearch"
+        placeholder="Search items..."
+        autocomplete="off"
+        aria-label="Search saved items"
+      >
+      <button
+        type="button"
+        class="manage-items-search-clear"
+        id="manageItemsSearchClear"
+        aria-label="Clear search"
+        hidden
+      >
+        <i data-lucide="x"></i>
+      </button>
+    </div>
     <div class="manage-items-scroll">
       <section class="manage-items-group">
         <div class="manage-items-group-title">
@@ -3728,6 +3801,10 @@ const manageItemsDescription =
 let manageItemsActiveType = 'Income';
 const manageItemsClose =
   document.getElementById('manageItemsClose');
+const manageItemsSearch =
+  document.getElementById('manageItemsSearch');
+const manageItemsSearchClear =
+  document.getElementById('manageItemsSearchClear');
 const manageItemEditorModal =
   document.getElementById('manageItemEditorModal');
 const manageItemEditorForm =
@@ -4243,8 +4320,13 @@ function renderManageItems() {
       }
     });
     const uniqueRows = Array.from(rowsByName.values());
+    const matchingRows = searchQuery
+      ? uniqueRows.filter(item =>
+          item.name.toLocaleLowerCase().includes(searchQuery)
+        )
+      : uniqueRows;
     const sortedNames = sortEntryItems(
-      uniqueRows.map(item => item.name)
+      matchingRows.map(item => item.name)
     );
     const sortedRows = sortedNames
       .map(name => rowsByName.get(name.toLowerCase()))
@@ -4254,7 +4336,9 @@ function renderManageItems() {
     if (sortedRows.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'manage-items-empty';
-      empty.textContent = 'No items available';
+      empty.textContent = searchQuery
+        ? 'No matching items'
+        : 'No items available';
       list.appendChild(empty);
       return;
     }
@@ -4274,8 +4358,6 @@ function renderManageItems() {
         savedRecord?.id != null
           ? String(savedRecord.id)
           : '';
-      row.setAttribute('role', 'button');
-      row.setAttribute('tabindex', '0');
       const info = document.createElement('div');
       info.className = 'manage-item-info';
       const iconContainer = document.createElement('div');
@@ -4291,11 +4373,15 @@ function renderManageItems() {
       itemName.className = 'manage-item-name';
       itemName.textContent = name;
       info.append(iconContainer, itemName);
-      const status = document.createElement('span');
-      status.className =
-        `manage-item-status ${isActive ? 'active' : 'hidden'}`;
-      status.textContent = isActive ? 'Active' : 'Hidden';
-      row.append(info, status);
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.className = 'manage-item-edit';
+      editButton.dataset.manageItemEdit = 'true';
+      editButton.setAttribute('aria-label', `Edit ${name}`);
+      const editIcon = document.createElement('i');
+      editIcon.setAttribute('data-lucide', 'square-pen');
+      editButton.appendChild(editIcon);
+      row.append(info, editButton);
       list.appendChild(row);
     });
   });
@@ -4639,32 +4725,29 @@ entryModalClose.addEventListener('click', closeEntryModal);
 manageItemsClose.addEventListener('click', () => {
   manageItemsModal.hidden = true;
 });
+manageItemsSearch?.addEventListener('input', () => {
+  renderManageItems();
+});
+manageItemsSearchClear?.addEventListener('click', () => {
+  if (!manageItemsSearch) return;
+  manageItemsSearch.value = '';
+  renderManageItems();
+  manageItemsSearch.focus();
+});
 manageItemsModal.addEventListener('click', event => {
   const addButton = event.target.closest('[data-manage-add]');
   if (addButton) {
     openManageItemEditor(addButton.dataset.manageAdd);
     return;
   }
-  const row = event.target.closest(
+  const editButton = event.target.closest(
+    '[data-manage-item-edit]'
+  );
+  if (!editButton) return;
+  const row = editButton.closest(
     '.manage-item-row[data-manage-item-type]'
   );
   if (!row) return;
-  const record = entrySavedItemRecords.find(
-    item => String(item.id) === row.dataset.manageItemRecordId
-  ) || null;
-  openManageItemEditor(
-    row.dataset.manageItemType,
-    row.dataset.manageItemName,
-    record
-  );
-});
-manageItemsModal.addEventListener('keydown', event => {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
-  const row = event.target.closest(
-    '.manage-item-row[data-manage-item-type]'
-  );
-  if (!row) return;
-  event.preventDefault();
   const record = entrySavedItemRecords.find(
     item => String(item.id) === row.dataset.manageItemRecordId
   ) || null;

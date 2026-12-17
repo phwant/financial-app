@@ -4228,6 +4228,12 @@ function getEntryItemSourceName(type, item) {
   return null;
 }
 function renderManageItems() {
+  const searchQuery = String(
+    manageItemsSearch?.value || ''
+  ).trim().toLocaleLowerCase();
+  if (manageItemsSearchClear) {
+    manageItemsSearchClear.hidden = !searchQuery;
+  }
   const groups = [
     {
       type: 'Income',
@@ -4345,11 +4351,6 @@ function renderManageItems() {
     sortedRows.forEach(item => {
       const name = item.name;
       const savedRecord = item.record;
-      const isActive = savedRecord
-        ? savedRecord.is_active !== false
-        : !hiddenItems.has(
-            item.identityName.trim().toLowerCase()
-          );
       const row = document.createElement('div');
       row.className = 'manage-item-row';
       row.dataset.manageItemType = group.type;

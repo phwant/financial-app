@@ -1979,6 +1979,52 @@ body.modal-open{
 .copy-previous-month-list::-webkit-scrollbar {
   display: none;
 }
+.copy-previous-month-group {
+  padding-top: 15px;
+}
+.copy-previous-month-group-title {
+  margin: 0 0 9px;
+  color: rgba(213,255,154,.88);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.copy-previous-month-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 66px;
+  padding: 10px 2px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.copy-previous-month-item input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  accent-color: #B8E879;
+}
+.copy-previous-month-item .highlight-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+}
+.copy-previous-month-item .highlight-info {
+  min-width: 0;
+  flex: 1;
+}
+.copy-previous-month-item .highlight-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.copy-previous-month-item .highlight-type {
+  color: rgba(255,255,255,.48);
+}
+.copy-previous-month-item .highlight-amount {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
 .copy-previous-month-actions {
   display: flex;
   align-items: center;
@@ -3077,6 +3123,7 @@ async function fetchOverviewData() {
     }
     currentEntries = applyItemIdentity(currentResult.data);
     previousEntries = applyItemIdentity(previousResult.data);
+    updateCopyPreviousMonthButton();
     renderOverviewSummary(currentEntries);
     renderEntriesSummary(currentEntries, previousEntries);
     renderHighlights(currentEntries, previousEntries);
@@ -3640,7 +3687,171 @@ function renderEntries(entries) {
   empty.hidden = true;
   list.hidden = false;
   lucide.createIcons();
-}
+  }
+  const copyPreviousMonthWrap =
+    document.getElementById('copyPreviousMonthWrap');
+  const copyPreviousMonthBtn =
+    document.getElementById('copyPreviousMonthBtn');
+  const copyPreviousMonthModal =
+    document.getElementById('copyPreviousMonthModal');
+  const copyPreviousMonthPeriod =
+    document.getElementById('copyPreviousMonthPeriod');
+  const copyPreviousMonthSelectAll =
+    document.getElementById('copyPreviousMonthSelectAll');
+  const copyPreviousMonthList =
+    document.getElementById('copyPreviousMonthList');
+  const confirmCopyPreviousMonth =
+    document.getElementById('confirmCopyPreviousMonth');
+  let copyPreviousMonthEntries = [];
+  let selectedCopyPreviousMonthIds = new Set();
+  function updateCopyPreviousMonthButton() {
+    const hasCurrentEntries = currentEntries.length > 0;
+    const hasPreviousEntries = previousEntries.length > 0;
+    copyPreviousMonthWrap.hidden =
+      hasCurrentEntries || !hasPreviousEntries;
+  }
+  function formatCopyPreviousMonthAmount(value) {
+    return '฿' + Number(value || 0).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+  function updateCopyPreviousMonthSelection() {
+    const selectedCount = selectedCopyPreviousMonthIds.size;
+    const totalCount = copyPreviousMonthEntries.length;
+    confirmCopyPreviousMonth.textContent =
+      `Copy (${selectedCount})`;
+    confirmCopyPreviousMonth.disabled = selectedCount === 0;
+    copyPreviousMonthSelectAll.checked =
+      totalCount > 0 && selectedCount === totalCount;
+    copyPreviousMonthSelectAll.indeterminate =
+      selectedCount > 0 && selectedCount < totalCount;
+  }
+  function renderCopyPreviousMonthList() {
+    copyPreviousMonthList.replaceChildren();
+    const groups = {
+      income: [],
+      expense: [],
+      deduction: []
+    };
+    copyPreviousMonthEntries.forEach(entry => {
+      const type = String(entry.financial_type || '').toLowerCase();
+      if (groups[type]) {
+        groups[type].push(entry);
+      }
+    });
+    const groupLabels = {
+      income: 'Income',
+      expense: 'Expense',
+      deduction: 'Deduction'
+    };
+    Object.entries(groups).forEach(([type, entries]) => {
+      if (entries.length === 0) return;
+      entries.sort((a, b) =>
+        Number(b.amount || 0) - Number(a.amount || 0)
+      );
+      const group = document.createElement('section');
+      group.className = 'copy-previous-month-group';
+      const heading = document.createElement('h3');
+      heading.className = 'copy-previous-month-group-title';
+      heading.textContent = groupLabels[type];
+      group.appendChild(heading);
+      entries.forEach(entry => {
+        const row = document.createElement('label');
+        row.className = 'copy-previous-month-item';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked =
+          selectedCopyPreviousMonthIds.has(String(entry.id));
+        checkbox.addEventListener('change', () => {
+          const id = String(entry.id);
+          if (checkbox.checked) {
+            selectedCopyPreviousMonthIds.add(id);
+          } else {
+            selectedCopyPreviousMonthIds.delete(id);
+          }
+          updateCopyPreviousMonthSelection();
+        });
+        const icon = document.createElement('div');
+        icon.className = `highlight-icon ${type}`;
+        const iconElement = document.createElement('i');
+        iconElement.setAttribute(
+          'data-lucide',
+          entry.icon || 'circle-help'
+        );
+        icon.appendChild(iconElement);
+        const info = document.createElement('div');
+        info.className = 'highlight-info';
+        const name = document.createElement('div');
+        name.className = 'highlight-title';
+        const isOther = entry.title === 'อื่นๆ' && entry.note;
+        name.textContent = isOther ? entry.note : (entry.title || '');
+        const typeText = document.createElement('div');
+        typeText.className = 'highlight-type';
+        typeText.textContent =
+          groupLabels[type];
+        info.append(name, typeText);
+        const amount = document.createElement('div');
+        amount.className = 'highlight-amount';
+        amount.textContent =
+          formatCopyPreviousMonthAmount(entry.amount);
+        row.append(checkbox, icon, info, amount);
+        group.appendChild(row);
+      });
+      copyPreviousMonthList.appendChild(group);
+    });
+    lucide.createIcons();
+    updateCopyPreviousMonthSelection();
+  }
+  function openCopyPreviousMonthModal() {
+    if (currentEntries.length > 0 || previousEntries.length === 0) {
+      return;
+    }
+    copyPreviousMonthEntries = [...previousEntries];
+    selectedCopyPreviousMonthIds = new Set(
+      copyPreviousMonthEntries.map(entry => String(entry.id))
+    );
+    const previousMonth = new Date(
+      selected.getFullYear(),
+      selected.getMonth() - 1,
+      1
+    );
+    copyPreviousMonthPeriod.textContent =
+      `${months[previousMonth.getMonth()]} ${previousMonth.getFullYear()} → ` +
+      `${months[selected.getMonth()]} ${selected.getFullYear()}`;
+    renderCopyPreviousMonthList();
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
+    copyPreviousMonthModal.hidden = false;
+  }
+  function closeCopyPreviousMonthModal() {
+    copyPreviousMonthModal.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+  }
+  copyPreviousMonthBtn.addEventListener(
+    'click',
+    openCopyPreviousMonthModal
+  );
+  document.getElementById('closeCopyPreviousMonthModal')
+    .addEventListener('click', closeCopyPreviousMonthModal);
+  document.getElementById('cancelCopyPreviousMonth')
+    .addEventListener('click', closeCopyPreviousMonthModal);
+  copyPreviousMonthSelectAll.addEventListener('change', () => {
+    if (copyPreviousMonthSelectAll.checked) {
+      selectedCopyPreviousMonthIds = new Set(
+        copyPreviousMonthEntries.map(entry => String(entry.id))
+      );
+    } else {
+      selectedCopyPreviousMonthIds.clear();
+    }
+    renderCopyPreviousMonthList();
+  });
+  copyPreviousMonthModal.addEventListener('click', event => {
+    if (event.target === copyPreviousMonthModal) {
+      closeCopyPreviousMonthModal();
+    }
+  });
   const entriesSearch = document.getElementById('entriesSearch');
   const clearEntriesSearch = document.getElementById('clearEntriesSearch');
   entriesSearch.addEventListener('input', () => {

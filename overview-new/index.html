@@ -1837,7 +1837,7 @@ body.modal-open{
 }
 .copy-previous-month-wrap {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   width: 100%;
   margin: -5px 0 14px;
 }
@@ -1992,7 +1992,8 @@ body.modal-open{
   padding: 10px 2px;
   border-bottom: 1px solid rgba(255,255,255,.08);
 }
-.copy-previous-month-item input {
+.copy-previous-month-item input,
+.copy-previous-month-select-all input {
   appearance: none;
   -webkit-appearance: none;
   position: relative;
@@ -2000,6 +2001,7 @@ body.modal-open{
   height: 20px;
   flex: 0 0 20px;
   margin: 0;
+  padding: 0;
   border: 1px solid rgba(255,255,255,.22);
   border-radius: 50%;
   background: rgba(255,255,255,.035);
@@ -2010,24 +2012,47 @@ body.modal-open{
   background: #A5D64A;
   border-color: #A5D64A;
 }
-.copy-previous-month-item input::after {
+.copy-previous-month-select-all input:checked {
+  background: #0A84FF;
+  border-color: #0A84FF;
+}
+.copy-previous-month-item input::after,
+.copy-previous-month-select-all input::after {
   content: '';
   position: absolute;
   left: 6px;
-  top: 3px;
+  top: 2.5px;
   width: 5px;
-  height: 9px;
-  border: solid #24301B;
-  border-width: 0 2.5px 2.5px 0;
+  height: 10px;
+  border: solid #FFFFFF;
+  border-width: 0 2.3px 2.3px 0;
+  border-radius: 1px;
   transform: rotate(45deg) scale(.85);
   opacity: 0;
   transition: opacity .12s ease, transform .12s ease;
 }
-.copy-previous-month-item input:checked::after {
+.copy-previous-month-item input:checked::after,
+.copy-previous-month-select-all input:checked::after {
   opacity: 1;
   transform: rotate(45deg) scale(1);
 }
-.copy-previous-month-item input:focus-visible {
+.copy-previous-month-select-all input:indeterminate {
+  background: #0A84FF;
+  border-color: #0A84FF;
+}
+.copy-previous-month-select-all input:indeterminate::after {
+  left: 4px;
+  top: 8px;
+  width: 10px;
+  height: 0;
+  border: 0;
+  border-top: 2.3px solid #FFFFFF;
+  border-radius: 2px;
+  transform: none;
+  opacity: 1;
+}
+.copy-previous-month-item input:focus-visible,
+.copy-previous-month-select-all input:focus-visible {
   outline: 2px solid rgba(190,235,125,.55);
   outline-offset: 3px;
 }

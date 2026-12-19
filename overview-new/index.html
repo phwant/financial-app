@@ -1122,22 +1122,6 @@ html.modal-open .toast{
   width: 100%;
   min-width: 0;
   margin: 8px 0 14px;
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    height .26s cubic-bezier(.22,.61,.36,1),
-    margin .26s cubic-bezier(.22,.61,.36,1),
-    opacity .20s ease,
-    transform .26s cubic-bezier(.22,.61,.36,1);
-}
-.manage-item-inline-host.is-closing {
-  height: 0 !important;
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  opacity: 0;
-  transform: translateY(-7px);
-  overflow: hidden !important;
-  pointer-events: none;
 }
 .manage-item-inline-host .manage-item-editor-panel {
   width: 100%;
@@ -4418,7 +4402,6 @@ const manageItemEditorPanel =
 const manageItemEditorHome =
   manageItemEditorPanel.parentElement;
 let manageItemInlineHost = null;
-let manageItemEditorClosing = false;
 const manageItemEditorForm =
   document.getElementById('manageItemForm');
 const manageItemEditorTitle =
@@ -5160,58 +5143,29 @@ function hasUnsavedManageItemChanges() {
       manageItemEditorInitialState.expenseType
   );
 }
-function closeManageItemEditor(onComplete = null) {
-  if (!manageItemInlineHost) {
-    if (onComplete) onComplete();
-    return true;
-  }
-  if (manageItemEditorClosing) return false;
-  const host = manageItemInlineHost;
-  manageItemEditorClosing = true;
-  host.style.height = `${host.scrollHeight}px`;
-  host.style.overflow = 'hidden';
-  host.offsetHeight;
-  requestAnimationFrame(() => {
-    host.classList.add('is-closing');
-  });
-  let finished = false;
-  const finishClose = () => {
-    if (finished) return;
-    finished = true;
-    if (host === manageItemInlineHost) {
-      manageItemEditorHome.appendChild(
-        manageItemEditorPanel
-      );
-      host.remove();
-      manageItemInlineHost = null;
-      manageItemEditorModal.hidden = true;
-      manageItemEditorInitialState = null;
-    }
-    manageItemEditorClosing = false;
-    if (onComplete) onComplete();
-  };
-  host.addEventListener('transitionend', event => {
-    if (
-      event.target === host &&
-      event.propertyName === 'height'
-    ) {
-      finishClose();
-    }
-  });
-  setTimeout(finishClose, 320);
+function closeManageItemEditor() {
+  if (!manageItemInlineHost) return true;
+  manageItemEditorHome.appendChild(
+    manageItemEditorPanel
+  );
+  manageItemInlineHost.remove();
+  manageItemInlineHost = null;
+  manageItemEditorModal.hidden = true;
+  manageItemEditorInitialState = null;
   return true;
 }
 function requestCloseManageItemEditor(
   onDiscard = null,
   onKeep = null
 ) {
-  if (manageItemEditorClosing) return false;
   if (!manageItemInlineHost) {
+    closeManageItemEditor();
     if (onDiscard) onDiscard();
     return true;
   }
   if (!hasUnsavedManageItemChanges()) {
-    closeManageItemEditor(onDiscard);
+    closeManageItemEditor();
+    if (onDiscard) onDiscard();
     return true;
   }
   manageItemUnsavedDiscardAction = onDiscard;
@@ -5231,7 +5185,8 @@ function discardManageItemEditorChanges() {
   const action = manageItemUnsavedDiscardAction;
   manageItemUnsavedDiscardAction = null;
   manageItemUnsavedKeepAction = null;
-  closeManageItemEditor(action);
+  closeManageItemEditor();
+  if (action) action();
 }
 function getEntryExpenseTypeForMonth(item, dateValue) {
   const name = String(item || '').trim();

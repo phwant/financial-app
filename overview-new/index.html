@@ -3784,6 +3784,7 @@ function renderEntries(entries) {
     document.getElementById('confirmCopyPreviousMonth');
   let copyPreviousMonthEntries = [];
   let selectedCopyPreviousMonthIds = new Set();
+  let copyPreviousMonthSaving = false;
   function updateCopyPreviousMonthButton() {
     const hasCurrentEntries = currentEntries.length > 0;
     const hasPreviousEntries = previousEntries.length > 0;
@@ -3904,14 +3905,166 @@ function renderEntries(entries) {
     document.body.classList.add('modal-open');
     copyPreviousMonthModal.hidden = false;
   }
-  function closeCopyPreviousMonthModal() {
+  function closeCopyPreviousMonthModal(force = false) {
+    if (copyPreviousMonthSaving && !force) return;
     copyPreviousMonthModal.hidden = true;
     document.documentElement.classList.remove('modal-open');
     document.body.classList.remove('modal-open');
   }
+  function getCopyPreviousMonthExpenseType(entry, sourceMonth) {
+    if (entry.financial_type !== 'Expense') {
+      return null;
+    }
+    if (entry.title === 'อื่นๆ') {
+      return null;
+    }
+    const identityId = entry.item_identity_id;
+    if (identityId == null) {
+      throw new Error('Expense item identity not found');
+    }
+    const identity = entryItemIdentityRecords.find(item =>
+      String(item.id) === String(identityId)
+    );
+    if (!identity) {
+      throw new Error('Expense item identity not found');
+    }
+    const historyByMonth =
+      entryExpenseTypeHistoryByIdentity[String(identityId)] || {};
+    const historyMonths = Object.keys(historyByMonth)
+      .filter(month =>
+        month <= sourceMonth &&
+        ['FIXED', 'VARIABLE'].includes(historyByMonth[month])
+      )
+      .sort();
+    if (historyMonths.length > 0) {
+      return historyByMonth[
+        historyMonths[historyMonths.length - 1]
+      ];
+    }
+    const fallbackExpenseType =
+      identity.expense_type ||
+      entryDefaultExpenseTypes[identity.source_name || ''] ||
+      entryDefaultExpenseTypes[identity.current_name || ''] ||
+      entry.expense_type ||
+      '';
+    const normalizedType = String(fallbackExpenseType)
+      .trim()
+      .toUpperCase();
+    return ['FIXED', 'VARIABLE'].includes(normalizedType)
+      ? normalizedType
+      : null;
+  }
+  async function saveCopyPreviousMonthEntries() {
+    if (copyPreviousMonthSaving) return;
+    const selectedIds = selectedCopyPreviousMonthIds;
+    if (selectedIds.size === 0) return;
+    const selectedEntries = copyPreviousMonthEntries.filter(entry =>
+      selectedIds.has(String(entry.id))
+    );
+    if (selectedEntries.length !== selectedIds.size) {
+      showToast('Unable to identify selected entries');
+      return;
+    }
+    const targetYear = selected.getFullYear();
+    const targetMonthIndex = selected.getMonth();
+    const targetDate =
+      `${targetYear}-${String(targetMonthIndex + 1).padStart(2, '0')}-01`;
+    const nextMonthDate = new Date(
+      targetYear,
+      targetMonthIndex + 1,
+      1
+    );
+    const nextMonthDateString =
+      `${nextMonthDate.getFullYear()}-` +
+      `${String(nextMonthDate.getMonth() + 1).padStart(2, '0')}-01`;
+    const sourceMonthDate = new Date(
+      targetYear,
+      targetMonthIndex - 1,
+      1
+    );
+    const sourceMonth =
+      `${sourceMonthDate.getFullYear()}-` +
+      `${String(sourceMonthDate.getMonth() + 1).padStart(2, '0')}`;
+    const allowedTypes = ['Income', 'Expense', 'Deduction'];
+    let payloads;
+    try {
+      payloads = selectedEntries.map(entry => {
+        if (!allowedTypes.includes(entry.financial_type)) {
+          throw new Error('Invalid financial type');
+        }
+        if (
+          entry.item_identity_id == null ||
+          !Number.isFinite(Number(entry.amount)) ||
+          Number(entry.amount) <= 0
+        ) {
+          throw new Error('Invalid source entry data');
+        }
+        return {
+          entry_date: targetDate,
+          financial_type: entry.financial_type,
+          title: entry.title,
+          item_source_name: entry.item_source_name || null,
+          item_identity_id: entry.item_identity_id,
+          amount: Number(entry.amount),
+          icon: entry.icon || 'circle-help',
+          note: entry.note || null,
+          expense_type: getCopyPreviousMonthExpenseType(
+            entry,
+            sourceMonth
+          )
+        };
+      });
+    } catch (error) {
+      console.error('Prepare copied entries error:', error);
+      showToast('Unable to prepare entries for copying');
+      return;
+    }
+    copyPreviousMonthSaving = true;
+    confirmCopyPreviousMonth.disabled = true;
+    confirmCopyPreviousMonth.textContent = 'Copying...';
+    try {
+      const existingResult = await supabaseClient
+        .from('financial_entries')
+        .select('id')
+        .gte('entry_date', targetDate)
+        .lt('entry_date', nextMonthDateString)
+        .limit(1);
+      if (existingResult.error) {
+        throw existingResult.error;
+      }
+      if (existingResult.data?.length > 0) {
+        closeCopyPreviousMonthModal(true);
+        await fetchOverviewData();
+        showToast('This month already has entries');
+        return;
+      }
+      const insertResult = await supabaseClient
+        .from('financial_entries')
+        .insert(payloads);
+      if (insertResult.error) {
+        throw insertResult.error;
+      }
+      closeCopyPreviousMonthModal(true);
+      showToast('Entries copied successfully');
+      await fetchOverviewData();
+    } catch (error) {
+      console.error('Copy previous month error:', error);
+      showToast('Unable to copy entries');
+    } finally {
+      copyPreviousMonthSaving = false;
+      confirmCopyPreviousMonth.textContent =
+        `Copy (${selectedCopyPreviousMonthIds.size})`;
+      confirmCopyPreviousMonth.disabled =
+        selectedCopyPreviousMonthIds.size === 0;
+    }
+  }
   copyPreviousMonthBtn.addEventListener(
     'click',
     openCopyPreviousMonthModal
+  );
+  confirmCopyPreviousMonth.addEventListener(
+    'click',
+    saveCopyPreviousMonthEntries
   );
   document.getElementById('closeCopyPreviousMonthModal')
     .addEventListener('click', closeCopyPreviousMonthModal);

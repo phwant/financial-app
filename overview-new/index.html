@@ -1289,6 +1289,17 @@ html.modal-open .toast{
   background: rgba(155,203,67,.08);
   color: var(--color-accent);
 }
+.manage-item-editor-actions .manage-item-editor-toggle {
+  min-height: 46px;
+  height: 46px;
+  margin-top: 0;
+  border-radius: 15px;
+  font-size: 14px;
+}
+.manage-item-editor-actions .manage-item-editor-cancel[hidden],
+.manage-item-editor-actions .manage-item-editor-toggle[hidden] {
+  display: none !important;
+}
 .manage-items-empty {
   padding: 16px;
   color: rgba(255,255,255,.45);
@@ -1978,7 +1989,7 @@ body.modal-open{
 }
 .copy-previous-month-group-title {
   margin: 0 0 9px;
-  color: rgba(213,255,154,.88);
+  color: rgba(255,255,255,.78);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .5px;
@@ -2021,11 +2032,11 @@ body.modal-open{
   content: '';
   position: absolute;
   left: 6px;
-  top: 2.5px;
-  width: 5px;
-  height: 10px;
+  top: 3px;
+  width: 4px;
+  height: 8px;
   border: solid #FFFFFF;
-  border-width: 0 2.3px 2.3px 0;
+  border-width: 0 2px 2px 0;
   border-radius: 1px;
   transform: rotate(45deg) scale(.85);
   opacity: 0;
@@ -2914,22 +2925,14 @@ body.modal-open{
             </button>
           </div>
         </div>
-        <div class="manage-item-editor-actions">
-          <button
-            type="button"
-            class="manage-item-editor-cancel"
-            id="manageItemEditorCancel"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="manage-item-editor-save"
-            id="manageItemEditorSave"
-          >
-            Save Item
-          </button>
-        </div>
+      <div class="manage-item-editor-actions">
+        <button
+          type="button"
+          class="manage-item-editor-cancel"
+          id="manageItemEditorCancel"
+        >
+          Cancel
+        </button>
         <button
           type="button"
           class="manage-item-editor-toggle"
@@ -2938,6 +2941,14 @@ body.modal-open{
         >
           Delete Item
         </button>
+        <button
+          type="submit"
+          class="manage-item-editor-save"
+          id="manageItemEditorSave"
+        >
+          Save Item
+        </button>
+      </div>
       </form>
     </div>
   </div>
@@ -4425,6 +4436,7 @@ const manageItemExpenseTypeSection =
   document.getElementById('manageItemExpenseTypeSection');
 let manageItemEditorType = '';
 let manageItemEditorRecordId = null;
+let manageItemEditorIsEditing = false;
 let manageItemEditorIcon = '';
 let manageItemEditorExpenseType = '';
 let manageItemEditorInitialState = null;
@@ -5037,6 +5049,7 @@ function openManageItemEditor(
   manageItemInlineHost = host;
   manageItemEditorType = type;
   manageItemEditorRecordId = record?.id || null;
+  manageItemEditorIsEditing = !!itemName;
   manageItemEditorSourceName =
     record?.source_name ||
     getLegacyBuiltInSourceName(record) ||
@@ -5047,11 +5060,16 @@ function openManageItemEditor(
         name.trim().toLowerCase() ===
         itemName.trim().toLowerCase()
     );
-    manageItemEditorSourceName = builtInName || null;
+  manageItemEditorSourceName = builtInName || null;
   }
-  manageItemEditorTitle.textContent = record
+  manageItemEditorTitle.textContent =
+  manageItemEditorIsEditing
     ? 'Edit Item'
     : `Add ${type} Item`;
+  manageItemEditorCancel.hidden =
+    manageItemEditorIsEditing;
+  manageItemEditorToggle.hidden =
+    !manageItemEditorIsEditing;
   manageItemEditorName.value = itemName;
   manageItemEditorIcon = record
     ? (record.icon || 'wallet')
@@ -5076,7 +5094,10 @@ function openManageItemEditor(
     !manageItemEditorName.value.trim() ||
     !manageItemEditorIcon ||
     !manageItemIconPreview.querySelector('svg');
-  manageItemEditorSave.textContent = 'Save Item';
+  manageItemEditorSave.textContent =
+  manageItemEditorIsEditing
+    ? 'Save Changes'
+    : 'Save Item';
   manageItemEditorModal.hidden = true;
   manageItemEditorInitialState = {
     name: manageItemEditorName.value.trim(),
@@ -5084,6 +5105,25 @@ function openManageItemEditor(
     expenseType: manageItemEditorExpenseType
   };
   lucide.createIcons();
+  requestAnimationFrame(() => {
+  if (!manageItemInlineHost) return;
+  const scrollContainer =
+    manageItemInlineHost.closest('.manage-items-scroll');
+  if (!scrollContainer) return;
+  const hostRect =
+    manageItemInlineHost.getBoundingClientRect();
+  const containerRect =
+    scrollContainer.getBoundingClientRect();
+  const targetTop =
+    scrollContainer.scrollTop +
+    hostRect.top -
+    containerRect.top -
+    12;
+  scrollContainer.scrollTo({
+    top: Math.max(0, targetTop),
+    behavior: 'smooth'
+  });
+  });
 }
 function hasUnsavedManageItemChanges() {
   if (!manageItemEditorInitialState) return false;
@@ -5764,7 +5804,7 @@ manageItemEditorForm.addEventListener('submit', async event => {
       updateEntryItemPicker();
       await fetchOverviewData();
       showToast(
-        currentRecord
+        manageItemEditorIsEditing
           ? 'Item updated successfully'
           : 'Item added successfully'
       );
@@ -5779,7 +5819,10 @@ manageItemEditorForm.addEventListener('submit', async event => {
     manageItemSaveInProgress = false;
     manageItemEditorSave.disabled =
       !manageItemEditorName.value.trim();
-    manageItemEditorSave.textContent = 'Save Item';
+    manageItemEditorSave.textContent =
+    manageItemEditorIsEditing
+      ? 'Save Changes'
+      : 'Save Item';
   }
 });
 manageItemsModal.addEventListener('click', event => {

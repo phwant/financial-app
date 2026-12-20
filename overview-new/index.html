@@ -4177,6 +4177,8 @@ entriesFilterClear.addEventListener('click', () => {
     maxAmount: ''
   };
   draftEntriesFilters = { ...appliedEntriesFilters };
+  entriesMinAmount.value = '';
+  entriesMaxAmount.value = '';
   updateEntriesSortLabel();
   updateEntriesFilterUI();
   renderEntries(currentEntries);
@@ -4507,8 +4509,6 @@ const entriesSortPicker = document.getElementById('entriesSortPicker');
 entriesSortPicker.addEventListener('change', () => {
   appliedEntriesFilters.sort = entriesSortPicker.value;
   draftEntriesFilters = { ...appliedEntriesFilters };
-    entriesMinAmount.value = '';
-    entriesMaxAmount.value = '';
   updateEntriesSortLabel();
   renderEntries(currentEntries);
 });

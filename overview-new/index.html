@@ -4144,6 +4144,22 @@ entriesFilterModal.addEventListener('click', event => {
     updateEntriesFilterUI();
   }
 });
+function formatEntriesAmountOnBlur(input, filterKey) {
+  const value = input.value.trim();
+  if (value === '') {
+    draftEntriesFilters[filterKey] = '';
+    return;
+  }
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) {
+    return;
+  }
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) {
+    return;
+  }
+  input.value = amount.toFixed(2);
+  draftEntriesFilters[filterKey] = input.value;
+}
 entriesMinAmount.addEventListener('input', () => {
   draftEntriesFilters.minAmount = entriesMinAmount.value;
   updateEntriesFilterUI();
@@ -4151,6 +4167,12 @@ entriesMinAmount.addEventListener('input', () => {
 entriesMaxAmount.addEventListener('input', () => {
   draftEntriesFilters.maxAmount = entriesMaxAmount.value;
   updateEntriesFilterUI();
+});
+entriesMinAmount.addEventListener('blur', () => {
+  formatEntriesAmountOnBlur(entriesMinAmount, 'minAmount');
+});
+entriesMaxAmount.addEventListener('blur', () => {
+  formatEntriesAmountOnBlur(entriesMaxAmount, 'maxAmount');
 });
 entriesFilterApply.addEventListener('click', () => {
   const min = draftEntriesFilters.minAmount;

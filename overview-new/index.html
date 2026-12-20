@@ -2673,7 +2673,7 @@ body.modal-open{
             aria-label="Edit entries"
             title="Edit entries"
           >
-            <i data-lucide="square-pen" aria-hidden="true"></i>
+            <i data-lucide="text-pen" aria-hidden="true"></i>
           </button>
         </div>
         <label class="entries-sort-button">
@@ -3349,21 +3349,25 @@ function renderPeriod() {
   yearPicker.value = String(selected.getFullYear());
 }
 document.getElementById('prevMonth').addEventListener('click', () => {
+  selectedEntryIds.clear();
   selected.setMonth(selected.getMonth() - 1);
   renderPeriod();
   fetchOverviewData();
 });
 document.getElementById('nextMonth').addEventListener('click', () => {
+  selectedEntryIds.clear();
   selected.setMonth(selected.getMonth() + 1);
   renderPeriod();
   fetchOverviewData();
 });
 monthPicker.addEventListener('change', () => {
+  selectedEntryIds.clear();
   selected.setMonth(Number(monthPicker.value));
   renderPeriod();
   fetchOverviewData();
 });
 yearPicker.addEventListener('change', () => {
+  selectedEntryIds.clear();
   selected.setFullYear(Number(yearPicker.value));
   renderPeriod();
   fetchOverviewData();

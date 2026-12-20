@@ -6796,6 +6796,10 @@ const itemSourceName =
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
+  if (!bulkDeleteConfirmModal.hidden) {
+    closeBulkDeleteConfirm();
+    return;
+  }
   if (!deleteConfirmModal.hidden) {
     deleteConfirmModal.hidden = true;
     return;

@@ -4450,6 +4450,34 @@ function renderEntries(entries) {
   renderEntriesSummary(currentEntries, previousEntries);
   renderEntries(currentEntries);
   });
+function resetEntriesAfterSelectionMode() {
+  entriesSelectionMode = false;
+  selectedEntryIds.clear();
+  entriesSearch.value = '';
+  clearEntriesSearch.hidden = true;
+  activeEntriesCategory = 'all';
+  entriesCategories
+    .querySelectorAll('.entries-category')
+    .forEach(button => {
+      const isActive = button.dataset.category === 'all';
+      button.classList.toggle('active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+  appliedEntriesFilters = {
+    expenseType: 'all',
+    minAmount: '',
+    maxAmount: '',
+    sort: 'highest'
+  };
+  draftEntriesFilters = { ...appliedEntriesFilters };
+  entriesMinAmount.value = '';
+  entriesMaxAmount.value = '';
+  document.getElementById('expenseTypeFilterSection').hidden = false;
+  updateEntriesSortLabel();
+  updateEntriesFilterUI();
+  renderEntriesSummary(currentEntries, previousEntries);
+  renderEntries(currentEntries);
+}
 entriesFilterModal.addEventListener('click', event => {
   const expenseButton = event.target.closest('[data-expense-type]');
   if (expenseButton) {
@@ -5976,11 +6004,10 @@ entriesEditButton.addEventListener('click', () => {
   selectedEntryIds.clear();
   renderEntries(currentEntries);
 });
+
 entriesBulkDone.addEventListener('click', () => {
   if (bulkDeleteInProgress) return;
-  entriesSelectionMode = false;
-  selectedEntryIds.clear();
-  renderEntries(currentEntries);
+  resetEntriesAfterSelectionMode();
 });
 entriesSelectAll.addEventListener('change', () => {
   if (!entriesSelectionMode) return;
@@ -6549,8 +6576,7 @@ bulkDeleteConfirmSubmit.addEventListener('click', async () => {
     .map(entry => entry.id);
   if (targetEntryIds.length === 0) {
     bulkDeleteConfirmModal.hidden = true;
-    selectedEntryIds.clear();
-    renderEntries(currentEntries);
+    resetEntriesAfterSelectionMode();
     return;
   }
   bulkDeleteInProgress = true;
@@ -6571,9 +6597,8 @@ bulkDeleteConfirmSubmit.addEventListener('click', async () => {
       (result.data || []).map(item => String(item.id))
     );
     bulkDeleteConfirmModal.hidden = true;
-    entriesSelectionMode = false;
-    selectedEntryIds.clear();
     await fetchOverviewData();
+    resetEntriesAfterSelectionMode();
     if (deletedIds.size === targetEntryIds.length) {
       showToast(
         `${deletedIds.size} entries deleted successfully`

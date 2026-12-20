@@ -4515,24 +4515,7 @@ entriesFilterApply.addEventListener('click', () => {
     showToast('Minimum amount cannot exceed maximum');
     return;
   }
-entriesFilterApply.addEventListener('click', () => {
-  const min = draftEntriesFilters.minAmount;
-  const max = draftEntriesFilters.maxAmount;
-  if (
-    min !== '' &&
-    max !== '' &&
-    Number(min) > Number(max)
-  ) {
-    showToast('Minimum amount cannot exceed maximum');
-    return;
-  }
   selectedEntryIds.clear();
-  appliedEntriesFilters = { ...draftEntriesFilters };
-  updateEntriesSortLabel();
-  updateEntriesFilterUI();
-  renderEntries(currentEntries);
-  closeEntriesFilter();
-});
   appliedEntriesFilters = { ...draftEntriesFilters };
   updateEntriesSortLabel();
   updateEntriesFilterUI();

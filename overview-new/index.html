@@ -2156,22 +2156,33 @@ body.modal-open{
   font-size: 15px;
   font-weight: 800;
 }
-.entries-header-actions {
+.entries-heading-group {
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex: 0 0 auto;
+  gap: 8px;
+  min-width: 0;
 }
 .entries-edit-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
   color: #A5D64A;
-  padding: 7px 2px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 750;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.entries-edit-button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
+.entries-edit-button:active {
+  background: rgba(165, 214, 74, 0.12);
 }
 .entries-edit-button[hidden] {
   display: none !important;
@@ -2653,27 +2664,29 @@ body.modal-open{
           </button>
         </div>
         <div class="entries-list-header">
+        <div class="entries-heading-group">
           <h3>Entries</h3>
-          <div class="entries-header-actions">
-            <button
-              type="button"
-              class="entries-edit-button"
-              id="entriesEditButton"
-            >
-              Edit
-            </button>
-            <label class="entries-sort-button">
-              <span id="entriesSortLabel">Highest Amount</span>
-              <i data-lucide="arrow-up-down"></i>
-              <select id="entriesSortPicker" aria-label="Sort entries">
-                <option value="highest">Highest Amount</option>
-                <option value="lowest">Lowest Amount</option>
-                <option value="latest">Latest First</option>
-                <option value="oldest">Oldest First</option>
-              </select>
-            </label>
-          </div>
+          <button
+            type="button"
+            class="entries-edit-button"
+            id="entriesEditButton"
+            aria-label="Edit entries"
+            title="Edit entries"
+          >
+            <i data-lucide="square-pen" aria-hidden="true"></i>
+          </button>
         </div>
+        <label class="entries-sort-button">
+          <span id="entriesSortLabel">Highest Amount</span>
+          <i data-lucide="arrow-up-down"></i>
+          <select id="entriesSortPicker" aria-label="Sort entries">
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+            <option value="latest">Latest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </label>
+      </div>
         <div class="entries-bulk-toolbar" id="entriesBulkToolbar" hidden>
           <label class="entries-bulk-select-all">
             <input
@@ -3981,14 +3994,6 @@ function renderEntries(entries) {
       ? dateB - dateA
       : dateA - dateB;
   });
-  const visibleIds = new Set(
-    visibleEntries.map(item => String(item.id))
-  );
-  selectedEntryIds.forEach(id => {
-    if (!visibleIds.has(id)) {
-      selectedEntryIds.delete(id);
-    }
-  });
   updateEntriesBulkUI(visibleEntries);
   list.replaceChildren();
   if (visibleEntries.length === 0) {
@@ -4399,11 +4404,13 @@ function renderEntries(entries) {
   });
   const entriesSearch = document.getElementById('entriesSearch');
   const clearEntriesSearch = document.getElementById('clearEntriesSearch');
-  entriesSearch.addEventListener('input', () => {
+    entriesSearch.addEventListener('input', () => {
+    selectedEntryIds.clear();
     clearEntriesSearch.hidden = !entriesSearch.value;
     renderEntries(currentEntries);
   });
   clearEntriesSearch.addEventListener('click', () => {
+    selectedEntryIds.clear();
     entriesSearch.value = '';
     clearEntriesSearch.hidden = true;
     renderEntries(currentEntries);
@@ -4508,6 +4515,24 @@ entriesFilterApply.addEventListener('click', () => {
     showToast('Minimum amount cannot exceed maximum');
     return;
   }
+entriesFilterApply.addEventListener('click', () => {
+  const min = draftEntriesFilters.minAmount;
+  const max = draftEntriesFilters.maxAmount;
+  if (
+    min !== '' &&
+    max !== '' &&
+    Number(min) > Number(max)
+  ) {
+    showToast('Minimum amount cannot exceed maximum');
+    return;
+  }
+  selectedEntryIds.clear();
+  appliedEntriesFilters = { ...draftEntriesFilters };
+  updateEntriesSortLabel();
+  updateEntriesFilterUI();
+  renderEntries(currentEntries);
+  closeEntriesFilter();
+});
   appliedEntriesFilters = { ...draftEntriesFilters };
   updateEntriesSortLabel();
   updateEntriesFilterUI();
@@ -4515,6 +4540,7 @@ entriesFilterApply.addEventListener('click', () => {
   closeEntriesFilter();
 });
 entriesFilterClear.addEventListener('click', () => {
+  selectedEntryIds.clear();
   appliedEntriesFilters = {
     ...appliedEntriesFilters,
     expenseType: 'all',

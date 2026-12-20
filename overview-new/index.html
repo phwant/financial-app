@@ -4731,7 +4731,8 @@ function getEntryEffectiveExpenseType(entry) {
   }
   return getEntryExpenseTypeForMonth(
     title,
-    entry.entry_date
+    entry.entry_date,
+    false
   );
 }
 let entryItemsLoaded = false;
@@ -5351,7 +5352,11 @@ function discardManageItemEditorChanges() {
   closeManageItemEditor();
   if (action) action();
 }
-function getEntryExpenseTypeForMonth(item, dateValue) {
+function getEntryExpenseTypeForMonth(
+  item,
+  dateValue,
+  includeCurrentFallback = true
+) {
   const name = String(item || '').trim();
   const month = String(dateValue || '').slice(0, 7);
   if (!name || !month) return '';
@@ -5418,10 +5423,17 @@ function getEntryExpenseTypeForMonth(item, dateValue) {
       historyMonths[historyMonths.length - 1]
     ];
   }
+  if (includeCurrentFallback) {
+    return (
+      savedRecord?.expense_type ||
+      entryCustomExpenseTypes[`Expense::${name}`] ||
+      identity?.expense_type ||
+      entryDefaultExpenseTypes[sourceName || ''] ||
+      entryDefaultExpenseTypes[name] ||
+      ''
+    );
+  }
   return (
-    savedRecord?.expense_type ||
-    entryCustomExpenseTypes[`Expense::${name}`] ||
-    identity?.expense_type ||
     entryDefaultExpenseTypes[sourceName || ''] ||
     entryDefaultExpenseTypes[name] ||
     ''

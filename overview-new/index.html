@@ -4144,10 +4144,21 @@ entriesFilterModal.addEventListener('click', event => {
     updateEntriesFilterUI();
   }
 });
+const entriesAmountFormatter = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+function formatEntriesAmountDisplay(value) {
+  if (value === '') return '';
+  const amount = Number(String(value).replace(/,/g, ''));
+  if (!Number.isFinite(amount)) return value;
+  return entriesAmountFormatter.format(amount);
+}
 function formatEntriesAmountOnBlur(input, filterKey) {
-  const value = input.value.trim();
+  const value = input.value.trim().replace(/,/g, '');
   if (value === '') {
     draftEntriesFilters[filterKey] = '';
+    input.value = '';
     return;
   }
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) {
@@ -4157,9 +4168,18 @@ function formatEntriesAmountOnBlur(input, filterKey) {
   if (!Number.isFinite(amount)) {
     return;
   }
-  input.value = amount.toFixed(2);
-  draftEntriesFilters[filterKey] = input.value;
+  const normalizedValue = amount.toFixed(2);
+  draftEntriesFilters[filterKey] = normalizedValue;
+  input.value = formatEntriesAmountDisplay(normalizedValue);
 }
+entriesMinAmount.addEventListener('focus', () => {
+  entriesMinAmount.value = entriesMinAmount.value.replace(/,/g, '');
+  draftEntriesFilters.minAmount = entriesMinAmount.value;
+});
+entriesMaxAmount.addEventListener('focus', () => {
+  entriesMaxAmount.value = entriesMaxAmount.value.replace(/,/g, '');
+  draftEntriesFilters.maxAmount = entriesMaxAmount.value;
+});
 entriesMinAmount.addEventListener('input', () => {
   draftEntriesFilters.minAmount = entriesMinAmount.value;
   updateEntriesFilterUI();
@@ -4522,8 +4542,10 @@ function openEntriesFilter() {
   document.documentElement.classList.add('modal-open');
   document.body.classList.add('modal-open');
   draftEntriesFilters = { ...appliedEntriesFilters };
-  entriesMinAmount.value = draftEntriesFilters.minAmount;
-  entriesMaxAmount.value = draftEntriesFilters.maxAmount;
+  entriesMinAmount.value =
+    formatEntriesAmountDisplay(draftEntriesFilters.minAmount);
+  entriesMaxAmount.value =
+    formatEntriesAmountDisplay(draftEntriesFilters.maxAmount);
   updateEntriesFilterUI();
   entriesFilterModal.hidden = false;
 }

@@ -2590,11 +2590,11 @@ body.modal-open{
       <div class="entries-filter-amount">
         <label>
           Minimum
-          <input type="number" id="entriesMinAmount" placeholder="0.00" inputmode="decimal">
+          <input type="text" id="entriesMinAmount" placeholder="0.00" inputmode="decimal">
         </label>
         <label>
           Maximum
-          <input type="number" id="entriesMaxAmount" placeholder="No limit" inputmode="decimal">
+          <input type="text" id="entriesMaxAmount" placeholder="No limit" inputmode="decimal">
         </label>
       </div>
     </section>
@@ -3572,8 +3572,6 @@ function updateEntriesFilterUI() {
       button.dataset.expenseType === draftEntriesFilters.expenseType
     );
   });
-  entriesMinAmount.value = draftEntriesFilters.minAmount;
-  entriesMaxAmount.value = draftEntriesFilters.maxAmount;
   const hasActiveFilterConditions =
     appliedEntriesFilters.expenseType !== 'all' ||
     appliedEntriesFilters.minAmount !== '' ||
@@ -4500,6 +4498,8 @@ function openEntriesFilter() {
   document.documentElement.classList.add('modal-open');
   document.body.classList.add('modal-open');
   draftEntriesFilters = { ...appliedEntriesFilters };
+  entriesMinAmount.value = draftEntriesFilters.minAmount;
+  entriesMaxAmount.value = draftEntriesFilters.maxAmount;
   updateEntriesFilterUI();
   entriesFilterModal.hidden = false;
 }
@@ -4507,6 +4507,8 @@ const entriesSortPicker = document.getElementById('entriesSortPicker');
 entriesSortPicker.addEventListener('change', () => {
   appliedEntriesFilters.sort = entriesSortPicker.value;
   draftEntriesFilters = { ...appliedEntriesFilters };
+    entriesMinAmount.value = '';
+    entriesMaxAmount.value = '';
   updateEntriesSortLabel();
   renderEntries(currentEntries);
 });

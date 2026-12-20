@@ -3915,9 +3915,6 @@ function renderEntries(entries) {
     if (entry.financial_type !== 'Expense') {
       return null;
     }
-    if (entry.title === 'อื่นๆ') {
-      return null;
-    }
     const identityId = entry.item_identity_id;
     if (identityId == null) {
       throw new Error('Expense item identity not found');
@@ -3928,31 +3925,41 @@ function renderEntries(entries) {
     if (!identity) {
       throw new Error('Expense item identity not found');
     }
+    const identityNames = [
+      entry.title,
+      entry.item_source_name,
+      identity.source_name,
+      identity.current_name
+    ].map(name => String(name || '').trim());
+    if (identityNames.includes('อื่นๆ')) {
+      return null;
+    }
     const historyByMonth =
       entryExpenseTypeHistoryByIdentity[String(identityId)] || {};
     const historyMonths = Object.keys(historyByMonth)
       .filter(month =>
         month <= sourceMonth &&
-        ['FIXED', 'VARIABLE'].includes(historyByMonth[month])
+        ['FIXED', 'VARIABLE'].includes(
+          String(historyByMonth[month]).trim().toUpperCase()
+        )
       )
       .sort();
     if (historyMonths.length > 0) {
-      return historyByMonth[
-        historyMonths[historyMonths.length - 1]
-      ];
+      const latestType = String(
+        historyByMonth[historyMonths[historyMonths.length - 1]]
+      ).trim().toUpperCase();
+      return latestType;
     }
-    const fallbackExpenseType =
-      identity.expense_type ||
-      entryDefaultExpenseTypes[identity.source_name || ''] ||
-      entryDefaultExpenseTypes[identity.current_name || ''] ||
-      entry.expense_type ||
-      '';
-    const normalizedType = String(fallbackExpenseType)
+    const sourceName = String(identity.source_name || '').trim();
+    const defaultExpenseType =
+      entryDefaultExpenseTypes[sourceName] || '';
+    const normalizedType = String(defaultExpenseType)
       .trim()
       .toUpperCase();
-    return ['FIXED', 'VARIABLE'].includes(normalizedType)
-      ? normalizedType
-      : null;
+    if (['FIXED', 'VARIABLE'].includes(normalizedType)) {
+      return normalizedType;
+    }
+    return null;
   }
   async function saveCopyPreviousMonthEntries() {
     if (copyPreviousMonthSaving) return;

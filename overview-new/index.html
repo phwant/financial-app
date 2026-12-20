@@ -4719,17 +4719,20 @@ const entryDefaultExpenseTypes = {
   'AIS Bill': 'VARIABLE'
 };
 function getEntryEffectiveExpenseType(entry) {
-  const databaseType = String(
-    entry?.expense_type || ''
-  ).trim().toUpperCase();
   if (
-    databaseType === 'FIXED' ||
-    databaseType === 'VARIABLE'
+    !entry ||
+    entry.financial_type !== 'Expense'
   ) {
-    return databaseType;
+    return '';
   }
-  const title = String(entry?.title || '').trim();
-  return entryDefaultExpenseTypes[title] || '';
+  const title = String(entry.title || '').trim();
+  if (!title || title === 'อื่นๆ') {
+    return '';
+  }
+  return getEntryExpenseTypeForMonth(
+    title,
+    entry.entry_date
+  );
 }
 let entryItemsLoaded = false;
 let entryItemsLoading = null;

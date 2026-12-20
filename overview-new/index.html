@@ -2156,6 +2156,173 @@ body.modal-open{
   font-size: 15px;
   font-weight: 800;
 }
+.entries-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.entries-edit-button {
+  border: 0;
+  background: transparent;
+  color: #A5D64A;
+  padding: 7px 2px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.entries-edit-button[hidden] {
+  display: none !important;
+}
+.entries-bulk-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 48px;
+  margin: -2px 0 12px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+}
+.entries-bulk-toolbar[hidden] {
+  display: none !important;
+}
+.entries-bulk-select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.entries-bulk-select-all input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: rgba(255,255,255,.035);
+  cursor: pointer;
+}
+.entries-bulk-select-all input:checked,
+.entries-bulk-select-all input:indeterminate {
+  background: #0A84FF;
+  border-color: #0A84FF;
+}
+.entries-bulk-select-all input::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 3px;
+  height: 7px;
+  border: solid #FFFFFF;
+  border-width: 0 1.8px 1.8px 0;
+  border-radius: 1px;
+  transform: rotate(45deg) scale(.85);
+  opacity: 0;
+}
+.entries-bulk-select-all input:checked::after {
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
+}
+.entries-bulk-select-all input:indeterminate::after {
+  left: 4px;
+  top: 8px;
+  width: 10px;
+  height: 0;
+  border: 0;
+  border-top: 2.3px solid #FFFFFF;
+  border-radius: 2px;
+  transform: none;
+  opacity: 1;
+}
+.entries-selected-count {
+  color: rgba(255,255,255,.55);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.entries-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+.entries-bulk-actions button {
+  min-height: 34px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.entries-bulk-delete {
+  border: 1px solid rgba(255,110,110,.25);
+  background: rgba(217,92,92,.14);
+  color: #FF9292;
+}
+.entries-bulk-delete:disabled {
+  opacity: .35;
+  cursor: default;
+}
+.entries-bulk-done {
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.07);
+  color: rgba(255,255,255,.85);
+}
+.entries-list .highlight-card.is-selectable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.entry-select-indicator {
+  display: none;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: rgba(255,255,255,.035);
+}
+.entries-list .highlight-card.is-selectable .entry-select-indicator {
+  display: block;
+}
+.entries-list .highlight-card.is-selected .entry-select-indicator {
+  background: #A5D64A;
+  border-color: #A5D64A;
+}
+.entry-select-indicator::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 3px;
+  height: 7px;
+  border: solid #FFFFFF;
+  border-width: 0 1.8px 1.8px 0;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.entries-list .highlight-card.is-selected .entry-select-indicator::after {
+  opacity: 1;
+}
+.entries-list .highlight-card.is-selected {
+  border-color: rgba(165,214,74,.45);
+  background: rgba(165,214,74,.075);
+}
 .entries-sort-button {
   position: relative;
   display: flex;
@@ -2487,16 +2654,57 @@ body.modal-open{
         </div>
         <div class="entries-list-header">
           <h3>Entries</h3>
-         <label class="entries-sort-button">
-          <span id="entriesSortLabel">Highest Amount</span>
-          <i data-lucide="arrow-up-down"></i>
-          <select id="entriesSortPicker" aria-label="Sort entries">
-            <option value="highest">Highest Amount</option>
-            <option value="lowest">Lowest Amount</option>
-            <option value="latest">Latest First</option>
-            <option value="oldest">Oldest First</option>
-          </select>
-        </label>
+          <div class="entries-header-actions">
+            <button
+              type="button"
+              class="entries-edit-button"
+              id="entriesEditButton"
+            >
+              Edit
+            </button>
+            <label class="entries-sort-button">
+              <span id="entriesSortLabel">Highest Amount</span>
+              <i data-lucide="arrow-up-down"></i>
+              <select id="entriesSortPicker" aria-label="Sort entries">
+                <option value="highest">Highest Amount</option>
+                <option value="lowest">Lowest Amount</option>
+                <option value="latest">Latest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="entries-bulk-toolbar" id="entriesBulkToolbar" hidden>
+          <label class="entries-bulk-select-all">
+            <input
+              type="checkbox"
+              id="entriesSelectAll"
+            />
+            <span>Select All</span>
+          </label>
+          <span
+            class="entries-selected-count"
+            id="entriesSelectedCount"
+          >
+            0 selected
+          </span>
+          <div class="entries-bulk-actions">
+            <button
+              type="button"
+              class="entries-bulk-delete"
+              id="entriesBulkDelete"
+              disabled
+            >
+              Delete (0)
+            </button>
+            <button
+              type="button"
+              class="entries-bulk-done"
+              id="entriesBulkDone"
+            >
+              Done
+            </button>
+          </div>
         </div>
         <div id="entriesList" class="entries-list"></div>
           <div id="entriesEmpty" class="entries-empty" hidden>
@@ -2989,6 +3197,31 @@ body.modal-open{
     </div>
   </div>
 </div>
+<div class="delete-confirm-modal" id="bulkDeleteConfirmModal" hidden>
+  <div class="delete-confirm-panel">
+    <h3 id="bulkDeleteConfirmTitle">Delete Entries?</h3>
+    <p id="bulkDeleteConfirmMessage">
+      The selected entries will be permanently deleted.
+      This action cannot be undone.
+    </p>
+    <div class="delete-confirm-actions">
+      <button
+        type="button"
+        class="delete-confirm-cancel"
+        id="bulkDeleteConfirmCancel"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="delete-confirm-submit"
+        id="bulkDeleteConfirmSubmit"
+      >
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
 <div class="delete-confirm-modal" id="manageItemConfirmModal" hidden>
   <div class="delete-confirm-panel">
     <h3 id="manageItemConfirmTitle">Delete Item?</h3>
@@ -3135,6 +3368,9 @@ function showToast(message) {
 let fetchRequestId = 0;
 let currentEntries = [];
 let previousEntries = [];
+let entriesSelectionMode = false;
+let selectedEntryIds = new Set();
+let bulkDeleteInProgress = false;
 let expenseDonutChart = null;
 function setOverviewLoadingState() {
   const summary = document.getElementById('overviewSummary');
@@ -3593,6 +3829,43 @@ function updateEntriesSortLabel() {
   document.getElementById('entriesSortPicker').value =
     appliedEntriesFilters.sort;
 }
+const entriesEditButton =
+  document.getElementById('entriesEditButton');
+const entriesBulkToolbar =
+  document.getElementById('entriesBulkToolbar');
+const entriesSelectAll =
+  document.getElementById('entriesSelectAll');
+const entriesSelectedCount =
+  document.getElementById('entriesSelectedCount');
+const entriesBulkDelete =
+  document.getElementById('entriesBulkDelete');
+const entriesBulkDone =
+  document.getElementById('entriesBulkDone');
+function updateEntriesBulkUI(visibleEntries) {
+  const visibleIds = visibleEntries.map(
+    item => String(item.id)
+  );
+  const selectedVisibleCount = visibleIds.filter(
+    id => selectedEntryIds.has(id)
+  ).length;
+  const allSelected =
+    visibleIds.length > 0 &&
+    selectedVisibleCount === visibleIds.length;
+  entriesEditButton.hidden =
+    entriesSelectionMode || visibleEntries.length === 0;
+  entriesBulkToolbar.hidden = !entriesSelectionMode;
+  entriesSelectAll.checked = allSelected;
+  entriesSelectAll.indeterminate =
+    selectedVisibleCount > 0 && !allSelected;
+  entriesSelectAll.disabled = visibleIds.length === 0;
+  entriesSelectedCount.textContent =
+    `${selectedEntryIds.size} selected`;
+  entriesBulkDelete.textContent =
+    `Delete (${selectedEntryIds.size})`;
+  entriesBulkDelete.disabled =
+    selectedEntryIds.size === 0 || bulkDeleteInProgress;
+  entriesBulkDone.disabled = bulkDeleteInProgress;
+}
 function renderEntries(entries) {
   const list = document.getElementById('entriesList');
   const empty = document.getElementById('entriesEmpty');
@@ -3708,6 +3981,15 @@ function renderEntries(entries) {
       ? dateB - dateA
       : dateA - dateB;
   });
+  const visibleIds = new Set(
+    visibleEntries.map(item => String(item.id))
+  );
+  selectedEntryIds.forEach(id => {
+    if (!visibleIds.has(id)) {
+      selectedEntryIds.delete(id);
+    }
+  });
+  updateEntriesBulkUI(visibleEntries);
   list.replaceChildren();
   if (visibleEntries.length === 0) {
     list.hidden = true;
@@ -3736,10 +4018,27 @@ function renderEntries(entries) {
     const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
     const isOther = item.title === 'อื่นๆ' && item.note;
     const card = document.createElement('div');
-    card.className = 'highlight-card';
+    const isSelected = selectedEntryIds.has(
+      String(item.id)
+    );
+    card.className =
+      `highlight-card${entriesSelectionMode ? ' is-selectable' : ''}` +
+      `${isSelected ? ' is-selected' : ''}`;
     card.dataset.entryId = String(item.id);
-    card.setAttribute('role', 'button');
+    card.setAttribute(
+      'role',
+      entriesSelectionMode ? 'checkbox' : 'button'
+    );
     card.setAttribute('tabindex', '0');
+    if (entriesSelectionMode) {
+      card.setAttribute(
+        'aria-checked',
+        String(isSelected)
+      );
+    }
+    const selectionIndicator = document.createElement('span');
+    selectionIndicator.className = 'entry-select-indicator';
+    selectionIndicator.setAttribute('aria-hidden', 'true');
     const icon = document.createElement('div');
     icon.className = `highlight-icon ${type}`;
     const iconElement = document.createElement('i');
@@ -3763,7 +4062,11 @@ function renderEntries(entries) {
         maximumFractionDigits: 2
       });
     info.append(name, typeText);
-    card.append(icon, info, amount);
+    if (entriesSelectionMode) {
+      card.append(selectionIndicator, icon, info, amount);
+    } else {
+      card.append(icon, info, amount);
+    }
     list.appendChild(card);
   });
   empty.hidden = true;
@@ -5645,9 +5948,52 @@ function openEditEntryModal(entry) {
       showToast('Unable to load items');
     });
 }
+function toggleEntrySelection(entryId) {
+  const id = String(entryId);
+  if (selectedEntryIds.has(id)) {
+    selectedEntryIds.delete(id);
+  } else {
+    selectedEntryIds.add(id);
+  }
+  renderEntries(currentEntries);
+}
+entriesEditButton.addEventListener('click', () => {
+  if (entriesSelectionMode) return;
+  entriesSelectionMode = true;
+  selectedEntryIds.clear();
+  renderEntries(currentEntries);
+});
+entriesBulkDone.addEventListener('click', () => {
+  if (bulkDeleteInProgress) return;
+  entriesSelectionMode = false;
+  selectedEntryIds.clear();
+  renderEntries(currentEntries);
+});
+entriesSelectAll.addEventListener('change', () => {
+  if (!entriesSelectionMode) return;
+  const visibleCards = Array.from(
+    entriesList.querySelectorAll('.highlight-card[data-entry-id]')
+  );
+  if (entriesSelectAll.checked) {
+    visibleCards.forEach(card => {
+      selectedEntryIds.add(card.dataset.entryId);
+    });
+  } else {
+    visibleCards.forEach(card => {
+      selectedEntryIds.delete(card.dataset.entryId);
+    });
+  }
+  renderEntries(currentEntries);
+});
 entriesList.addEventListener('click', event => {
-  const card = event.target.closest('.highlight-card[data-entry-id]');
+  const card = event.target.closest(
+    '.highlight-card[data-entry-id]'
+  );
   if (!card) return;
+  if (entriesSelectionMode) {
+    toggleEntrySelection(card.dataset.entryId);
+    return;
+  }
   const entry = currentEntries.find(
     item => String(item.id) === card.dataset.entryId
   );
@@ -5655,9 +6001,15 @@ entriesList.addEventListener('click', event => {
 });
 entriesList.addEventListener('keydown', event => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
-  const card = event.target.closest('.highlight-card[data-entry-id]');
+  const card = event.target.closest(
+    '.highlight-card[data-entry-id]'
+  );
   if (!card) return;
   event.preventDefault();
+  if (entriesSelectionMode) {
+    toggleEntrySelection(card.dataset.entryId);
+    return;
+  }
   const entry = currentEntries.find(
     item => String(item.id) === card.dataset.entryId
   );
@@ -6131,6 +6483,103 @@ deleteConfirmSubmit.addEventListener('click', async () => {
     entryDeleteButton.disabled = false;
     saveButton.disabled = false;
     deleteConfirmSubmit.textContent = 'Delete';
+  }
+});
+const bulkDeleteConfirmModal =
+  document.getElementById('bulkDeleteConfirmModal');
+const bulkDeleteConfirmTitle =
+  document.getElementById('bulkDeleteConfirmTitle');
+const bulkDeleteConfirmMessage =
+  document.getElementById('bulkDeleteConfirmMessage');
+const bulkDeleteConfirmCancel =
+  document.getElementById('bulkDeleteConfirmCancel');
+const bulkDeleteConfirmSubmit =
+  document.getElementById('bulkDeleteConfirmSubmit');
+entriesBulkDelete.addEventListener('click', () => {
+  if (
+    bulkDeleteInProgress ||
+    selectedEntryIds.size === 0
+  ) {
+    return;
+  }
+  const count = selectedEntryIds.size;
+  bulkDeleteConfirmTitle.textContent =
+    `Delete ${count} ${count === 1 ? 'Entry' : 'Entries'}?`;
+  bulkDeleteConfirmMessage.textContent =
+    `${count} selected ${count === 1 ? 'entry' : 'entries'} will be permanently deleted. This action cannot be undone.`;
+  bulkDeleteConfirmModal.hidden = false;
+});
+function closeBulkDeleteConfirm() {
+  if (bulkDeleteInProgress) return;
+  bulkDeleteConfirmModal.hidden = true;
+}
+bulkDeleteConfirmCancel.addEventListener(
+  'click',
+  closeBulkDeleteConfirm
+);
+bulkDeleteConfirmModal.addEventListener('click', event => {
+  if (event.target === bulkDeleteConfirmModal) {
+    closeBulkDeleteConfirm();
+  }
+});
+bulkDeleteConfirmSubmit.addEventListener('click', async () => {
+  if (
+    bulkDeleteInProgress ||
+    selectedEntryIds.size === 0
+  ) {
+    return;
+  }
+  const targetEntryIds = currentEntries
+    .filter(entry =>
+      selectedEntryIds.has(String(entry.id))
+    )
+    .map(entry => entry.id);
+  if (targetEntryIds.length === 0) {
+    bulkDeleteConfirmModal.hidden = true;
+    selectedEntryIds.clear();
+    renderEntries(currentEntries);
+    return;
+  }
+  bulkDeleteInProgress = true;
+  bulkDeleteConfirmSubmit.disabled = true;
+  bulkDeleteConfirmCancel.disabled = true;
+  bulkDeleteConfirmSubmit.textContent = 'Deleting...';
+  entriesBulkDelete.disabled = true;
+  entriesBulkDone.disabled = true;
+  entriesSelectAll.disabled = true;
+  try {
+    const result = await supabaseClient
+      .from('financial_entries')
+      .delete()
+      .in('id', targetEntryIds)
+      .select('id');
+    if (result.error) throw result.error;
+    const deletedIds = new Set(
+      (result.data || []).map(item => String(item.id))
+    );
+    bulkDeleteConfirmModal.hidden = true;
+    entriesSelectionMode = false;
+    selectedEntryIds.clear();
+    await fetchOverviewData();
+    if (deletedIds.size === targetEntryIds.length) {
+      showToast(
+        `${deletedIds.size} entries deleted successfully`
+      );
+    } else {
+      showToast(
+        'Some entries could not be deleted. Please check again.'
+      );
+    }
+  } catch (error) {
+    console.error('Bulk delete entries error:', error);
+    bulkDeleteConfirmModal.hidden = true;
+    showToast('Unable to delete selected entries');
+  } finally {
+    bulkDeleteInProgress = false;
+    bulkDeleteConfirmSubmit.disabled = false;
+    bulkDeleteConfirmCancel.disabled = false;
+    bulkDeleteConfirmSubmit.textContent = 'Delete';
+    renderEntries(currentEntries);
   }
 });
 entryModal.addEventListener('click', event => {

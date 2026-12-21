@@ -6156,6 +6156,8 @@ function selectEntryType(type) {
 }
 function openEntryModal() {
   entryForm.reset();
+  document.getElementById('scanImageInput').value = '';
+  document.getElementById('entryScanFilename').textContent = '';
   editingEntryId = null;
   document.getElementById('entryModalTitle').textContent = 'Add Entry';
   document.getElementById('entrySaveButton').textContent = 'Save Entry';
@@ -6206,11 +6208,11 @@ const deleteConfirmCancel =
   document.getElementById('deleteConfirmCancel');
 const deleteConfirmSubmit =
   document.getElementById('deleteConfirmSubmit');
-function openEntryModal() {
+function openEditEntryModal(entry) {
   entryForm.reset();
   document.getElementById('scanImageInput').value = '';
   document.getElementById('entryScanFilename').textContent = '';
-  editingEntryId = null;
+  editingEntryId = entry.id;
   document.getElementById('entryModalTitle').textContent = 'Edit Entry';
   document.getElementById('entrySaveButton').textContent = 'Save Changes';
   document.getElementById('entrySaveButton').disabled = false;
@@ -6235,7 +6237,7 @@ function openEntryModal() {
         option.textContent = entry.title;
         entryItem.appendChild(option);
       }
-      entryItem.value = entry.title;
+      entryItem.value = entry.title
       updateEntryExpenseTypeSelection(
         entry.financial_type === 'Expense'
           ? getEntryEffectiveExpenseType(entry)

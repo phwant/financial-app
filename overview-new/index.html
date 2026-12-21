@@ -3220,7 +3220,7 @@ body.modal-open{
         class="deduction-review-done"
         id="deductionReviewDone"
       >
-        Close
+        Save Entries
       </button>
     </div>
   </div>
@@ -6339,6 +6339,7 @@ const deductionCodeMap = {
 let deductionOCRWorker = null;
 let deductionOCRInProgress = false;
 let deductionReviewEntries = [];
+let deductionReviewSaving = false;
 function parseDeductionOCR(ocrData) {
   const thaiDigits = {
     '๐': '0', '๑': '1', '๒': '2', '๓': '3',
@@ -6583,6 +6584,7 @@ function openDeductionReview(entries) {
   document.getElementById('deductionReviewModal').hidden = false;
 }
 function closeDeductionReview() {
+  if (deductionReviewSaving) return;
   document.getElementById('deductionReviewModal').hidden = true;
   deductionReviewEntries = [];
 }
@@ -6719,6 +6721,121 @@ function renderDeductionReview() {
   updateDeductionReviewTotal();
   lucide.createIcons();
 }
+async function saveDeductionReviewEntries() {
+  if (deductionReviewSaving) return;
+  const saveButton = document.getElementById(
+    'deductionReviewDone'
+  );
+  if (!deductionReviewEntries.length) {
+    showToast('No entries to save');
+    return;
+  }
+  const dateValue =
+    document.getElementById('entryDate')?.value || '';
+  if (!/^\d{4}-\d{2}$/.test(dateValue)) {
+    showToast('Please select a valid entry month');
+    return;
+  }
+  const availableItems = getEntryItemNames('Deduction');
+  const payloads = [];
+  for (const entry of deductionReviewEntries) {
+    const item = String(entry.title || '').trim();
+    const amountText = String(
+      entry.amount ?? ''
+    ).trim().replace(/,/g, '');
+    const amount = Number(amountText);
+    if (!item || !availableItems.includes(item)) {
+      showToast('Please select a valid Deduction item');
+      return;
+    }
+    if (!amountText || !Number.isFinite(amount) || amount <= 0) {
+      showToast('Please enter a valid amount for every entry');
+      return;
+    }
+    const itemSourceName = getEntryItemSourceName(
+      'Deduction',
+      item
+    );
+    let itemIdentityId = null;
+    if (itemSourceName) {
+      const identityRecord = entryItemIdentityRecords.find(
+        identity =>
+          identity.type === 'Deduction' &&
+          identity.source_name &&
+          identity.source_name.trim().toLowerCase() ===
+            itemSourceName.trim().toLowerCase()
+      );
+      const savedRecord = entrySavedItemRecords.find(
+        record =>
+          record.type === 'Deduction' &&
+          record.source_name &&
+          record.source_name.trim().toLowerCase() ===
+            itemSourceName.trim().toLowerCase() &&
+          record.is_active !== false
+      );
+      itemIdentityId =
+        identityRecord?.id ??
+        savedRecord?.item_identity_id ??
+        null;
+    } else {
+      const customRecord = entrySavedItemRecords.find(
+        record =>
+          record.type === 'Deduction' &&
+          !record.source_name &&
+          record.is_active !== false &&
+          record.name.trim().toLowerCase() ===
+            item.toLowerCase()
+      );
+      itemIdentityId =
+        customRecord?.item_identity_id ?? null;
+    }
+    if (!itemIdentityId) {
+      console.error(
+        'Missing Deduction identity:',
+        item,
+        itemSourceName
+      );
+      showToast(`Unable to find Identity for ${item}`);
+      return;
+    }
+    payloads.push({
+      entry_date: `${dateValue}-01`,
+      financial_type: 'Deduction',
+      title: item,
+      item_source_name: itemSourceName,
+      item_identity_id: itemIdentityId,
+      amount,
+      icon: getEntryIcon('Deduction', item),
+      note: null,
+      expense_type: null
+    });
+  }
+  deductionReviewSaving = true;
+  saveButton.disabled = true;
+  saveButton.textContent = 'Saving...';
+  try {
+    const result = await supabaseClient
+      .from('financial_entries')
+      .insert(payloads);
+    if (result.error) throw result.error;
+    deductionReviewSaving = false;
+    closeDeductionReview();
+    await fetchOverviewData();
+    showToast(
+      `${payloads.length} entries saved successfully`
+    );
+  } catch (error) {
+    console.error(
+      'Save scanned Deduction entries error:',
+      error
+    );
+    showToast('Unable to save scanned entries');
+  } finally {
+    deductionReviewSaving = false;
+    saveButton.disabled = false;
+    saveButton.textContent = 'Save Entries';
+  }
+}
 scanImageInput.addEventListener(
   'change',
   handleDeductionImageSelected
@@ -6726,7 +6843,7 @@ scanImageInput.addEventListener(
 document.getElementById('deductionReviewClose')
   .addEventListener('click', closeDeductionReview);
 document.getElementById('deductionReviewDone')
-  .addEventListener('click', closeDeductionReview);
+  .addEventListener('click', saveDeductionReviewEntries);
 function hideManageItemsModal() {
   manageItemsModal.hidden = true;
   if (manageItemsSearch) {

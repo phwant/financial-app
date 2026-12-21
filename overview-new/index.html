@@ -1368,6 +1368,44 @@ html.modal-open .toast{
   padding: 12px 13px;
   resize: vertical;
 }
+.entry-scan-control {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 15px;
+}
+.entry-scan-control[hidden] {
+  display: none !important;
+}
+.entry-scan-button {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(235,143,28,.28);
+  border-radius: 14px;
+  background: rgba(235,143,28,.10);
+  color: #FFC078;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.entry-scan-button svg {
+  width: 18px;
+  height: 18px;
+}
+.entry-scan-filename {
+  color: rgba(255,255,255,.48);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.entry-scan-filename:empty {
+  display: none;
+}
 .entry-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2968,12 +3006,33 @@ body.modal-open{
           step="any" min="0" inputmode="decimal"
           placeholder="0.00" required>
       </div>
-      <div class="entry-section">
-        <label for="entryNote">Note</label>
-        <textarea class="entry-field entry-note" id="entryNote"
-          placeholder="Add a note"></textarea>
-      </div>
-      <div class="entry-actions">
+          <div class="entry-section">
+            <label for="entryNote">Note</label>
+            <textarea class="entry-field entry-note" id="entryNote"
+              placeholder="Add a note"></textarea>
+          </div>
+          <div class="entry-scan-control" id="entryScanControl" hidden>
+            <button
+              type="button"
+              class="entry-scan-button"
+              id="entryScanButton"
+            >
+              <i data-lucide="scan-line"></i>
+              <span>Scan Deduction</span>
+            </button>
+            <input
+              type="file"
+              id="scanImageInput"
+              accept="image/*"
+              hidden
+            >
+            <div
+              class="entry-scan-filename"
+              id="entryScanFilename"
+              aria-live="polite"
+            ></div>
+          </div>
+          <div class="entry-actions">
         <button type="button" class="entry-delete" id="entryDeleteButton" hidden>
           Delete Entry
         </button>
@@ -5897,6 +5956,18 @@ function selectEntryType(type) {
     );
   });
   updateEntryItemPicker();
+  const scanControl =
+    document.getElementById('entryScanControl');
+  const scanInput =
+    document.getElementById('scanImageInput');
+  const scanFilename =
+    document.getElementById('entryScanFilename');
+  const showScan = type === 'Deduction';
+  scanControl.hidden = !showScan;
+  if (!showScan) {
+    scanInput.value = '';
+    scanFilename.textContent = '';
+  }
 }
 function openEntryModal() {
   entryForm.reset();
@@ -6056,6 +6127,30 @@ entriesList.addEventListener('keydown', event => {
   if (entry) openEditEntryModal(entry);
 });
 entryModalClose.addEventListener('click', closeEntryModal);
+const entryScanButton =
+  document.getElementById('entryScanButton');
+const scanImageInput =
+  document.getElementById('scanImageInput');
+const entryScanFilename =
+  document.getElementById('entryScanFilename');
+entryScanButton.addEventListener('click', () => {
+  if (selectedEntryType !== 'Deduction') return;
+  scanImageInput.click();
+});
+scanImageInput.addEventListener('change', () => {
+  const file = scanImageInput.files?.[0];
+  if (!file) {
+    entryScanFilename.textContent = '';
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    scanImageInput.value = '';
+    entryScanFilename.textContent = '';
+    showToast('Please select an image');
+    return;
+  }
+  entryScanFilename.textContent = file.name;
+});
 function hideManageItemsModal() {
   manageItemsModal.hidden = true;
   if (manageItemsSearch) {

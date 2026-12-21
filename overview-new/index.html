@@ -12,6 +12,7 @@
   <title>Overview | Financial App</title>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
     :root {
       --color-accent: #9BCB43;
@@ -1409,7 +1410,7 @@ html.modal-open .toast{
   border-radius: 14px;
   background: rgba(235,143,28,.10);
   color: #FFC078;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 750;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1427,6 +1428,141 @@ html.modal-open .toast{
 }
 .entry-scan-filename:empty {
   display: none;
+}
+.deduction-review-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(90dvh - env(safe-area-inset-top));
+  overflow: hidden;
+}
+.deduction-review-description {
+  flex: 0 0 auto;
+  margin: -10px 0 16px;
+  color: rgba(255,255,255,.55);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.deduction-review-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.scan-review-row {
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 16px;
+  background: rgba(255,255,255,.045);
+}
+.scan-review-row-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.scan-review-code {
+  flex: 1;
+  min-width: 0;
+  color: rgba(255,255,255,.65);
+  font-size: 11px;
+  font-weight: 700;
+}
+.scan-review-type {
+  color: #FFC078;
+  font-size: 11px;
+  font-weight: 700;
+}
+.scan-review-remove {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(222,62,82,.12);
+  color: #FF8A8A;
+}
+.scan-review-remove svg {
+  width: 16px;
+  height: 16px;
+}
+.scan-review-fields {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 112px;
+  gap: 9px;
+}
+.scan-review-item-select,
+.scan-review-amount {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 11px;
+  outline: none;
+  background: rgba(255,255,255,.07);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+}
+.scan-review-item-select option {
+  color: #202522;
+  background: #fff;
+}
+.scan-review-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.scan-review-amount.is-missing {
+  border-color: rgba(235,143,28,.55);
+}
+.scan-review-warning {
+  margin-top: 8px;
+  color: #FFC078;
+  font-size: 11px;
+}
+.scan-review-warning[hidden] {
+  display: none;
+}
+.scan-review-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+  padding: 15px 4px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.scan-review-total-label {
+  color: rgba(255,255,255,.65);
+  font-size: 12px;
+  font-weight: 700;
+}
+.scan-review-total-amount {
+  color: #FFC078;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.deduction-review-actions {
+  flex: 0 0 auto;
+  padding-top: 12px;
+}
+.deduction-review-done {
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--color-accent);
+  color: #202522;
+  font-size: 14px;
+  font-weight: 750;
 }
 .entry-actions {
   display: grid;
@@ -3039,27 +3175,6 @@ body.modal-open{
             <textarea class="entry-field entry-note" id="entryNote"
               placeholder="Add a note"></textarea>
           </div>
-          <div class="entry-scan-control" id="entryScanControl" hidden>
-            <button
-              type="button"
-              class="entry-scan-button"
-              id="entryScanButton"
-            >
-              <i data-lucide="scan-line"></i>
-              <span>Scan Deduction</span>
-            </button>
-            <input
-              type="file"
-              id="scanImageInput"
-              accept="image/*"
-              hidden
-            >
-            <div
-              class="entry-scan-filename"
-              id="entryScanFilename"
-              aria-live="polite"
-            ></div>
-          </div>
           <div class="entry-actions">
         <button type="button" class="entry-delete" id="entryDeleteButton" hidden>
           Delete Entry
@@ -3069,6 +3184,45 @@ body.modal-open{
         </button>
       </div>
     </form>
+  </div>
+</div>
+<div
+  class="entry-modal deduction-review-modal"
+  id="deductionReviewModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="deductionReviewTitle"
+  hidden
+>
+  <div class="entry-panel deduction-review-panel">
+    <div class="entry-handle"></div>
+    <div class="entry-header">
+      <h2 id="deductionReviewTitle">Review Scanned Entries</h2>
+      <button
+        type="button"
+        class="entry-close"
+        id="deductionReviewClose"
+        aria-label="Close"
+      >
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <p class="deduction-review-description">
+      Review item names and amounts before adding them to Deduction.
+    </p>
+    <div
+      class="deduction-review-list"
+      id="deductionReviewList"
+    ></div>
+    <div class="deduction-review-actions">
+      <button
+        type="button"
+        class="deduction-review-done"
+        id="deductionReviewDone"
+      >
+        Close
+      </button>
+    </div>
   </div>
 </div>
 <div
@@ -6048,6 +6202,8 @@ const deleteConfirmSubmit =
 function openEditEntryModal(entry) {
   editingEntryId = entry.id;
   entryForm.reset();
+  document.getElementById('scanImageInput').value = '';
+  document.getElementById('entryScanFilename').textContent = '';
   document.getElementById('entryModalTitle').textContent = 'Edit Entry';
   document.getElementById('entrySaveButton').textContent = 'Save Changes';
   document.getElementById('entrySaveButton').disabled = false;
@@ -6161,20 +6317,407 @@ entryScanButton.addEventListener('click', () => {
   selectEntryType('Deduction');
   scanImageInput.click();
 });
-scanImageInput.addEventListener('change', () => {
-  const file = scanImageInput.files?.[0];
-  if (!file) {
-    entryScanFilename.textContent = '';
+const deductionCodeMap = {
+  '6060-1': 'มาสาย',
+  '6070-1': 'ออนไลน์ออกก่อน',
+  '6081-0': 'ลาป่วยครึ่งวัน',
+  '6081-2': 'ลาป่วย',
+  '7010-2': 'ไม่สแกนนิ้ว',
+  '7020-3': 'ผิดกฎระเบียบ',
+  '7020-5': 'ออนไลน์ออกก่อนเกิน',
+  '7021-5': 'ออมทรัพย์'
+};
+let deductionOCRWorker = null;
+let deductionOCRInProgress = false;
+let deductionReviewEntries = [];
+function parseDeductionOCR(ocrData) {
+  const thaiDigits = {
+    '๐': '0', '๑': '1', '๒': '2', '๓': '3',
+    '๔': '4', '๕': '5', '๖': '6', '๗': '7',
+    '๘': '8', '๙': '9'
+  };
+  const normalize = value =>
+    String(value || '')
+      .replace(/[๐-๙]/g, digit => thaiDigits[digit])
+      .replace(/[–—−]/g, '-');
+  const words = [];
+  if (Array.isArray(ocrData?.words)) {
+    words.push(...ocrData.words);
+  } else {
+    const collectWords = node => {
+      if (Array.isArray(node)) {
+        node.forEach(collectWords);
+        return;
+      }
+      if (!node || typeof node !== 'object') return;
+      const bbox = node.bbox;
+      const hasValidBox =
+        bbox &&
+        Number.isFinite(bbox.x0) &&
+        Number.isFinite(bbox.y0) &&
+        Number.isFinite(bbox.x1) &&
+        Number.isFinite(bbox.y1);
+      const hasChildren =
+        Array.isArray(node.paragraphs) ||
+        Array.isArray(node.lines) ||
+        Array.isArray(node.words);
+      if (
+        typeof node.text === 'string' &&
+        node.text.trim() &&
+        hasValidBox &&
+        !hasChildren
+      ) {
+        words.push(node);
+        return;
+      }
+      Object.entries(node).forEach(([key, value]) => {
+        if (key !== 'bbox' && key !== 'symbols') {
+          collectWords(value);
+        }
+      });
+    };
+    collectWords(ocrData?.blocks || []);
+  }
+  const positionedWords = words
+    .filter(word =>
+      word?.bbox &&
+      Number.isFinite(word.bbox.x0) &&
+      Number.isFinite(word.bbox.y0) &&
+      Number.isFinite(word.bbox.x1) &&
+      Number.isFinite(word.bbox.y1)
+    )
+    .map(word => ({
+      text: normalize(word.text).trim(),
+      x: (word.bbox.x0 + word.bbox.x1) / 2,
+      y: (word.bbox.y0 + word.bbox.y1) / 2,
+      height: word.bbox.y1 - word.bbox.y0
+    }))
+    .filter(word => word.text && word.height > 0)
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+  if (!positionedWords.length) return [];
+  const heights = positionedWords
+    .map(word => word.height)
+    .sort((a, b) => a - b);
+  const medianHeight =
+    heights[Math.floor(heights.length / 2)];
+  const rowTolerance = Math.max(8, medianHeight * 0.8);
+  const rows = [];
+  positionedWords.forEach(word => {
+    let row = rows.find(item =>
+      Math.abs(item.centerY - word.y) <= rowTolerance
+    );
+    if (!row) {
+      row = { centerY: word.y, words: [] };
+      rows.push(row);
+    }
+    row.words.push(word);
+    row.centerY =
+      row.words.reduce((sum, item) => sum + item.y, 0) /
+      row.words.length;
+  });
+  rows.sort((a, b) => a.centerY - b.centerY);
+  const codePattern = /(\d{4})\s*-\s*(\d)/g;
+  const decimalPattern =
+    /(?:฿\s*)?(\d{1,3}(?:,\d{3})*|\d+)\s*\.\s*(\d{2})(?!\d)/g;
+  const integerPattern =
+    /(?:฿\s*)?(\d{1,3}(?:,\d{3})*|\d+)(?![\d.-])/g;
+  const entries = [];
+  rows.forEach(row => {
+    const rowText = row.words
+      .sort((a, b) => a.x - b.x)
+      .map(word => word.text)
+      .join(' ');
+    const codeMatches = [...rowText.matchAll(codePattern)];
+    if (!codeMatches.length) return;
+    codeMatches.forEach(codeMatch => {
+      const code = `${codeMatch[1]}-${codeMatch[2]}`;
+      const cleanText = rowText
+        .replace(codePattern, '')
+        .replace(/บาท/g, '');
+      const decimalCandidates = [];
+      let amountMatch;
+      while (
+        (amountMatch = decimalPattern.exec(cleanText)) !== null
+      ) {
+        const value = Number(
+          amountMatch[1].replace(/,/g, '') +
+          '.' +
+          amountMatch[2]
+        );
+        if (Number.isFinite(value) && value > 0) {
+          decimalCandidates.push(value);
+        }
+      }
+      decimalPattern.lastIndex = 0;
+      let amount = null;
+      if (decimalCandidates.length) {
+        amount = decimalCandidates[decimalCandidates.length - 1];
+      } else {
+        const integerCandidates = [];
+        let integerMatch;
+        while (
+          (integerMatch = integerPattern.exec(cleanText)) !== null
+        ) {
+          const value = Number(
+            integerMatch[1].replace(/,/g, '')
+          );
+          if (Number.isFinite(value) && value > 0) {
+            integerCandidates.push(value);
+          }
+        }
+        integerPattern.lastIndex = 0;
+        if (integerCandidates.length === 1) {
+          amount = integerCandidates[0];
+        }
+      }
+      const title = deductionCodeMap[code] || '';
+      entries.push({
+        code,
+        title,
+        amount,
+        status: !title
+          ? 'unmatched'
+          : amount === null
+            ? 'missing_amount'
+            : 'matched'
+      });
+    });
+  });
+
+  return entries;
+}
+function getDeductionOCRItemTitle(sourceName) {
+  const normalized = String(sourceName || '')
+    .trim()
+    .toLowerCase();
+  if (!normalized) return '';
+  const override = entrySavedItemRecords.find(record =>
+    record.type === 'Deduction' &&
+    record.source_name &&
+    record.is_active !== false &&
+    record.source_name.trim().toLowerCase() === normalized
+  );
+  const displayName = override?.name || sourceName;
+  return getEntryItemNames('Deduction').includes(displayName)
+    ? displayName
+    : '';
+}
+async function handleDeductionImageSelected(event) {
+  const file = event.target.files?.[0];
+  if (!file || deductionOCRInProgress) return;
+  if (!file.type.startsWith('image/')) {
+    showToast('Please select an image');
+    event.target.value = '';
     return;
   }
-  if (!file.type.startsWith('image/')) {
-    scanImageInput.value = '';
-    entryScanFilename.textContent = '';
-    showToast('Please select an image');
+  if (!window.Tesseract) {
+    showToast('OCR library could not be loaded');
+    event.target.value = '';
     return;
   }
   entryScanFilename.textContent = file.name;
-});
+  deductionOCRInProgress = true;
+  entryScanButton.disabled = true;
+  const scanLabel = entryScanButton.querySelector('span');
+  try {
+    if (!deductionOCRWorker) {
+      deductionOCRWorker = await Tesseract.createWorker(
+        'tha+eng',
+        1,
+        {
+          logger: message => {
+            if (message.status === 'recognizing text') {
+              const percent = Math.round(message.progress * 100);
+              scanLabel.textContent = `Scanning ${percent}%`;
+            }
+          }
+        }
+      );
+    }
+    const result = await deductionOCRWorker.recognize(
+      file,
+      {},
+      {
+        text: true,
+        blocks: true
+      }
+    );
+    const extractedEntries = parseDeductionOCR(result.data);
+    if (!extractedEntries.length) {
+      showToast('No deduction codes detected');
+      return;
+    }
+    await loadEntryItemSources();
+    const reviewEntries = extractedEntries.map(entry => ({
+      ...entry,
+      title: getDeductionOCRItemTitle(entry.title)
+    }));
+    openDeductionReview(reviewEntries);
+  } catch (error) {
+    console.error('Deduction OCR error:', error);
+    showToast('Unable to scan this image');
+  } finally {
+    deductionOCRInProgress = false;
+    entryScanButton.disabled = false;
+    scanLabel.textContent = 'Scan';
+    event.target.value = '';
+  }
+}
+function openDeductionReview(entries) {
+  deductionReviewEntries = (entries || []).map(entry => ({
+    code: entry.code || '',
+    title: entry.title || '',
+    amount: entry.amount ?? '',
+    status: entry.status || ''
+  }));
+  renderDeductionReview();
+  document.getElementById('deductionReviewModal').hidden = false;
+}
+function closeDeductionReview() {
+  document.getElementById('deductionReviewModal').hidden = true;
+  deductionReviewEntries = [];
+}
+function updateDeductionReviewTotal() {
+  const totalElement = document.querySelector(
+    '#deductionReviewList .scan-review-total-amount'
+  );
+  if (!totalElement) return;
+  const total = deductionReviewEntries.reduce((sum, entry) => {
+    const amount = Number(
+      String(entry.amount ?? '').replace(/,/g, '').trim()
+    );
+    return Number.isFinite(amount) && amount > 0
+      ? sum + amount
+      : sum;
+  }, 0);
+  totalElement.textContent =
+    `฿${total.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
+}
+function renderDeductionReview() {
+  const list = document.getElementById('deductionReviewList');
+  list.replaceChildren();
+  const deductionItems = getEntryItemNames('Deduction');
+  deductionReviewEntries.forEach((entry, index) => {
+    const row = document.createElement('div');
+    row.className = 'scan-review-row';
+    const header = document.createElement('div');
+    header.className = 'scan-review-row-header';
+    const code = document.createElement('span');
+    code.className = 'scan-review-code';
+    code.textContent = entry.code
+      ? `CODE: ${entry.code}`
+      : 'CODE: Not detected';
+    const type = document.createElement('span');
+    type.className = 'scan-review-type';
+    type.textContent = 'Deduction';
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'scan-review-remove';
+    removeButton.setAttribute('aria-label', 'Remove entry');
+    removeButton.innerHTML = '<i data-lucide="trash-2"></i>';
+    removeButton.addEventListener('click', () => {
+      deductionReviewEntries.splice(index, 1);
+      renderDeductionReview();
+    });
+    header.append(code, type, removeButton);
+    const fields = document.createElement('div');
+    fields.className = 'scan-review-fields';
+    const itemSelect = document.createElement('select');
+    itemSelect.className = 'scan-review-item-select';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Select item';
+    itemSelect.appendChild(placeholder);
+    deductionItems.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      itemSelect.appendChild(option);
+    });
+    itemSelect.value = entry.title;
+    const amountInput = document.createElement('input');
+    amountInput.type = 'text';
+    amountInput.inputMode = 'decimal';
+    amountInput.className = 'scan-review-amount';
+    amountInput.placeholder = '0.00';
+    amountInput.value =
+      entry.amount === '' || entry.amount === null
+        ? ''
+        : String(entry.amount);
+    if (!entry.amount || Number(entry.amount) <= 0) {
+      amountInput.classList.add('is-missing');
+    }
+    const warning = document.createElement('div');
+    warning.className = 'scan-review-warning';
+    function updateWarning() {
+      const current = deductionReviewEntries[index];
+      const amount = Number(
+        String(current.amount ?? '').replace(/,/g, '')
+      );
+      if (!current.title) {
+        warning.textContent = 'Please select a Deduction item.';
+      } else if (!Number.isFinite(amount) || amount <= 0) {
+        warning.textContent = 'Please enter a valid amount.';
+      } else {
+        warning.textContent = '';
+      }
+      warning.hidden = !warning.textContent;
+    }
+    itemSelect.addEventListener('change', () => {
+      deductionReviewEntries[index].title = itemSelect.value;
+      updateWarning();
+    });
+    amountInput.addEventListener('input', () => {
+      const value = amountInput.value
+        .replace(/,/g, '')
+        .replace(/[^\d.]/g, '');
+      deductionReviewEntries[index].amount = value;
+      const amount = Number(value);
+      amountInput.classList.toggle(
+        'is-missing',
+        !value || !Number.isFinite(amount) || amount <= 0
+      );
+      updateWarning();
+      updateDeductionReviewTotal();
+    });
+    amountInput.addEventListener('blur', () => {
+      const value = String(
+        deductionReviewEntries[index].amount ?? ''
+      ).replace(/,/g, '');
+      if (value && Number.isFinite(Number(value)) && Number(value) > 0) {
+        const formatted = Number(value).toFixed(2);
+        deductionReviewEntries[index].amount = formatted;
+        amountInput.value = formatted;
+      }
+    });
+    fields.append(itemSelect, amountInput);
+    updateWarning();
+    row.append(header, fields, warning);
+    list.appendChild(row);
+  });
+  const totalRow = document.createElement('div');
+  totalRow.className = 'scan-review-total';
+  const totalLabel = document.createElement('span');
+  totalLabel.className = 'scan-review-total-label';
+  totalLabel.textContent = 'Total Amount';
+  const totalAmount = document.createElement('span');
+  totalAmount.className = 'scan-review-total-amount';
+  totalRow.append(totalLabel, totalAmount);
+  list.appendChild(totalRow);
+  updateDeductionReviewTotal();
+  lucide.createIcons();
+}
+scanImageInput.addEventListener(
+  'change',
+  handleDeductionImageSelected
+);
+document.getElementById('deductionReviewClose')
+  .addEventListener('click', closeDeductionReview);
+document.getElementById('deductionReviewDone')
+  .addEventListener('click', closeDeductionReview);
 function hideManageItemsModal() {
   manageItemsModal.hidden = true;
   if (manageItemsSearch) {
@@ -6959,6 +7502,12 @@ document.addEventListener('keydown', event => {
   }
   if (!deleteConfirmModal.hidden) {
     deleteConfirmModal.hidden = true;
+    return;
+  }
+  if (
+    !document.getElementById('deductionReviewModal').hidden
+  ) {
+    closeDeductionReview();
     return;
   }
   if (!entryModal.hidden) {

@@ -844,13 +844,16 @@ html.modal-open .toast{
   font-size: 12px;
   font-weight: 750;
 }
-.entry-type-options,
+.entry-type-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 7px;
+}
 .entry-expense-options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-columns: repeat(2, minmax(0,1fr));
   gap: 9px;
 }
-
 .entry-type-option,
 .entry-expense-option {
   height: 46px;
@@ -867,6 +870,29 @@ html.modal-open .toast{
   border-color: var(--color-accent);
   background: rgba(155,203,67,.10);
   color: #fff;
+}
+.entry-scan-button {
+  height: 46px;
+  min-height: 46px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 3px;
+  border: 1px solid rgba(235,143,28,.32);
+  border-radius: 13px;
+  background: rgba(235,143,28,.12);
+  color: #FFC078;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.entry-scan-button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 .entry-expense-summary {
   width: 100%;
@@ -2936,13 +2962,19 @@ body.modal-open{
     </div>
     <form id="entryForm">
       <div class="entry-section">
-        <label>Type</label>
-        <div class="entry-type-options">
-          <button type="button" class="entry-type-option active" data-entry-type="Income">Income</button>
-          <button type="button" class="entry-type-option" data-entry-type="Expense">Expense</button>
-          <button type="button" class="entry-type-option" data-entry-type="Deduction">Deduction</button>
-        </div>
+      <label>Type</label>
+      <div class="entry-type-options">
+        <button type="button" class="entry-type-option active" data-entry-type="Income">Income</button>
+        <button type="button" class="entry-type-option" data-entry-type="Expense">Expense</button>
+        <button type="button" class="entry-type-option" data-entry-type="Deduction">Deduction</button>
+        <button type="button" class="entry-scan-button" id="entryScanButton">
+          <i data-lucide="scan-line"></i>
+          <span>Scan</span>
+        </button>
+        <input type="file" id="scanImageInput" accept="image/*" hidden>
       </div>
+      <div class="entry-scan-filename" id="entryScanFilename" aria-live="polite"></div>
+    </div>
       <div class="entry-section" id="entryExpenseTypeSection" hidden>
         <button
           type="button"
@@ -5956,15 +5988,11 @@ function selectEntryType(type) {
     );
   });
   updateEntryItemPicker();
-  const scanControl =
-    document.getElementById('entryScanControl');
   const scanInput =
     document.getElementById('scanImageInput');
   const scanFilename =
     document.getElementById('entryScanFilename');
-  const showScan = type === 'Deduction';
-  scanControl.hidden = !showScan;
-  if (!showScan) {
+  if (type !== 'Deduction') {
     scanInput.value = '';
     scanFilename.textContent = '';
   }
@@ -6134,7 +6162,7 @@ const scanImageInput =
 const entryScanFilename =
   document.getElementById('entryScanFilename');
 entryScanButton.addEventListener('click', () => {
-  if (selectedEntryType !== 'Deduction') return;
+  selectEntryType('Deduction');
   scanImageInput.click();
 });
 scanImageInput.addEventListener('change', () => {

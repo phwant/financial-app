@@ -3692,9 +3692,16 @@ async function fetchOverviewData() {
           String(entry.item_identity_id || '')
         );
         if (!identity) return entry;
+        const isSickLeaveVariant =
+          entry.financial_type === 'Deduction' &&
+          ['ลาป่วย', 'ลาป่วยครึ่งวัน'].includes(
+            String(entry.title || '').trim()
+          );
         return {
           ...entry,
-          title: identity.current_name || entry.title,
+          title: isSickLeaveVariant
+            ? entry.title
+            : (identity.current_name || entry.title),
           icon: identity.current_icon || entry.icon
         };
       });
@@ -6199,11 +6206,11 @@ const deleteConfirmCancel =
   document.getElementById('deleteConfirmCancel');
 const deleteConfirmSubmit =
   document.getElementById('deleteConfirmSubmit');
-function openEditEntryModal(entry) {
-  editingEntryId = entry.id;
+function openEntryModal() {
   entryForm.reset();
   document.getElementById('scanImageInput').value = '';
   document.getElementById('entryScanFilename').textContent = '';
+  editingEntryId = null;
   document.getElementById('entryModalTitle').textContent = 'Edit Entry';
   document.getElementById('entrySaveButton').textContent = 'Save Changes';
   document.getElementById('entrySaveButton').disabled = false;

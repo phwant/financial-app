@@ -6340,6 +6340,7 @@ let deductionOCRWorker = null;
 let deductionOCRInProgress = false;
 let deductionReviewEntries = [];
 let deductionReviewSaving = false;
+let deductionReviewImageHash = '';
 function parseDeductionOCR(ocrData) {
   const thaiDigits = {
     '๐': '0', '๑': '1', '๒': '2', '๓': '3',
@@ -6530,6 +6531,16 @@ async function handleDeductionImageSelected(event) {
   entryScanButton.disabled = true;
   const scanLabel = entryScanButton.querySelector('span');
   try {
+    const imageBuffer = await file.arrayBuffer();
+    const imageDigest = await crypto.subtle.digest(
+      'SHA-256',
+      imageBuffer
+    );
+    deductionReviewImageHash = Array.from(
+      new Uint8Array(imageDigest)
+    )
+      .map(byte => byte.toString(16).padStart(2, '0'))
+      .join('');
     if (!deductionOCRWorker) {
       deductionOCRWorker = await Tesseract.createWorker(
         'tha+eng',
@@ -6587,6 +6598,7 @@ function closeDeductionReview() {
   if (deductionReviewSaving) return;
   document.getElementById('deductionReviewModal').hidden = true;
   deductionReviewEntries = [];
+  deductionReviewImageHash = '';
 }
 function updateDeductionReviewTotal() {
   const totalElement = document.querySelector(
@@ -6810,14 +6822,35 @@ async function saveDeductionReviewEntries() {
       expense_type: null
     });
   }
+    if (!deductionReviewImageHash) {
+    showToast('Image verification failed. Please scan again.');
+    return;
+  }
   deductionReviewSaving = true;
   saveButton.disabled = true;
   saveButton.textContent = 'Saving...';
   try {
-    const result = await supabaseClient
-      .from('financial_entries')
-      .insert(payloads);
+    const result = await supabaseClient.rpc(
+      'save_deduction_scan_import',
+      {
+        p_entry_month: `${dateValue}-01`,
+        p_image_hash: deductionReviewImageHash,
+        p_entries: payloads
+      }
+    );
     if (result.error) throw result.error;
+    if (result.data?.status === 'duplicate') {
+      showToast(
+        'This image has already been imported for this month'
+      );
+      return;
+    }
+    if (
+      result.data?.status !== 'saved' ||
+      result.data?.count !== payloads.length
+    ) {
+      throw new Error('Unexpected scan import response');
+    }
     deductionReviewSaving = false;
     closeDeductionReview();
     closeEntryModal();

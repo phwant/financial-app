@@ -6820,6 +6820,7 @@ async function saveDeductionReviewEntries() {
     if (result.error) throw result.error;
     deductionReviewSaving = false;
     closeDeductionReview();
+    closeEntryModal();
     await fetchOverviewData();
     showToast(
       `${payloads.length} entries saved successfully`

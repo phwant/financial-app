@@ -4496,32 +4496,10 @@ function renderEntries(entries) {
     if (identityNames.includes('อื่นๆ')) {
       return null;
     }
-    const historyByMonth =
-      entryExpenseTypeHistoryByIdentity[String(identityId)] || {};
-    const historyMonths = Object.keys(historyByMonth)
-      .filter(month =>
-        month <= sourceMonth &&
-        ['FIXED', 'VARIABLE'].includes(
-          String(historyByMonth[month]).trim().toUpperCase()
-        )
-      )
-      .sort();
-    if (historyMonths.length > 0) {
-      const latestType = String(
-        historyByMonth[historyMonths[historyMonths.length - 1]]
-      ).trim().toUpperCase();
-      return latestType;
-    }
-    const sourceName = String(identity.source_name || '').trim();
-    const defaultExpenseType =
-      entryDefaultExpenseTypes[sourceName] || '';
-    const normalizedType = String(defaultExpenseType)
-      .trim()
-      .toUpperCase();
-    if (['FIXED', 'VARIABLE'].includes(normalizedType)) {
-      return normalizedType;
-    }
-    return null;
+    return getIdentityExpenseTypeForMonth(
+      identity,
+      `${sourceMonth}-01`
+    ) || null;
   }
   async function saveCopyPreviousMonthEntries() {
     if (copyPreviousMonthSaving) return;
@@ -5361,6 +5339,44 @@ const entryDefaultExpenseTypes = {
   'Spay later': 'VARIABLE',
   'AIS Bill': 'VARIABLE'
 };
+function getIdentityExpenseTypeForMonth(identity, dateValue) {
+  if (!identity || identity.type !== 'Expense') return '';
+  const month = String(dateValue || '').slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(month)) return '';
+  const identityId = String(identity.id);
+  const history = entryIdentityExpenseTypeHistoryRecords
+    .filter(record =>
+      String(record.item_identity_id) === identityId &&
+      String(record.effective_month || '').slice(0, 7) <= month
+    )
+    .sort((a, b) =>
+      String(b.effective_month || '').localeCompare(
+        String(a.effective_month || '')
+      ) || Number(b.id) - Number(a.id)
+    );
+  if (history.length > 0) {
+    const expenseType = String(history[0].expense_type || '')
+      .trim()
+      .toUpperCase();
+    return ['FIXED', 'VARIABLE'].includes(expenseType)
+      ? expenseType
+      : '';
+  }
+  const defaultMonth = String(
+    identity.default_effective_month || ''
+  ).slice(0, 7);
+  const defaultType = String(
+    identity.default_expense_type || ''
+  ).trim().toUpperCase();
+  if (
+    defaultMonth &&
+    defaultMonth <= month &&
+    ['FIXED', 'VARIABLE'].includes(defaultType)
+  ) {
+    return defaultType;
+  }
+  return '';
+}
 function getEntryEffectiveExpenseType(entry) {
   if (
     !entry ||
@@ -6012,11 +6028,9 @@ function getEntryExpenseTypeForMonth(
   includeCurrentFallback = true
 ) {
   const name = String(item || '').trim();
-  const month = String(dateValue || '').slice(0, 7);
-  if (!name || !month) return '';
+  if (!name || name === 'อื่นๆ') return '';
+  const sourceName = getEntryItemSourceName('Expense', name);
   const normalizedName = name.toLowerCase();
-  const sourceName =
-    getEntryItemSourceName('Expense', name);
   const savedRecord = entrySavedItemRecords.find(record => {
     if (
       record.type !== 'Expense' ||
@@ -6058,40 +6072,14 @@ function getEntryExpenseTypeForMonth(
         .trim().toLowerCase() === normalizedName
     ) || null;
   }
-  let historyByMonth = {};
-  if (identity?.id != null) {
-    historyByMonth =
-      entryExpenseTypeHistoryByIdentity[String(identity.id)] || {};
-  } else {
-    const historyName = (
-      sourceName || name
-    ).toLowerCase();
-    historyByMonth =
-      entryExpenseTypeHistoryByName[historyName] || {};
+  if (!identity) return '';
+  if (
+    identity.current_name === 'อื่นๆ' ||
+    identity.source_name === 'อื่นๆ'
+  ) {
+    return '';
   }
-  const historyMonths = Object.keys(historyByMonth)
-    .filter(historyMonth => historyMonth <= month)
-    .sort();
-  if (historyMonths.length > 0) {
-    return historyByMonth[
-      historyMonths[historyMonths.length - 1]
-    ];
-  }
-  if (includeCurrentFallback) {
-    return (
-      savedRecord?.expense_type ||
-      entryCustomExpenseTypes[`Expense::${name}`] ||
-      identity?.expense_type ||
-      entryDefaultExpenseTypes[sourceName || ''] ||
-      entryDefaultExpenseTypes[name] ||
-      ''
-    );
-  }
-  return (
-    entryDefaultExpenseTypes[sourceName || ''] ||
-    entryDefaultExpenseTypes[name] ||
-    ''
-  );
+  return getIdentityExpenseTypeForMonth(identity, dateValue);
 }
 function getEntryIcon(type, item) {
   return (

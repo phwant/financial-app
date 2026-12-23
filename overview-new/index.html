@@ -3375,29 +3375,40 @@ body.modal-open{
             >
           </div>
         </div>
-        <div
-          class="manage-item-editor-section"
-          id="manageItemExpenseTypeSection"
-          hidden
-        >
-          <label>Default Expense Type</label>
-          <div class="manage-item-expense-options">
-            <button
-              type="button"
-              class="manage-item-expense-option"
-              data-manage-expense="FIXED"
-            >
-              Fixed
-            </button>
-            <button
-              type="button"
-              class="manage-item-expense-option"
-              data-manage-expense="VARIABLE"
-            >
-              Variable
-            </button>
-          </div>
+      <div
+        class="manage-item-editor-section"
+        id="manageItemExpenseTypeSection"
+        hidden
+      >
+        <label>Expense Type</label>
+        <div class="manage-item-expense-options">
+          <button
+            type="button"
+            class="manage-item-expense-option"
+            data-manage-expense="FIXED"
+          >
+            Fixed
+          </button>
+          <button
+            type="button"
+            class="manage-item-expense-option"
+            data-manage-expense="VARIABLE"
+          >
+            Variable
+          </button>
         </div>
+        <div class="manage-item-editor-section">
+          <label for="manageItemEffectiveMonth">
+            Effective Month
+          </label>
+          <input
+            class="entry-field"
+            type="month"
+            id="manageItemEffectiveMonth"
+            required
+          >
+        </div>
+      </div>
       <div class="manage-item-editor-actions">
         <button
           type="button"
@@ -5221,6 +5232,10 @@ let manageItemUnsavedKeepAction = null;
 let manageItemsSearchBeforeInputValue = '';
 const manageItemExpenseTypeSection =
   document.getElementById('manageItemExpenseTypeSection');
+const manageItemEffectiveMonth = document.getElementById(
+  'manageItemEffectiveMonth'
+);
+let manageItemEditorInitialEffectiveMonth = '';
 let manageItemEditorType = '';
 let manageItemEditorRecordId = null;
 let manageItemEditorIsEditing = false;
@@ -5915,10 +5930,31 @@ function openManageItemEditor(
   manageItemEditorIcon = record
     ? (record.icon || 'wallet')
     : (itemName ? getEntryIcon(type, itemName) : 'wallet');
+  const selectedMonthValue =
+    `${selected.getFullYear()}-${String(
+      selected.getMonth() + 1
+    ).padStart(2, '0')}`;
+  const identityForEditor = manageItemEditorSourceName
+    ? entryItemIdentityRecords.find(item =>
+        item.type === type &&
+        item.source_name &&
+        item.source_name.trim().toLowerCase() ===
+          manageItemEditorSourceName.trim().toLowerCase()
+      )
+    : record?.item_identity_id
+      ? entryItemIdentityRecords.find(item =>
+          String(item.id) === String(record.item_identity_id)
+        )
+      : null;
   manageItemEditorExpenseType =
     type === 'Expense'
-      ? String(record?.expense_type || '').toUpperCase()
+      ? getIdentityExpenseTypeForMonth(
+          identityForEditor,
+          selectedMonthValue
+        )
       : '';
+  manageItemExpenseTypeSection.hidden = type !== 'Expense';
+  manageItemEffectiveMonth.value = selectedMonthValue;
   manageItemExpenseTypeSection.hidden = type !== 'Expense';
   manageItemEditorIsActive = record
     ? record.is_active !== false
@@ -5943,8 +5979,11 @@ function openManageItemEditor(
   manageItemEditorInitialState = {
     name: manageItemEditorName.value.trim(),
     icon: manageItemEditorIcon,
-    expenseType: manageItemEditorExpenseType
+    expenseType: manageItemEditorExpenseType,
+    effectiveMonth: manageItemEffectiveMonth.value
   };
+  manageItemEditorInitialEffectiveMonth =
+  manageItemEffectiveMonth.value;
   lucide.createIcons();
   requestAnimationFrame(() => {
   if (!manageItemInlineHost) return;
@@ -7187,6 +7226,21 @@ manageItemEditorForm.addEventListener('submit', async event => {
     )
       ? manageItemEditorExpenseType
       : null;
+  const effectiveMonth =
+    type === 'Expense'
+      ? manageItemEffectiveMonth.value
+      : null;
+  if (
+    type === 'Expense' &&
+    name !== 'อื่นๆ' &&
+    (
+      !effectiveMonth ||
+      !/^\d{4}-\d{2}$/.test(effectiveMonth)
+    )
+  ) {
+    showToast('Please select a valid Effective Month');
+    return;
+  }
   const matchingFingerprint =
     !currentRecord && !manageItemEditorSourceName
       ? entryItemIdentityFingerprintRecords.find(item =>
@@ -7225,22 +7279,72 @@ manageItemEditorForm.addEventListener('submit', async event => {
     : currentRecord?.item_identity_id ??
       fingerprintIdentity?.id ??
       null;
+  const isOtherExpense =
+    type === 'Expense' &&
+    (
+      name.trim() === 'อื่นๆ' ||
+      resolvedSourceName === 'อื่นๆ' ||
+      identityRecord?.current_name === 'อื่นๆ' ||
+      identityRecord?.source_name === 'อื่นๆ'
+    );
+  const recordExpenseTypeChange =
+    type === 'Expense' &&
+    !isOtherExpense &&
+    !!expenseType &&
+    (
+      !manageItemEditorIsEditing ||
+      expenseType !==
+        manageItemEditorInitialState?.expenseType
+    );
   manageItemSaveInProgress = true;
   manageItemEditorSave.disabled = true;
   manageItemEditorSave.textContent = 'Saving...';
   try {
     const result = await supabaseClient.rpc(
-      'save_item_identity_v2',
+      'save_item_identity_v3',
       {
         p_type: type,
         p_name: name,
         p_icon: manageItemEditorIcon || 'wallet',
-        p_expense_type: expenseType,
+        p_expense_type: isOtherExpense ? null : expenseType,
         p_identity_id: identityId,
-        p_source_name: resolvedSourceName
+        p_source_name: resolvedSourceName,
+        p_effective_month:
+          type === 'Expense' && !isOtherExpense
+            ? `${effectiveMonth}-01`
+            : null,
+        p_record_expense_type_change:
+          recordExpenseTypeChange
       }
     );
-
+    if (result.error) throw result.error;
+    closeManageItemEditor(true);
+    entryItemsLoaded = false;
+    try {
+      await loadEntryItemSources();
+      renderManageItems();
+      updateEntryItemPicker();
+      await fetchOverviewData();
+      showToast(
+        manageItemEditorIsEditing
+          ? 'Item updated successfully'
+          : 'Item added successfully'
+      );
+    } catch (refreshError) {
+      console.error('Refresh saved items error:', refreshError);
+      showToast('Item saved, but refresh failed');
+    }
+  } catch (error) {
+    console.error('Save item error:', error);
+    showToast('Unable to save item');
+  } finally {
+    manageItemSaveInProgress = false;
+    manageItemEditorSave.disabled = false;
+    manageItemEditorSave.textContent =
+      manageItemEditorIsEditing
+        ? 'Save Changes'
+        : 'Save Item';
+  }
     if (result.error) throw result.error;
     closeManageItemEditor(true);
     entryItemsLoaded = false;

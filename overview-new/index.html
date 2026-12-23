@@ -5239,6 +5239,7 @@ let manageItemEditorRecordId = null;
 let manageItemEditorIsEditing = false;
 let manageItemEditorIcon = '';
 let manageItemEditorExpenseType = '';
+let manageItemEditorExpenseTypeManuallyChanged = false;
 let manageItemEditorInitialState = null;
 let manageItemEditorSourceName = null;
 let manageItemEditorIsActive = true;
@@ -5944,13 +5945,14 @@ function openManageItemEditor(
           String(item.id) === String(record.item_identity_id)
         )
       : null;
-  manageItemEditorExpenseType =
+    manageItemEditorExpenseType =
     type === 'Expense'
       ? getIdentityExpenseTypeForMonth(
           identityForEditor,
           selectedMonthValue
         )
       : '';
+  manageItemEditorExpenseTypeManuallyChanged = false;
   manageItemExpenseTypeSection.hidden = type !== 'Expense';
   manageItemEffectiveMonth.value = selectedMonthValue;
   manageItemExpenseTypeSection.hidden = type !== 'Expense';
@@ -6995,11 +6997,45 @@ manageItemsModal.addEventListener('click', event => {
     return;
   }
   const expenseButton = event.target.closest('[data-manage-expense]');
-  if (expenseButton) {
+    if (expenseButton) {
+    manageItemEditorExpenseTypeManuallyChanged = true;
     updateManageItemEditorExpenseType(
       expenseButton.dataset.manageExpense
     );
   }
+});
+manageItemEffectiveMonth.addEventListener('change', () => {
+  if (
+    manageItemEditorType !== 'Expense' ||
+    manageItemEditorExpenseTypeManuallyChanged
+  ) {
+    return;
+  }
+  const identity = manageItemEditorSourceName
+    ? entryItemIdentityRecords.find(item =>
+        item.type === 'Expense' &&
+        item.source_name &&
+        item.source_name.trim().toLowerCase() ===
+          manageItemEditorSourceName.trim().toLowerCase()
+      )
+    : (() => {
+        const record = entrySavedItemRecords.find(item =>
+          String(item.id) ===
+          String(manageItemEditorRecordId)
+        );
+        return record?.item_identity_id
+          ? entryItemIdentityRecords.find(item =>
+              String(item.id) ===
+              String(record.item_identity_id)
+            )
+          : null;
+      })();
+  updateManageItemEditorExpenseType(
+    getIdentityExpenseTypeForMonth(
+      identity,
+      manageItemEffectiveMonth.value
+    )
+  );
 });
 manageItemEditorClose.addEventListener('click', () => {
   requestCloseManageItemEditor();

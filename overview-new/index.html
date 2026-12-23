@@ -5235,7 +5235,6 @@ const manageItemExpenseTypeSection =
 const manageItemEffectiveMonth = document.getElementById(
   'manageItemEffectiveMonth'
 );
-let manageItemEditorInitialEffectiveMonth = '';
 let manageItemEditorType = '';
 let manageItemEditorRecordId = null;
 let manageItemEditorIsEditing = false;
@@ -5982,8 +5981,6 @@ function openManageItemEditor(
     expenseType: manageItemEditorExpenseType,
     effectiveMonth: manageItemEffectiveMonth.value
   };
-  manageItemEditorInitialEffectiveMonth =
-  manageItemEffectiveMonth.value;
   lucide.createIcons();
   requestAnimationFrame(() => {
   if (!manageItemInlineHost) return;
@@ -6013,7 +6010,9 @@ function hasUnsavedManageItemChanges() {
     manageItemEditorIcon !==
       manageItemEditorInitialState.icon ||
     manageItemEditorExpenseType !==
-      manageItemEditorInitialState.expenseType
+      manageItemEditorInitialState.expenseType ||
+    manageItemEffectiveMonth.value !==
+      manageItemEditorInitialState.effectiveMonth
   );
 }
 function closeManageItemEditor() {
@@ -7280,22 +7279,34 @@ manageItemEditorForm.addEventListener('submit', async event => {
       fingerprintIdentity?.id ??
       null;
   const isOtherExpense =
-    type === 'Expense' &&
-    (
-      name.trim() === 'อื่นๆ' ||
-      resolvedSourceName === 'อื่นๆ' ||
-      identityRecord?.current_name === 'อื่นๆ' ||
-      identityRecord?.source_name === 'อื่นๆ'
-    );
+  type === 'Expense' &&
+  (
+    name.trim() === 'อื่นๆ' ||
+    resolvedSourceName === 'อื่นๆ' ||
+    identityRecord?.current_name === 'อื่นๆ' ||
+    identityRecord?.source_name === 'อื่นๆ'
+  );
+  const identityForEffectiveMonth = identityId
+    ? entryItemIdentityRecords.find(item =>
+        String(item.id) === String(identityId)
+      )
+    : null;
+  const effectiveTypeAtSelectedMonth =
+    type === 'Expense' && !isOtherExpense
+      ? getIdentityExpenseTypeForMonth(
+          identityForEffectiveMonth,
+          effectiveMonth
+        )
+      : '';
   const recordExpenseTypeChange =
     type === 'Expense' &&
     !isOtherExpense &&
     !!expenseType &&
-    (
-      !manageItemEditorIsEditing ||
-      expenseType !==
-        manageItemEditorInitialState?.expenseType
-    );
+    expenseType !== effectiveTypeAtSelectedMonth;
+  const expenseTypeToSave =
+    recordExpenseTypeChange
+      ? expenseType
+      : (effectiveTypeAtSelectedMonth || expenseType);
   manageItemSaveInProgress = true;
   manageItemEditorSave.disabled = true;
   manageItemEditorSave.textContent = 'Saving...';
@@ -7306,11 +7317,13 @@ manageItemEditorForm.addEventListener('submit', async event => {
         p_type: type,
         p_name: name,
         p_icon: manageItemEditorIcon || 'wallet',
-        p_expense_type: isOtherExpense ? null : expenseType,
+        p_expense_type: isOtherExpense
+          ? null
+          : expenseTypeToSave,
         p_identity_id: identityId,
         p_source_name: resolvedSourceName,
         p_effective_month:
-          type === 'Expense' && !isOtherExpense
+          recordExpenseTypeChange
             ? `${effectiveMonth}-01`
             : null,
         p_record_expense_type_change:
@@ -7344,35 +7357,6 @@ manageItemEditorForm.addEventListener('submit', async event => {
       manageItemEditorIsEditing
         ? 'Save Changes'
         : 'Save Item';
-  }
-    if (result.error) throw result.error;
-    closeManageItemEditor(true);
-    entryItemsLoaded = false;
-    try {
-      await loadEntryItemSources();
-      renderManageItems();
-      updateEntryItemPicker();
-      await fetchOverviewData();
-      showToast(
-        manageItemEditorIsEditing
-          ? 'Item updated successfully'
-          : 'Item added successfully'
-      );
-    } catch (refreshError) {
-      console.error('Refresh saved items error:', refreshError);
-      showToast('Item saved, but refresh failed');
-    }
-  } catch (error) {
-    console.error('Save item error:', error);
-    showToast('Unable to save item');
-  } finally {
-    manageItemSaveInProgress = false;
-    manageItemEditorSave.disabled =
-      !manageItemEditorName.value.trim();
-    manageItemEditorSave.textContent =
-    manageItemEditorIsEditing
-      ? 'Save Changes'
-      : 'Save Item';
   }
 });
 manageItemsModal.addEventListener('click', event => {

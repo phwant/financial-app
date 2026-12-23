@@ -7538,6 +7538,10 @@ entryForm.addEventListener('submit', async event => {
     const rememberedType =
       getEntryExpenseTypeForMonth(item, dateValue);
     expenseType = selectedType || rememberedType || null;
+    if (editingEntryId === null && !expenseType) {
+      showToast('Please select Fixed or Variable');
+      return;
+    }
   }
   if (!dateValue || !Number.isFinite(amount) || amount <= 0) {
     showToast('Please check the Date and Amount');

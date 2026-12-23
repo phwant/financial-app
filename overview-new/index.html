@@ -7115,37 +7115,34 @@ manageItemConfirmSubmit.addEventListener('click', async () => {
     if (!identityId) {
       throw new Error('Item identity not found');
     }
-    if (
-      record &&
-      !record.source_name &&
-      getLegacyBuiltInSourceName(record)
-    ) {
-      const promoteResult = await supabaseClient
-        .from('custom_items')
-        .update({
-          source_name: manageItemEditorSourceName,
-          item_identity_id: identityId,
-          name: record.name,
-          icon: record.icon,
-          expense_type: record.expense_type || null,
-          is_active: record.is_active !== false
-        })
-        .eq('id', record.id)
-        .select('id')
-        .single();
-      if (promoteResult.error) {
-        throw promoteResult.error;
+    const legacySourceName =
+      record && !record.source_name
+        ? getLegacyBuiltInSourceName(record)
+        : null;
+    if (legacySourceName) {
+      const result = await supabaseClient.rpc(
+        'delete_item_identity_with_legacy_promote',
+        {
+          p_identity_id: identityId,
+          p_custom_item_id: record.id,
+          p_source_name: legacySourceName
+        }
+      );
+      if (result.error) throw result.error;
+      if (result.data !== true) {
+        throw new Error('Legacy item was not deleted');
       }
-    }
-    const result = await supabaseClient.rpc(
-      'delete_item_identity',
-      {
-        p_identity_id: identityId
+    } else {
+      const result = await supabaseClient.rpc(
+        'delete_item_identity',
+        {
+          p_identity_id: identityId
+        }
+      );
+      if (result.error) throw result.error;
+      if (result.data !== true) {
+        throw new Error('Item identity was not deleted');
       }
-    );
-    if (result.error) throw result.error;
-    if (result.data !== true) {
-      throw new Error('Item identity was not deleted');
     }
     manageItemPendingActiveState = null;
     manageItemConfirmModal.hidden = true;

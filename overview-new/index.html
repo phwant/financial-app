@@ -443,7 +443,7 @@ h1{
   backdrop-filter:blur(24px);
   border:1px solid rgba(255,255,255,.16);
   border-radius:28px;
-  box-shadow:0 8px 25px rgba(0,0,0,.10),
+  box-shadow:0 8px 25px rgba(0,0,0,.10);
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -4773,8 +4773,19 @@ entriesMaxAmount.addEventListener('blur', () => {
   formatEntriesAmountOnBlur(entriesMaxAmount, 'maxAmount');
 });
 entriesFilterApply.addEventListener('click', () => {
-  const min = draftEntriesFilters.minAmount;
-  const max = draftEntriesFilters.maxAmount;
+  const min = String(draftEntriesFilters.minAmount ?? '').trim();
+  const max = String(draftEntriesFilters.maxAmount ?? '').trim();
+  const isValidAmount = value =>
+    value === '' ||
+    (
+      /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) &&
+      Number.isFinite(Number(value)) &&
+      Number(value) >= 0
+    );
+  if (!isValidAmount(min) || !isValidAmount(max)) {
+    showToast('Please enter a valid amount');
+    return;
+  }
   if (
     min !== '' &&
     max !== '' &&
@@ -4788,7 +4799,6 @@ entriesFilterApply.addEventListener('click', () => {
   updateEntriesSortLabel();
   updateEntriesFilterUI();
   renderEntries(currentEntries);
-  closeEntriesFilter();
 });
 entriesFilterClear.addEventListener('click', () => {
   selectedEntryIds.clear();

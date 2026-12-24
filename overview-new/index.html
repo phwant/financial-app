@@ -562,7 +562,7 @@ h1{
   padding-bottom: max(8px, env(safe-area-inset-bottom));
   background: rgba(32, 37, 34, 0.96);
   -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  backdrop-filter: none;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .bottom-nav {
@@ -1883,6 +1883,10 @@ html.modal-open .toast{
   background: var(--color-accent);
   color: #202522;
   font-size: 14px;
+}
+html,
+body{
+  overscroll-behavior-y: none;
 }
 html.modal-open,
 body.modal-open{

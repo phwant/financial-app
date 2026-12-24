@@ -7668,7 +7668,7 @@ entryForm.addEventListener('submit', async event => {
     const rememberedType =
       getEntryExpenseTypeForMonth(item, dateValue);
     expenseType = selectedType || rememberedType || null;
-    if (editingEntryId === null && !expenseType) {
+  if (editingEntryId === null && !expenseType) {
       showToast('Please select Fixed or Variable');
       return;
     }
@@ -7689,29 +7689,29 @@ entryForm.addEventListener('submit', async event => {
     editingEntry.title === item
       ? editingEntry.icon || getEntryIcon(type, item)
       : getEntryIcon(type, item);
-const itemSourceName =
-  editingEntry &&
-  editingEntry.financial_type === type &&
-  editingEntry.title === item
-    ? (
-        editingEntry.item_source_name ||
-        getEntryItemSourceName(type, item)
-      )
-    : getEntryItemSourceName(type, item);
-  let itemIdentityId = null;
-  if (
+  const itemSourceName =
     editingEntry &&
     editingEntry.financial_type === type &&
-    editingEntry.title === item &&
-    editingEntry.item_identity_id
-  ) {
-    itemIdentityId = editingEntry.item_identity_id;
-  } else if (itemSourceName) {
-    const identityRecord = entryItemIdentityRecords.find(identity =>
-      identity.type === type &&
-      identity.source_name &&
-      identity.source_name.trim().toLowerCase() ===
-        itemSourceName.trim().toLowerCase()
+    editingEntry.title === item
+      ? (
+          editingEntry.item_source_name ||
+          getEntryItemSourceName(type, item)
+        )
+      : getEntryItemSourceName(type, item);
+    let itemIdentityId = null;
+    if (
+      editingEntry &&
+      editingEntry.financial_type === type &&
+      editingEntry.title === item &&
+      editingEntry.item_identity_id
+    ) {
+      itemIdentityId = editingEntry.item_identity_id;
+    } else if (itemSourceName) {
+      const identityRecord = entryItemIdentityRecords.find(identity =>
+        identity.type === type &&
+        identity.source_name &&
+        identity.source_name.trim().toLowerCase() ===
+          itemSourceName.trim().toLowerCase()
     );
     const savedRecord = entrySavedItemRecords.find(record =>
       record.type === type &&
@@ -7737,14 +7737,21 @@ const itemSourceName =
     showToast('Unable to find item identity');
     return;
   }
+  const identityRecord = entryItemIdentityRecords.find(identity =>
+    String(identity.id) === String(itemIdentityId)
+  );
+  if (!identityRecord || identityRecord.is_deleted) {
+    showToast('Unable to find an active item identity');
+    return;
+  }
   const payload = {
     entry_date: entryDate,
     financial_type: type,
-    title: item,
-    item_source_name: itemSourceName,
+    title: identityRecord.current_name,
+    item_source_name: identityRecord.source_name || null,
     item_identity_id: itemIdentityId,
     amount,
-    icon,
+    icon: identityRecord.current_icon,
     note: note || null,
     expense_type: expenseType
   };
@@ -7756,20 +7763,14 @@ const itemSourceName =
   const isEditing = editingEntryId !== null;
   const targetEntryId = editingEntryId;
   try {
-    let result;
-    if (isEditing) {
-      result = await supabaseClient
-        .from('financial_entries')
-        .update(payload)
-        .eq('id', targetEntryId)
-        .select('id')
-        .single();
-    } else {
-      result = await supabaseClient
-        .from('financial_entries')
-        .insert(payload);
-    }
-    if (result.error) throw result.error;
+    const result = await supabaseClient.rpc(
+      'save_financial_entry',
+      {
+        p_entry_id: isEditing ? targetEntryId : null,
+        p_entry: payload
+      }
+    );
+  if (result.error) throw result.error;
     closeEntryModal();
     editingEntryId = null;
     await fetchOverviewData();

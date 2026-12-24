@@ -2,13 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#83B638">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Financial">
-  <link rel="apple-touch-icon" href="icon.png">
-  <link rel="icon" type="image/png" href="icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,49 +31,27 @@
       --modal-surface: rgba(255,255,255,.05);
       --modal-surface-blur: 30px;
     }
-* {
-  box-sizing:border-box;
-  margin: 0; padding: 0;
-  font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif; 
-  -webkit-tap-highlight-color: transparent; 
-}
+*{box-sizing:border-box}
 html,
 body{
-  margin: 0;
-  min-height: 100%;
+  width:100%;
+  min-height:100dvh;
+  margin:0;
+  overflow-x:clip;
+  font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
   background: #202522;
-  background-color: var(--bg-color);
 }
 button{font:inherit}
 .app{
-  background:var(--color-background);
-  background-image: none;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: fixed;
-  overflow: hidden;
+  position:relative;
+  width:100%;
+  max-width:520px;
   min-height:100dvh;
   margin:0 auto;
-  padding-bottom: 100px;
-}
-html{
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-html::-webkit-scrollbar{
-  display: none;
-  width: 0;
-  height: 0;
-}
-body{
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-body::-webkit-scrollbar{
-  display: none;
-  width: 0; 
-  height: 0;
+  overflow:visible;
+  background:var(--color-background);
+  padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
   height:calc(410px + env(safe-area-inset-top));
@@ -88,44 +63,17 @@ body::-webkit-scrollbar{
   background:linear-gradient(157deg,#9BCB43 0%,#83B638 37%,#567C2A 100%);
   border-radius:0 0 48% 8% / 0 0 13% 7%;
 }
-.hero:after{
-  content:"";
-  position:absolute;
-  width:230px;
-  height:120px;
-  right:-105px;
-  bottom:10px;
-  border:1px solid rgba(255,255,255,.18);
-  border-radius:50%;
-  transform:rotate(-12deg)
-}
-.content{
-  position:relative;
-  z-index:1;
-  padding:calc(env(safe-area-inset-top) + 12px) 17px 0
-}
-.status{
-  height:29px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 48px;
-  color:#062b30;
-  font-size:16px;
-  font-weight:650;
-  letter-spacing:.1px
-}
-.status-right{
-  display:flex;
-  align-items:center;
-  gap:6px;font-size:13px
-}
-.topline{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-top:29px
-}
+    .hero:after{content:"";position:absolute;width:230px;height:120px;right:-105px;bottom:10px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-12deg)}
+    .content{position:relative;z-index:1;padding:calc(env(safe-area-inset-top) + 12px) 17px 0}
+    .status{height:29px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;color:#062b30;font-size:16px;font-weight:650;letter-spacing:.1px}
+    .status-right{display:flex;align-items:center;gap:6px;font-size:13px}
+    .signal{display:flex;align-items:flex-end;gap:2px;height:13px}
+    .signal i{display:block;width:3px;background:#062b30;border-radius:2px}
+    .signal i:nth-child(1){height:5px}.signal i:nth-child(2){height:8px}.signal i:nth-child(3){height:10px}.signal i:nth-child(4){height:13px}
+    .wifi{font-size:15px;line-height:1}
+    .battery{border:1.5px solid #062b30;border-radius:4px;padding:1px 3px;font-size:10px;line-height:12px;position:relative}
+    .battery:after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:6px;background:#062b30;border-radius:0 2px 2px 0}
+    .topline{display:flex;align-items:center;justify-content:space-between;margin-top:29px}
 .eyebrow{
   font-size:12px;
   color:#fff;

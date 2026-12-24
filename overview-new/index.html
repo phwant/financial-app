@@ -7513,9 +7513,6 @@ bulkDeleteConfirmSubmit.addEventListener('click', async () => {
     if (deletedCount !== numericEntryIds.length) {
       throw new Error('Deleted entry count mismatch');
     }
-    const deletedIds = new Set(
-      (result.data || []).map(item => String(item.id))
-    );
     bulkDeleteConfirmModal.hidden = true;
     await fetchOverviewData();
     resetEntriesAfterSelectionMode();

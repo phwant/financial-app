@@ -4526,80 +4526,31 @@ function renderEntries(entries) {
     const targetMonthIndex = selected.getMonth();
     const targetDate =
       `${targetYear}-${String(targetMonthIndex + 1).padStart(2, '0')}-01`;
-    const nextMonthDate = new Date(
-      targetYear,
-      targetMonthIndex + 1,
-      1
-    );
-    const nextMonthDateString =
-      `${nextMonthDate.getFullYear()}-` +
-      `${String(nextMonthDate.getMonth() + 1).padStart(2, '0')}-01`;
-    const sourceMonthDate = new Date(
-      targetYear,
-      targetMonthIndex - 1,
-      1
-    );
-    const sourceMonth =
-      `${sourceMonthDate.getFullYear()}-` +
-      `${String(sourceMonthDate.getMonth() + 1).padStart(2, '0')}`;
-    const allowedTypes = ['Income', 'Expense', 'Deduction'];
-    let payloads;
-    try {
-      payloads = selectedEntries.map(entry => {
-        if (!allowedTypes.includes(entry.financial_type)) {
-          throw new Error('Invalid financial type');
-        }
-        if (
-          entry.item_identity_id == null ||
-          !Number.isFinite(Number(entry.amount)) ||
-          Number(entry.amount) <= 0
-        ) {
-          throw new Error('Invalid source entry data');
-        }
-        return {
-          entry_date: targetDate,
-          financial_type: entry.financial_type,
-          title: entry.title,
-          item_source_name: entry.item_source_name || null,
-          item_identity_id: entry.item_identity_id,
-          amount: Number(entry.amount),
-          icon: entry.icon || 'circle-help',
-          note: entry.note || null,
-          expense_type: getCopyPreviousMonthExpenseType(
-            entry,
-            sourceMonth
-          )
-        };
-      });
-    } catch (error) {
-      console.error('Prepare copied entries error:', error);
-      showToast('Unable to prepare entries for copying');
+    const entryIds = selectedEntries.map(entry => Number(entry.id));
+    if (
+      entryIds.some(id => !Number.isSafeInteger(id) || id <= 0) ||
+      new Set(entryIds).size !== entryIds.length
+    ) {
+      showToast('Invalid selected entries');
       return;
     }
     copyPreviousMonthSaving = true;
     confirmCopyPreviousMonth.disabled = true;
     confirmCopyPreviousMonth.textContent = 'Copying...';
     try {
-      const existingResult = await supabaseClient
-        .from('financial_entries')
-        .select('id')
-        .gte('entry_date', targetDate)
-        .lt('entry_date', nextMonthDateString)
-        .limit(1);
-      if (existingResult.error) {
-        throw existingResult.error;
+      const result = await supabaseClient.rpc(
+        'copy_previous_month_entries',
+        {
+          p_target_month: targetDate,
+          p_entry_ids: entryIds
+        }
+      );
+      if (result.error) {
+        throw result.error;
       }
-      if (existingResult.data?.length > 0) {
-        closeCopyPreviousMonthModal(true);
-        await fetchOverviewData();
-        showToast('This month already has entries');
-        return;
-      }
-      const insertResult = await supabaseClient
-        .from('financial_entries')
-        .insert(payloads);
-      if (insertResult.error) {
-        throw insertResult.error;
+      const copiedCount = Number(result.data);
+      if (copiedCount !== selectedEntries.length) {
+        throw new Error('Copied entry count mismatch');
       }
       closeCopyPreviousMonthModal(true);
       showToast('Entries copied successfully');

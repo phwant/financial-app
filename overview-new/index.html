@@ -1665,17 +1665,12 @@ html.modal-open .toast{
   width: 100%;
   max-width: 380px;
   padding: 24px 20px 20px;
-  background: linear-gradient(
-    145deg,
-    rgba(104, 120, 108, .78),
-    rgba(55, 68, 59, .82)
-  );
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, .22);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
-  border: 1px solid rgba(225, 255, 220, .32);
+  background: var(--modal-surface);
+  backdrop-filter: blur(var(--modal-surface-blur));
+  -webkit-backdrop-filter: blur(var(--modal-surface-blur));
+  border: 1px solid rgba(255,255,255,.40);
   border-radius: 26px;
+  box-shadow: 0 8px 30px rgba(15,23,42,.16);
 }
 .delete-confirm-panel h3 {
   margin: 0 0 10px;
@@ -2930,7 +2925,7 @@ body.modal-open{
             aria-label="Edit entries"
             title="Edit entries"
           >
-            <i data-lucide="text-pen" aria-hidden="true"></i>
+            <i data-lucide="pen-line" aria-hidden="true"></i>
           </button>
         </div>
         <label class="entries-sort-button">

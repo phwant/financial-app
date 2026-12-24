@@ -645,16 +645,23 @@ h1{
   left: 50%;
   bottom: calc(112px + env(safe-area-inset-bottom));
   transform: translate(-50%, 12px);
-  background: rgba(35, 42, 38, .94);
   color: #F5F7F2;
+  background: linear-gradient(
+    145deg,
+    rgba(104, 120, 108, .78),
+    rgba(55, 68, 59, .82)
+  );
+  border: 1px solid rgba(225, 255, 220, .32);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 -1px 0 rgba(255, 255, 255, .06);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
   padding: 11px 17px;
-  border: 1px solid rgba(190, 235, 125, .20);
   border-radius: 18px;
   font-size: 12px;
   font-weight: 650;
-  box-shadow: 0 8px 24px rgba(0,0,0,.24);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -4967,9 +4974,9 @@ if (savedPhoto) {
   showProfilePhoto(savedPhoto);
 }
 profileButton.addEventListener('click', () => {
+  profileFile.value = '';
   profileFile.click();
 });
-
 profileFile.addEventListener('change', () => {
   const file = profileFile.files && profileFile.files[0];
   profileFile.value = '';
@@ -6375,6 +6382,7 @@ const entryScanStatus =
   document.getElementById('entryScanStatus');
 entryScanButton.addEventListener('click', () => {
   selectEntryType('Deduction');
+  scanImageInput.value = '';
   scanImageInput.click();
 });
 const deductionCodeMap = {
@@ -6566,15 +6574,14 @@ function getDeductionOCRItemTitle(sourceName) {
 }
 async function handleDeductionImageSelected(event) {
   const file = event.target.files?.[0];
+  event.target.value = '';
   if (!file || deductionOCRInProgress) return;
   if (!file.type.startsWith('image/')) {
     showToast('Please select an image');
-    event.target.value = '';
     return;
   }
   if (!window.Tesseract) {
     showToast('OCR library could not be loaded');
-    event.target.value = '';
     return;
   }
   entryScanFilename.textContent = file.name;
@@ -6632,7 +6639,6 @@ async function handleDeductionImageSelected(event) {
     deductionOCRInProgress = false;
     entryScanButton.disabled = false;
     entryScanStatus.textContent = '';
-    event.target.value = '';
   }
 }
 function openDeductionReview(entries) {

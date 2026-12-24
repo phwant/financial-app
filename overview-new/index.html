@@ -1305,6 +1305,7 @@ html.modal-open .toast{
 }
 #manageItemEffectiveMonth::-webkit-date-and-time-value {
   text-align: left;
+  padding-left: 13px;
 }
 .manage-item-expense-option {
   height: 46px;
@@ -1448,14 +1449,19 @@ html.modal-open .toast{
   align-items: center;
   justify-content: center;
   gap: 9px;
-  border: 1px solid rgba(235,143,28,.28);
+  border: 1px solid rgba(255,255,255,.10);
   border-radius: 14px;
-  background: rgba(235,143,28,.10);
-  color: #FFC078;
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.62);
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.entry-scan-button.active {
+  border-color: rgba(235,143,28,.48);
+  background: rgba(235,143,28,.30);
+  color: #FFC078;
 }
 .entry-scan-button svg {
   width: 20px;
@@ -3221,8 +3227,8 @@ body.modal-open{
       </div>
       <div class="entry-section">
         <label for="entryAmount">Amount</label>
-        <input class="entry-field" type="number" id="entryAmount"
-          step="any" min="0" inputmode="decimal"
+        <input class="entry-field" type="text" id="entryAmount"
+          inputmode="decimal" autocomplete="off"
           placeholder="0.00" required>
       </div>
           <div class="entry-section">
@@ -4738,6 +4744,23 @@ function formatEntriesAmountDisplay(value) {
   if (!Number.isFinite(amount)) return value;
   return entriesAmountFormatter.format(amount);
 }
+function formatEntryAmountOnBlur() {
+  const input = document.getElementById('entryAmount');
+  const value = input.value.trim().replace(/,/g, '');
+  if (value === '') {
+    input.value = '';
+    return;
+  }
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return;
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return;
+  input.value = formatEntriesAmountDisplay(amount.toFixed(2));
+}
+const entryAmountInput = document.getElementById('entryAmount');
+entryAmountInput.addEventListener('focus', () => {
+  entryAmountInput.value = entryAmountInput.value.replace(/,/g, '');
+});
+entryAmountInput.addEventListener('blur', formatEntryAmountOnBlur);
 function formatEntriesAmountOnBlur(input, filterKey) {
   const value = input.value.trim().replace(/,/g, '');
   if (value === '') {
@@ -6195,6 +6218,7 @@ function updateEntryItemPicker() {
 }
 function selectEntryType(type) {
   selectedEntryType = type;
+  entryScanButton.classList.remove('active');
   document.querySelectorAll('[data-entry-type]').forEach(button => {
     button.classList.toggle(
       'active',
@@ -6277,7 +6301,8 @@ function openEditEntryModal(entry) {
   selectEntryType(entry.financial_type);
   document.getElementById('entryDate').value =
     String(entry.entry_date || '').slice(0, 7);
-  document.getElementById('entryAmount').value = entry.amount;
+  document.getElementById('entryAmount').value =
+    formatEntriesAmountDisplay(entry.amount);
   document.getElementById('entryNote').value = entry.note || '';
   document.documentElement.classList.add('modal-open');
   document.body.classList.add('modal-open');
@@ -6383,6 +6408,7 @@ const entryScanStatus =
   document.getElementById('entryScanStatus');
 entryScanButton.addEventListener('click', () => {
   selectEntryType('Deduction');
+  entryScanButton.classList.add('active');
   scanImageInput.value = '';
   scanImageInput.click();
 });
@@ -6624,6 +6650,7 @@ async function handleDeductionImageSelected(event) {
     );
     const extractedEntries = parseDeductionOCR(result.data);
     if (!extractedEntries.length) {
+      entryScanFilename.textContent = '';
       showToast('No deduction codes detected');
       return;
     }
@@ -7670,7 +7697,7 @@ entryForm.addEventListener('submit', async event => {
   const dateValue =
     document.getElementById('entryDate').value;
   const amount = Number(
-    document.getElementById('entryAmount').value
+    document.getElementById('entryAmount').value.replace(/,/g, '')
   );
   const note =
     document.getElementById('entryNote').value.trim();

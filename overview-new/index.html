@@ -2789,6 +2789,7 @@ body.modal-open{
     id="profileFile"
     type="file"
     accept="image/*"
+    multiple
     hidden
   >
 </header>
@@ -3156,7 +3157,7 @@ body.modal-open{
           <i data-lucide="scan-line"></i>
           <span>Scan</span>
         </button>
-        <input type="file" id="scanImageInput" accept="image/*" hidden>
+        <input type="file" id="scanImageInput" accept="image/*" multiple hidden>
       </div>
      <div class="entry-scan-status" id="entryScanStatus" aria-live="polite"></div>
     <div class="entry-scan-filename" id="entryScanFilename" aria-live="polite"></div>

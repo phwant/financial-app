@@ -852,15 +852,187 @@
     </div>
   </div>
 
-  <script>
-    /*
-      Application logic will be added in Part 2.
-      Keep this file separate from the production index.html.
-    */
+  
+/* =========================================
+   PART 2 — PAGE NAVIGATION & MONTH CONTROL
+   วางต่อท้าย JavaScript จาก Part 1
+========================================= */
 
-    if (window.lucide) {
-      window.lucide.createIcons();
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  const overviewPage = $("overviewPage");
+  const entriesPage = $("entriesPage");
+
+  const overviewNav = $("overviewNav");
+  const entriesNav = $("entriesNav");
+  const addButton = $("addButton");
+
+  const prevMonth = $("prevMonth");
+  const nextMonth = $("nextMonth");
+  const monthName = $("monthName");
+
+  const entryModal = $("entryModal");
+  const entryModalClose = $("entryModalClose");
+
+  // ป้องกันกรณี HTML ยังมีองค์ประกอบไม่ครบ
+  if (!overviewPage || !entriesPage) {
+    console.error("Page elements are missing.");
+    return;
+  }
+
+  /* ---------- MONTH STATE ---------- */
+
+  let selectedMonth = new Date();
+  selectedMonth = new Date(
+    selectedMonth.getFullYear(),
+    selectedMonth.getMonth(),
+    1
+  );
+
+  const monthFormatter = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric"
+  });
+
+  function renderMonth() {
+    if (monthName) {
+      monthName.textContent = monthFormatter.format(selectedMonth);
     }
-  </script>
+
+    // เก็บค่าเดือนในรูปแบบ YYYY-MM
+    document.documentElement.dataset.selectedMonth =
+      `${selectedMonth.getFullYear()}-${String(
+        selectedMonth.getMonth() + 1
+      ).padStart(2, "0")}`;
+  }
+
+  function changeMonth(offset) {
+    selectedMonth = new Date(
+      selectedMonth.getFullYear(),
+      selectedMonth.getMonth() + offset,
+      1
+    );
+
+    renderMonth();
+
+    // ขั้นถัดไปจะเชื่อมจุดนี้เข้ากับการโหลดข้อมูลของเดือนที่เลือก
+    document.dispatchEvent(
+      new CustomEvent("app:monthchange", {
+        detail: {
+          year: selectedMonth.getFullYear(),
+          month: selectedMonth.getMonth() + 1,
+          monthKey: document.documentElement.dataset.selectedMonth
+        }
+      })
+    );
+  }
+
+  prevMonth?.addEventListener("click", () => changeMonth(-1));
+  nextMonth?.addEventListener("click", () => changeMonth(1));
+
+  /* ---------- PAGE NAVIGATION ---------- */
+
+  let currentPage = "overview";
+
+  function showPage(page) {
+    if (page !== "overview" && page !== "entries") return;
+
+    currentPage = page;
+
+    overviewPage.style.display =
+      page === "overview" ? "" : "none";
+
+    entriesPage.style.display =
+      page === "entries" ? "" : "none";
+
+    overviewNav?.classList.toggle("active", page === "overview");
+    entriesNav?.classList.toggle("active", page === "entries");
+
+    overviewNav?.setAttribute(
+      "aria-current",
+      page === "overview" ? "page" : "false"
+    );
+
+    entriesNav?.setAttribute(
+      "aria-current",
+      page === "entries" ? "page" : "false"
+    );
+
+    document.documentElement.dataset.currentPage = page;
+
+    // ตั้งใจไม่สั่ง window.scrollTo()
+    // เพื่อไม่ให้ตำแหน่งหน้าจอกระโดดโดยไม่จำเป็น
+  }
+
+  overviewNav?.addEventListener("click", () => {
+    showPage("overview");
+  });
+
+  entriesNav?.addEventListener("click", () => {
+    showPage("entries");
+  });
+
+  /* ---------- ENTRY MODAL ---------- */
+
+  function openEntryModal() {
+    if (!entryModal) return;
+
+    entryModal.style.display = "flex";
+    entryModal.setAttribute("aria-hidden", "false");
+  }
+
+  function closeEntryModal() {
+    if (!entryModal) return;
+
+    entryModal.style.display = "none";
+    entryModal.setAttribute("aria-hidden", "true");
+  }
+
+  addButton?.addEventListener("click", openEntryModal);
+  entryModalClose?.addEventListener("click", closeEntryModal);
+
+  // แตะพื้นที่ overlay เพื่อปิด แต่ไม่ปิดเมื่อแตะภายใน panel
+  entryModal?.addEventListener("click", (event) => {
+    if (event.target === entryModal) {
+      closeEntryModal();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeEntryModal();
+    }
+  });
+
+  /* ---------- INITIALIZE ---------- */
+
+  renderMonth();
+  showPage("overview");
+
+  if (entryModal) {
+    entryModal.style.display = "none";
+    entryModal.setAttribute("aria-hidden", "true");
+  }
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+
+  // เปิดให้ส่วนอื่นของแอปเรียกใช้ได้
+  window.FinancialApp = {
+    showPage,
+    openEntryModal,
+    closeEntryModal,
+    getCurrentPage: () => currentPage,
+    getSelectedMonth: () => ({
+      year: selectedMonth.getFullYear(),
+      month: selectedMonth.getMonth() + 1,
+      monthKey: document.documentElement.dataset.selectedMonth
+    })
+  };
+})();
 </body>
 </html>

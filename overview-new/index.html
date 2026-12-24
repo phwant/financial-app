@@ -35,22 +35,25 @@
 html,
 body{
   width:100%;
-  min-height:100dvh;
+  height:100%;
   margin:0;
-  overflow-x:clip;
-  touch-action: manipulation;
+  overflow:hidden;
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
-  background: #202522;
+  background:#202522;
 }
 button{font:inherit}
 .app{
   position:relative;
   width:100%;
   max-width:520px;
-  min-height:100dvh;
+  height:100dvh;
+  min-height:0;
   margin:0 auto;
-  overflow:visible;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
   background:var(--color-background);
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
@@ -1893,6 +1896,9 @@ html.modal-open,
 body.modal-open{
   overflow:hidden;
   overscroll-behavior:none;
+}
+html.modal-open .app{
+  overflow:hidden;
   touch-action:none;
 }
 * {
@@ -7884,7 +7890,7 @@ function showPage(page) {
     'aria-current',
     isOverview ? 'false' : 'page'
   );
-  window.scrollTo(0, 0);
+  document.querySelector('.app').scrollTo(0, 0);
 }
   document.getElementById('overviewNav').addEventListener(
     'click', () => showPage('overview')

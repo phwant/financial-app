@@ -54,7 +54,15 @@ button{font:inherit}
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-y:contain;
-  background:var(--color-background);
+  background:
+    linear-gradient(
+      157deg,
+      #9BCB43 0%,
+      #83B638 37%,
+      #567C2A 100%
+    ) 0 0 / 100% calc(410px + env(safe-area-inset-top)) no-repeat,
+    var(--color-background);
+  background-attachment:local;
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
@@ -1900,6 +1908,10 @@ body.modal-open{
 html.modal-open .app{
   overflow:hidden;
   touch-action:none;
+}
+html.modal-open .floating-actions-group{
+  visibility:hidden;
+  pointer-events:none;
 }
 * {
   scrollbar-width: none;

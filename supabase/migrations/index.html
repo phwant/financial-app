@@ -1034,5 +1034,316 @@
     })
   };
 })();
+
+<script>
+/* =========================================
+   PART 3 — SUPABASE CONNECTION & DATA LOADING
+========================================= */
+
+(() => {
+  "use strict";
+
+  const SUPABASE_URL =
+    "https://hsxgbjrizttwyxyvugbz.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_YsDE61OC-0fTymC27TRtXw_-m_SKqtw";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const $ = (id) => document.getElementById(id);
+
+  let currentEntries = [];
+  let requestNumber = 0;
+  let activeCategory = "all";
+
+  const money = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  function formatMoney(value) {
+    return "฿" + money.format(Number(value) || 0);
+  }
+
+  function showMessage(message) {
+    const toast = $("toast");
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showMessage.timer);
+
+    showMessage.timer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
+
+  function getMonthRange() {
+    const selected = window.FinancialApp.getSelectedMonth();
+
+    const start =
+      `${selected.monthKey}-01`;
+
+    const next = new Date(
+      selected.year,
+      selected.month,
+      1
+    );
+
+    const end =
+      `${next.getFullYear()}-${String(
+        next.getMonth() + 1
+      ).padStart(2, "0")}-01`;
+
+    return { start, end };
+  }
+
+  function updateSummary(entries) {
+    let income = 0;
+    let expense = 0;
+    let deduction = 0;
+
+    entries.forEach((entry) => {
+      const amount = Number(entry.amount) || 0;
+
+      if (entry.financial_type === "Income") {
+        income += amount;
+      }
+
+      if (entry.financial_type === "Expense") {
+        expense += amount;
+      }
+
+      if (entry.financial_type === "Deduction") {
+        deduction += amount;
+      }
+    });
+
+    const balance = income - expense;
+
+    $("incomeValue").textContent = formatMoney(income);
+    $("expenseValue").textContent = formatMoney(expense);
+    $("deductionValue").textContent = formatMoney(deduction);
+    $("balanceValue").textContent = formatMoney(balance);
+
+    $("balanceComparison").textContent =
+      "Monthly balance (Income − Expense)";
+  }
+
+  function getCategoryOrder(type) {
+    const order = {
+      Income: 0,
+      Expense: 1,
+      Deduction: 2
+    };
+
+    return order[type] ?? 3;
+  }
+
+  function createEntryCard(entry) {
+    const card = document.createElement("article");
+    card.className = "entry-card";
+
+    const icon = document.createElement("div");
+    icon.className = "entry-icon";
+
+    const iconElement = document.createElement("i");
+
+    const iconNames = {
+      Income: "trending-up",
+      Expense: "trending-down",
+      Deduction: "receipt"
+    };
+
+    iconElement.setAttribute(
+      "data-lucide",
+      iconNames[entry.financial_type] || "circle"
+    );
+
+    icon.appendChild(iconElement);
+
+    const info = document.createElement("div");
+    info.className = "entry-info";
+
+    const title = document.createElement("div");
+    title.className = "entry-title";
+    title.textContent = entry.title || "Untitled";
+
+    const note = document.createElement("div");
+    note.className = "entry-note";
+
+    note.textContent =
+      entry.note || entry.financial_type || "";
+
+    info.append(title, note);
+
+    const amount = document.createElement("div");
+    amount.className = "entry-amount";
+    amount.textContent = formatMoney(entry.amount);
+
+    if (entry.financial_type === "Income") {
+      amount.style.color = "var(--income)";
+    } else if (entry.financial_type === "Expense") {
+      amount.style.color = "var(--expense)";
+    } else {
+      amount.style.color = "var(--deduction)";
+    }
+
+    card.append(icon, info, amount);
+
+    return card;
+  }
+
+  function renderEntries() {
+    const list = $("entriesList");
+    const empty = $("entriesEmpty");
+
+    if (!list || !empty) return;
+
+    const searchText =
+      ($("entriesSearch")?.value || "")
+        .trim()
+        .toLowerCase();
+
+    const filtered = currentEntries
+      .filter((entry) => {
+        if (
+          activeCategory !== "all" &&
+          entry.financial_type.toLowerCase() !== activeCategory
+        ) {
+          return false;
+        }
+
+        const searchableText = [
+          entry.title,
+          entry.note,
+          entry.financial_type
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(searchText);
+      })
+      .sort((a, b) => {
+        const groupDifference =
+          getCategoryOrder(a.financial_type) -
+          getCategoryOrder(b.financial_type);
+
+        if (groupDifference !== 0) {
+          return groupDifference;
+        }
+
+        return new Date(b.entry_date) - new Date(a.entry_date);
+      });
+
+    list.replaceChildren();
+
+    filtered.forEach((entry) => {
+      list.appendChild(createEntryCard(entry));
+    });
+
+    empty.hidden = filtered.length > 0;
+    list.hidden = filtered.length === 0;
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  }
+
+  async function loadMonthlyEntries() {
+    const thisRequest = ++requestNumber;
+
+    const list = $("entriesList");
+
+    if (list) {
+      list.replaceChildren();
+
+      const loading = document.createElement("div");
+      loading.className = "empty-state";
+      loading.textContent = "Loading entries...";
+      list.appendChild(loading);
+    }
+
+    try {
+      const { start, end } = getMonthRange();
+
+      const { data, error } = await supabaseClient
+        .from("financial_entries")
+        .select("*")
+        .gte("entry_date", start)
+        .lt("entry_date", end)
+        .order("entry_date", { ascending: false });
+
+      if (thisRequest !== requestNumber) return;
+
+      if (error) throw error;
+
+      currentEntries = data || [];
+
+      updateSummary(currentEntries);
+      renderEntries();
+
+    } catch (error) {
+      console.error("Unable to load financial entries:", error);
+
+      if (thisRequest !== requestNumber) return;
+
+      if (list) list.replaceChildren();
+
+      showMessage("Unable to load financial data. Please try again.");
+    }
+  }
+
+  /* ---------- CATEGORY TABS ---------- */
+
+  $("entriesCategories")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category]");
+
+    if (!button) return;
+
+    activeCategory = button.dataset.category;
+
+    $("entriesCategories")
+      .querySelectorAll("[data-category]")
+      .forEach((tab) => {
+        tab.classList.toggle("active", tab === button);
+      });
+
+    renderEntries();
+  });
+
+  /* ---------- SEARCH ---------- */
+
+  $("entriesSearch")?.addEventListener("input", renderEntries);
+
+  $("clearEntriesSearch")?.addEventListener("click", () => {
+    const search = $("entriesSearch");
+    if (!search) return;
+
+    search.value = "";
+    renderEntries();
+  });
+
+  /* ---------- MONTH CHANGE ---------- */
+
+  document.addEventListener("app:monthchange", () => {
+    loadMonthlyEntries();
+  });
+
+  /* ---------- INITIAL LOAD ---------- */
+
+  window.FinancialApp.loadMonthlyEntries =
+    loadMonthlyEntries;
+
+  window.FinancialApp.getEntries = () => currentEntries.slice();
+
+  loadMonthlyEntries();
+
+})();
+</script>
+
 </body>
 </html>

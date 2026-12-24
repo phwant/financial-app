@@ -40,7 +40,14 @@ body{
   overflow-x:clip;
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
-  background:#202522;
+  background:
+    linear-gradient(
+      157deg,
+      #9BCB43 0%,
+      #83B638 37%,
+      #567C2A 100%
+    ) 0 0 / 100% calc(410px + env(safe-area-inset-top)) no-repeat,
+    #202522;
 }
 button{font:inherit}
 .app{
@@ -54,15 +61,7 @@ button{font:inherit}
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   overscroll-behavior-y:contain;
-  background:
-    linear-gradient(
-      157deg,
-      #9BCB43 0%,
-      #83B638 37%,
-      #567C2A 100%
-    ) 0 0 / 100% calc(410px + env(safe-area-inset-top)) no-repeat,
-    var(--color-background);
-  background-attachment:local;
+  background:var(--color-background);
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
 .hero{
@@ -1910,8 +1909,7 @@ html.modal-open .app{
   touch-action:none;
 }
 html.modal-open .floating-actions-group{
-  visibility:hidden;
-  pointer-events:none;
+  display:none;
 }
 * {
   scrollbar-width: none;

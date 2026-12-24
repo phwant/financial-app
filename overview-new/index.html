@@ -872,6 +872,21 @@ html.modal-open .toast{
   background: rgba(155,203,67,.10);
   color: #fff;
 }
+.entry-type-option.active[data-entry-type="Income"] {
+  color: #A5F28A;
+  background: rgba(82,197,29,.30);
+  border-color: rgba(82,197,29,.48);
+}
+.entry-type-option.active[data-entry-type="Expense"] {
+  color: #FF9CAB;
+  background: rgba(222,62,82,.30);
+  border-color: rgba(222,62,82,.48);
+}
+.entry-type-option.active[data-entry-type="Deduction"] {
+  color: #FFC078;
+  background: rgba(235,143,28,.30);
+  border-color: rgba(235,143,28,.48);
+}
 .entry-scan-button {
   height: 46px;
   min-height: 46px;
@@ -881,14 +896,17 @@ html.modal-open .toast{
   justify-content: center;
   gap: 4px;
   padding: 0 3px;
-  border: 1px solid rgba(235,143,28,.32);
+  border: 1px solid rgba(255,255,255,.10);
   border-radius: 13px;
-  background: rgba(235,143,28,.12);
-  color: #FFC078;
+  background: rgba(255,255,255,.055);
+  color: rgba(255,255,255,.62);
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.entry-scan-button:disabled {
+  opacity: .55;
 }
 .entry-expense-summary {
   width: 100%;
@@ -1264,6 +1282,23 @@ html.modal-open .toast{
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
 }
+.manage-item-expense-options + .manage-item-editor-section {
+  margin-top: 18px;
+}
+#manageItemEffectiveMonth {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  overflow: hidden;
+  text-align: left;
+}
+#manageItemEffectiveMonth::-webkit-date-and-time-value {
+  text-align: left;
+}
 .manage-item-expense-option {
   height: 46px;
   min-height: 46px;
@@ -1420,7 +1455,18 @@ html.modal-open .toast{
   height: 20px;
   flex-shrink: 0;
 }
+.entry-scan-status {
+  margin-top: 7px;
+  color: #FFC078;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.entry-scan-status:empty {
+  display: none;
+}
 .entry-scan-filename {
+  margin-top: 3px;
   color: rgba(255,255,255,.48);
   font-size: 11px;
   line-height: 1.45;
@@ -3105,7 +3151,8 @@ body.modal-open{
         </button>
         <input type="file" id="scanImageInput" accept="image/*" hidden>
       </div>
-      <div class="entry-scan-filename" id="entryScanFilename" aria-live="polite"></div>
+     <div class="entry-scan-status" id="entryScanStatus" aria-live="polite"></div>
+    <div class="entry-scan-filename" id="entryScanFilename" aria-live="polite"></div>
     </div>
       <div class="entry-section" id="entryExpenseTypeSection" hidden>
         <button
@@ -4922,8 +4969,10 @@ if (savedPhoto) {
 profileButton.addEventListener('click', () => {
   profileFile.click();
 });
+
 profileFile.addEventListener('change', () => {
   const file = profileFile.files && profileFile.files[0];
+  profileFile.value = '';
   if (!file) return;
   if (!file.type.startsWith('image/')) {
     showToast('Please select an image');
@@ -6322,6 +6371,8 @@ const scanImageInput =
   document.getElementById('scanImageInput');
 const entryScanFilename =
   document.getElementById('entryScanFilename');
+const entryScanStatus =
+  document.getElementById('entryScanStatus');
 entryScanButton.addEventListener('click', () => {
   selectEntryType('Deduction');
   scanImageInput.click();
@@ -6527,9 +6578,9 @@ async function handleDeductionImageSelected(event) {
     return;
   }
   entryScanFilename.textContent = file.name;
+  entryScanStatus.textContent = 'Preparing scan...';
   deductionOCRInProgress = true;
   entryScanButton.disabled = true;
-  const scanLabel = entryScanButton.querySelector('span');
   try {
     const imageBuffer = await file.arrayBuffer();
     const imageDigest = await crypto.subtle.digest(
@@ -6549,7 +6600,7 @@ async function handleDeductionImageSelected(event) {
           logger: message => {
             if (message.status === 'recognizing text') {
               const percent = Math.round(message.progress * 100);
-              scanLabel.textContent = `Scanning ${percent}%`;
+              entryScanStatus.textContent = `Scanning ${percent}%`;
             }
           }
         }
@@ -6580,7 +6631,7 @@ async function handleDeductionImageSelected(event) {
   } finally {
     deductionOCRInProgress = false;
     entryScanButton.disabled = false;
-    scanLabel.textContent = 'Scan';
+    entryScanStatus.textContent = '';
     event.target.value = '';
   }
 }

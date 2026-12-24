@@ -7404,13 +7404,16 @@ deleteConfirmSubmit.addEventListener('click', async () => {
   saveButton.disabled = true;
   deleteConfirmSubmit.textContent = 'Deleting...';
   try {
-    const result = await supabaseClient
-      .from('financial_entries')
-      .delete()
-      .eq('id', targetEntryId)
-      .select('id')
-      .single();
+    const result = await supabaseClient.rpc(
+      'delete_financial_entries',
+      {
+        p_entry_ids: [Number(targetEntryId)]
+      }
+    );
     if (result.error) throw result.error;
+    if (Number(result.data) !== 1) {
+      throw new Error('Deleted entry count mismatch');
+    }
     deleteConfirmModal.hidden = true;
     closeEntryModal();
     editingEntryId = null;
@@ -7490,27 +7493,35 @@ bulkDeleteConfirmSubmit.addEventListener('click', async () => {
   entriesBulkDone.disabled = true;
   entriesSelectAll.disabled = true;
   try {
-    const result = await supabaseClient
-      .from('financial_entries')
-      .delete()
-      .in('id', targetEntryIds)
-      .select('id');
+    const numericEntryIds = targetEntryIds.map(Number);
+    if (
+      numericEntryIds.some(
+        id => !Number.isSafeInteger(id) || id <= 0
+      ) ||
+      new Set(numericEntryIds).size !== numericEntryIds.length
+    ) {
+      throw new Error('Invalid selected entry IDs');
+    }
+    const result = await supabaseClient.rpc(
+      'delete_financial_entries',
+      {
+        p_entry_ids: numericEntryIds
+      }
+    );
     if (result.error) throw result.error;
+    const deletedCount = Number(result.data);
+    if (deletedCount !== numericEntryIds.length) {
+      throw new Error('Deleted entry count mismatch');
+    }
     const deletedIds = new Set(
       (result.data || []).map(item => String(item.id))
     );
     bulkDeleteConfirmModal.hidden = true;
     await fetchOverviewData();
     resetEntriesAfterSelectionMode();
-    if (deletedIds.size === targetEntryIds.length) {
-      showToast(
-        `${deletedIds.size} entries deleted successfully`
-      );
-    } else {
-      showToast(
-        'Some entries could not be deleted. Please check again.'
-      );
-    }
+    showToast(
+      `${deletedCount} entries deleted successfully`
+    );
   } catch (error) {
     console.error('Bulk delete entries error:', error);
     bulkDeleteConfirmModal.hidden = true;

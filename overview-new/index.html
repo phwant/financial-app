@@ -31,18 +31,20 @@
       --modal-surface: rgba(255,255,255,.05);
       --modal-surface-blur: 30px;
     }
-*{box-sizing:border-box}
+* { 
+box-sizing: border-box; margin: 0; padding: 0; 
+font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif; 
+-webkit-tap-highlight-color: transparent; 
+}
 html,
 body{
   width:100%;
   min-height:100dvh;
   margin:0;
+  overflow-x:clip;
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
   background: #202522;
-}
-body{
-  overflow-x:hidden;
 }
 button{font:inherit}
 .app{
@@ -1885,6 +1887,10 @@ html.modal-open .toast{
   background: var(--color-accent);
   color: #202522;
   font-size: 14px;
+}
+html,
+body{
+  overscroll-behavior-y: none;
 }
 html.modal-open,
 body.modal-open{

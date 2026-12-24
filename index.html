@@ -56,27 +56,24 @@ html { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body { scrollbar-width: none; -ms-overflow-style: none; }
 body::-webkit-scrollbar { display: none; width: 0; height: 0; }
-
-    .container { padding:8px 20px 24px; }
-    .hero-section{
-      position: relative;
-      overflow: hidden;
-      padding-bottom: 24px;
-    }
-
-    .hero-section > *{
-      position: relative;
-      z-index: 1;
-    }
-      
-    .app-header { 
-      display: flex; justify-content: space-between; align-items: center; 
-      padding-top:calc(env(safe-area-inset-top) + 16px);
-      padding-right:20px;
-      padding-left:20px;
-      padding-bottom:8px;
-    }
-    .header-left { display: flex; align-items: center; gap: 12px; }
+.container { padding:8px 20px 24px; }
+.hero-section{
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 24px;
+}
+.hero-section > *{
+  position: relative;
+  z-index: 1;
+}
+.app-header { 
+  display: flex; justify-content: space-between; align-items: center; 
+  padding-top:calc(env(safe-area-inset-top) + 16px);
+  padding-right:20px;
+  padding-left:20px;
+  padding-bottom:8px;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
     
     .home-icon-box { 
       width: 42px; height: 42px; border-radius: 15px; 

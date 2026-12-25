@@ -50,7 +50,10 @@ button{font:inherit}
   height:100vh;
   min-height:100vh;
   margin:0 auto;
-  overflow:visible;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:none;
   background:var(--color-background);
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
 }
@@ -7888,7 +7891,7 @@ function showPage(page) {
     'aria-current',
     isOverview ? 'false' : 'page'
   );
-  window.scrollTo(0, 0);
+  document.querySelector('.app').scrollTo(0, 0);
 }
   document.getElementById('overviewNav').addEventListener(
     'click', () => showPage('overview')

@@ -47,7 +47,8 @@ button{font:inherit}
   position:relative;
   width:100%;
   max-width:520px;
-  min-height:100dvh;
+  height:100vh;
+  min-height:100vh;
   margin:0 auto;
   overflow:visible;
   background:var(--color-background);
@@ -55,7 +56,7 @@ button{font:inherit}
 }
 .hero{
   height:calc(410px + env(safe-area-inset-top));
-  position:absolute;
+  position:sticky;
   top:0;
   left:0;
   right:0;
@@ -1893,6 +1894,10 @@ body.modal-open{
   overflow:hidden;
   overscroll-behavior:none;
   touch-action:none;
+}
+html.modal-open .app{
+  overflow-y:hidden;
+  overscroll-behavior:none;
 }
 * {
   scrollbar-width: none;

@@ -3624,19 +3624,17 @@ body.modal-open{
 
 /* =========================================
    DOUBLE TAP PROTECTION
-   - Single tap: execute after 50ms
-   - Double tap at the same position:
-     cancel both taps
-   - Native pickers and text controls:
-     remain immediate
+   - First tap: execute immediately
+   - Same-position second tap: suppress
+   - Different-position tap: execute immediately
+   - Native controls and pickers: remain untouched
 ========================================= */
 
 (() => {
-  const DOUBLE_TAP_DELAY = 50;
-  const SAME_POSITION_DISTANCE = 12;
+  const DOUBLE_TAP_WINDOW = 350;
+  const SAME_POSITION_DISTANCE = 24;
 
-  let pendingTap = null;
-  let replayingClick = false;
+  let lastTap = null;
 
   function shouldBypass(event) {
     const target = event.target instanceof Element
@@ -3645,12 +3643,12 @@ body.modal-open{
 
     if (!target) return true;
 
-    // Keep keyboard-generated clicks immediate.
+    // Keep keyboard and programmatic clicks untouched.
     if (!event.isTrusted || event.detail === 0) {
       return true;
     }
 
-    // Preserve native iOS pickers and normal text input.
+    // Preserve native iOS pickers and normal input behavior.
     return Boolean(
       target.closest(`
         #profileButton,
@@ -3663,105 +3661,42 @@ body.modal-open{
     );
   }
 
-  function executePendingTap() {
-    if (!pendingTap) return;
-
-    const tap = pendingTap;
-    pendingTap = null;
-    clearTimeout(tap.timer);
-
-    if (!tap.target.isConnected) return;
-
-    // Do not execute actions on controls that became disabled.
-    if (
-      tap.target.closest(
-        'button:disabled, input:disabled, select:disabled'
-      )
-    ) {
-      return;
-    }
-
-    replayingClick = true;
-
-    try {
-      tap.target.click();
-    } finally {
-      replayingClick = false;
-    }
-  }
-
   document.addEventListener(
     'click',
     event => {
-      if (replayingClick || shouldBypass(event)) return;
-
-      // Stop the original click until we know whether
-      // another tap occurs at the same position.
-      event.preventDefault();
-      event.stopImmediatePropagation();
+      if (shouldBypass(event)) return;
 
       const now = Date.now();
       const x = event.clientX;
       const y = event.clientY;
 
-      if (pendingTap) {
+      if (lastTap) {
         const distance = Math.hypot(
-          x - pendingTap.x,
-          y - pendingTap.y
+          x - lastTap.x,
+          y - lastTap.y
         );
 
-        const elapsed = now - pendingTap.time;
+        const elapsed = now - lastTap.time;
 
         if (
-          elapsed <= DOUBLE_TAP_DELAY &&
+          elapsed <= DOUBLE_TAP_WINDOW &&
           distance <= SAME_POSITION_DISTANCE
         ) {
-          // Same-position double tap:
-          // cancel the first and second tap.
-          clearTimeout(pendingTap.timer);
-          pendingTap = null;
+          // Suppress only the second tap.
+          event.preventDefault();
+          event.stopImmediatePropagation();
+
+          lastTap = null;
           return;
         }
-
-        // Different position:
-        // execute the previous tap and start a new one.
-        executePendingTap();
       }
 
-      const target = event.target instanceof Element
-        ? event.target
-        : event.target?.parentElement;
-
-      if (!target) return;
-
-      const tap = {
-        target,
+      // Record this tap and allow it to execute immediately.
+      lastTap = {
         x,
         y,
-        time: now,
-        timer: null
+        time: now
       };
-
-      tap.timer = setTimeout(() => {
-        if (pendingTap === tap) {
-          executePendingTap();
-        }
-      }, DOUBLE_TAP_DELAY);
-
-      pendingTap = tap;
-    },
-    true
-  );
-
-  // Prevent the browser's follow-up double-click event
-  // from causing an additional action.
-  document.addEventListener(
-    'dblclick',
-    event => {
-      if (event.isTrusted) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
     },
     true
   );

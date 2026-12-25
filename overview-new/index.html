@@ -3621,31 +3621,152 @@ body.modal-open{
 </div>
  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
-let lastTapPosition = null;
-document.addEventListener('click', event => {
-  if (event.detail === 0) return;
-  const now = Date.now();
-  const currentX = event.clientX;
-  const currentY = event.clientY;
-  if (lastTapPosition) {
-    const elapsed = now - lastTapPosition.time;
-    const distance = Math.hypot(
-      currentX - lastTapPosition.x,
-      currentY - lastTapPosition.y
+
+/* =========================================
+   DOUBLE TAP PROTECTION
+   - Single tap: execute after 350ms
+   - Double tap at the same position:
+     cancel both taps
+   - Native pickers and text controls:
+     remain immediate
+========================================= */
+
+(() => {
+  const DOUBLE_TAP_DELAY = 350;
+  const SAME_POSITION_DISTANCE = 24;
+
+  let pendingTap = null;
+  let replayingClick = false;
+
+  function shouldBypass(event) {
+    const target = event.target instanceof Element
+      ? event.target
+      : event.target?.parentElement;
+
+    if (!target) return true;
+
+    // Keep keyboard-generated clicks immediate.
+    if (!event.isTrusted || event.detail === 0) {
+      return true;
+    }
+
+    // Preserve native iOS pickers and normal text input.
+    return Boolean(
+      target.closest(`
+        #profileButton,
+        #entryScanButton,
+        input,
+        textarea,
+        select,
+        [contenteditable="true"]
+      `)
     );
-    if (elapsed <= 350 && distance <= 24) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      lastTapPosition = null;
+  }
+
+  function executePendingTap() {
+    if (!pendingTap) return;
+
+    const tap = pendingTap;
+    pendingTap = null;
+    clearTimeout(tap.timer);
+
+    if (!tap.target.isConnected) return;
+
+    // Do not execute actions on controls that became disabled.
+    if (
+      tap.target.closest(
+        'button:disabled, input:disabled, select:disabled'
+      )
+    ) {
       return;
     }
+
+    replayingClick = true;
+
+    try {
+      tap.target.click();
+    } finally {
+      replayingClick = false;
+    }
   }
-  lastTapPosition = {
-    time: now,
-    x: currentX,
-    y: currentY
-  };
-}, true);
+
+  document.addEventListener(
+    'click',
+    event => {
+      if (replayingClick || shouldBypass(event)) return;
+
+      // Stop the original click until we know whether
+      // another tap occurs at the same position.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      const now = Date.now();
+      const x = event.clientX;
+      const y = event.clientY;
+
+      if (pendingTap) {
+        const distance = Math.hypot(
+          x - pendingTap.x,
+          y - pendingTap.y
+        );
+
+        const elapsed = now - pendingTap.time;
+
+        if (
+          elapsed <= DOUBLE_TAP_DELAY &&
+          distance <= SAME_POSITION_DISTANCE
+        ) {
+          // Same-position double tap:
+          // cancel the first and second tap.
+          clearTimeout(pendingTap.timer);
+          pendingTap = null;
+          return;
+        }
+
+        // Different position:
+        // execute the previous tap and start a new one.
+        executePendingTap();
+      }
+
+      const target = event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
+
+      if (!target) return;
+
+      const tap = {
+        target,
+        x,
+        y,
+        time: now,
+        timer: null
+      };
+
+      tap.timer = setTimeout(() => {
+        if (pendingTap === tap) {
+          executePendingTap();
+        }
+      }, DOUBLE_TAP_DELAY);
+
+      pendingTap = tap;
+    },
+    true
+  );
+
+  // Prevent the browser's follow-up double-click event
+  // from causing an additional action.
+  document.addEventListener(
+    'dblclick',
+    event => {
+      if (event.isTrusted) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    },
+    true
+  );
+})();
+
 const SUPABASE_URL = "https://hsxgbjrizttwyxyvugbz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YsDE61OC-0fTymC27TRtXw_-m_SKqtw";
 const supabaseClient = window.supabase.createClient(

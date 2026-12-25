@@ -4341,7 +4341,8 @@ function renderEntries(entries) {
   visibleEntries.forEach(item => {
     const type = String(item.financial_type || '').toLowerCase();
     const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
-    const isOther = item.title === 'อื่นๆ' && item.note;
+    const note = String(item.note || '').trim();
+    const isOther = item.title === 'อื่นๆ' && note;
     const card = document.createElement('div');
     const isSelected = selectedEntryIds.has(
       String(item.id)
@@ -4378,7 +4379,7 @@ function renderEntries(entries) {
     typeText.className = 'highlight-type';
     typeText.textContent = isOther
       ? `${typeLabel} • อื่นๆ`
-      : typeLabel;
+      : `${typeLabel}${note ? ` • ${note}` : ''}`;
     const amount = document.createElement('div');
     amount.className = 'highlight-amount';
     amount.textContent =
@@ -4495,12 +4496,14 @@ function renderEntries(entries) {
         info.className = 'highlight-info';
         const name = document.createElement('div');
         name.className = 'highlight-title';
-        const isOther = entry.title === 'อื่นๆ' && entry.note;
-        name.textContent = isOther ? entry.note : (entry.title || '');
+        const note = String(entry.note || '').trim();
+        const isOther = entry.title === 'อื่นๆ' && note;
+        name.textContent = isOther ? note : (entry.title || '');
         const typeText = document.createElement('div');
         typeText.className = 'highlight-type';
-        typeText.textContent =
-          groupLabels[type];
+        typeText.textContent = isOther
+          ? `${groupLabels[type]} • อื่นๆ`
+          : `${groupLabels[type]}${note ? ` • ${note}` : ''}`;
         info.append(name, typeText);
         const amount = document.createElement('div');
         amount.className = 'highlight-amount';

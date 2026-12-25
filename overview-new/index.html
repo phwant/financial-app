@@ -3624,7 +3624,7 @@ body.modal-open{
 
 /* =========================================
    DOUBLE TAP PROTECTION
-   - Single tap: execute after 350ms
+   - Single tap: execute after 50ms
    - Double tap at the same position:
      cancel both taps
    - Native pickers and text controls:
@@ -3633,7 +3633,7 @@ body.modal-open{
 
 (() => {
   const DOUBLE_TAP_DELAY = 50;
-  const SAME_POSITION_DISTANCE = 24;
+  const SAME_POSITION_DISTANCE = 12;
 
   let pendingTap = null;
   let replayingClick = false;

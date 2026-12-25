@@ -289,8 +289,18 @@ h1{
   opacity:.65;
   min-height:34px;
 }
+.summary-card.is-loading .donut-wrap::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  box-sizing:border-box;
+  border:14px solid rgba(255,255,255,.16);
+  border-radius:50%;
+  pointer-events:none;
+  opacity:1;
+}
 .summary-card.is-loading .donut-chart{
-  opacity:.25;
+  opacity:0;
   transition:opacity .2s ease;
 }
 .summary-card.is-loading .donut-number{

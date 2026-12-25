@@ -3621,6 +3621,31 @@ body.modal-open{
 </div>
  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
+let lastTapPosition = null;
+document.addEventListener('click', event => {
+  if (event.detail === 0) return;
+  const now = Date.now();
+  const currentX = event.clientX;
+  const currentY = event.clientY;
+  if (lastTapPosition) {
+    const elapsed = now - lastTapPosition.time;
+    const distance = Math.hypot(
+      currentX - lastTapPosition.x,
+      currentY - lastTapPosition.y
+    );
+    if (elapsed <= 350 && distance <= 24) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      lastTapPosition = null;
+      return;
+    }
+  }
+  lastTapPosition = {
+    time: now,
+    x: currentX,
+    y: currentY
+  };
+}, true);
 const SUPABASE_URL = "https://hsxgbjrizttwyxyvugbz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YsDE61OC-0fTymC27TRtXw_-m_SKqtw";
 const supabaseClient = window.supabase.createClient(

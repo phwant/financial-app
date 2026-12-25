@@ -4919,7 +4919,8 @@ function renderHighlights(entries, previous) {
   highlights.forEach(item => {
     const type = String(item.financial_type || '').toLowerCase();
     const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
-    const isOther = item.title === 'อื่นๆ' && item.note;
+    const note = String(item.note || '').trim();
+    const isOther = item.title === 'อื่นๆ' && note;
     const card = document.createElement('div');
     card.className = 'highlight-card';
     const icon = document.createElement('div');
@@ -4937,7 +4938,7 @@ function renderHighlights(entries, previous) {
     typeText.className = 'highlight-type';
     typeText.textContent = isOther
       ? `${typeLabel} • อื่นๆ`
-      : typeLabel;
+      : `${typeLabel}${note ? ` • ${note}` : ''}`;
     const amount = document.createElement('div');
     amount.className = 'highlight-amount';
     amount.textContent = '฿' + Number(item.amount || 0).toLocaleString(

@@ -52,7 +52,6 @@ button{font:inherit}
   overflow:visible;
   background:var(--color-background);
   padding-bottom:calc(140px + env(safe-area-inset-bottom));
-  touch-action: manipulation;
 }
 .hero{
   height:calc(410px + env(safe-area-inset-top));
@@ -3622,87 +3621,6 @@ body.modal-open{
 </div>
  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
-/*
-/* =========================================
-   DOUBLE TAP PROTECTION
-   - First tap: execute immediately
-   - Same-position second tap: suppress
-   - Different-position tap: execute immediately
-   - Native controls and pickers: remain untouched
-========================================= */
-
-(() => {
-  const DOUBLE_TAP_WINDOW = 350;
-  const SAME_POSITION_DISTANCE = 24;
-
-  let lastTap = null;
-
-  function shouldBypass(event) {
-    const target = event.target instanceof Element
-      ? event.target
-      : event.target?.parentElement;
-
-    if (!target) return true;
-
-    // Keep keyboard and programmatic clicks untouched.
-    if (!event.isTrusted || event.detail === 0) {
-      return true;
-    }
-
-    // Preserve native iOS pickers and normal input behavior.
-    return Boolean(
-      target.closest(`
-        #profileButton,
-        #entryScanButton,
-        input,
-        textarea,
-        select,
-        [contenteditable="true"]
-      `)
-    );
-  }
-
-  document.addEventListener(
-    'click',
-    event => {
-      if (shouldBypass(event)) return;
-
-      const now = Date.now();
-      const x = event.clientX;
-      const y = event.clientY;
-
-      if (lastTap) {
-        const distance = Math.hypot(
-          x - lastTap.x,
-          y - lastTap.y
-        );
-
-        const elapsed = now - lastTap.time;
-
-        if (
-          elapsed <= DOUBLE_TAP_WINDOW &&
-          distance <= SAME_POSITION_DISTANCE
-        ) {
-          // Suppress only the second tap.
-          event.preventDefault();
-          event.stopImmediatePropagation();
-
-          lastTap = null;
-          return;
-        }
-      }
-
-      // Record this tap and allow it to execute immediately.
-      lastTap = {
-        x,
-        y,
-        time: now
-      };
-    },
-    true
-  );
-})();
-*/
 const SUPABASE_URL = "https://hsxgbjrizttwyxyvugbz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YsDE61OC-0fTymC27TRtXw_-m_SKqtw";
 const supabaseClient = window.supabase.createClient(

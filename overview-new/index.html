@@ -2929,7 +2929,7 @@ body.modal-open{
             aria-label="Edit entries"
             title="Edit entries"
           >
-            <i data-lucide="pen-line" aria-hidden="true"></i>
+            <i data-lucide="pencil" aria-hidden="true"></i>
           </button>
         </div>
         <label class="entries-sort-button">
@@ -4531,7 +4531,7 @@ function renderEntries(entries) {
       1
     );
     copyPreviousMonthPeriod.textContent =
-      `${months[previousMonth.getMonth()]} ${previousMonth.getFullYear()} → ` +
+      `${months[previousMonth.getMonth()]} ${previousMonth.getFullYear()} to ` +
       `${months[selected.getMonth()]} ${selected.getFullYear()}`;
     renderCopyPreviousMonthList();
     document.documentElement.classList.add('modal-open');

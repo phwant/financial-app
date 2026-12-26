@@ -2841,11 +2841,11 @@ body.modal-open{
   font-variant-numeric:tabular-nums;
   text-align:right;
 }
-.insights-summary-value.income{color:var(--income)}
-.insights-summary-value.expense{color:var(--expense)}
-.insights-summary-value.deduction{color:var(--deduct)}
-.insights-summary-value.balance,
-.insights-summary-value.savings{color:var(--color-accent-light)}
+.insights-summary-value.insights-income-value{color:var(--income)}
+.insights-summary-value.insights-expense-value{color:var(--expense)}
+.insights-summary-value.insights-deduction-value{color:var(--deduct)}
+.insights-summary-value.insights-net-balance-value,
+.insights-summary-value.insights-savings-value{color:var(--color-accent-light)}
 .insights-summary-comparison{
   display:inline-flex;
   align-items:center;
@@ -3118,21 +3118,21 @@ body.modal-open{
               <span class="insights-summary-label">Income</span>
               <span class="insights-summary-comparison" id="insightsIncomeMoM">—</span>
             </div>
-            <span class="insights-summary-value income" id="insightsIncome">฿0.00</span>
+            <span class="insights-summary-value insights-income-value" id="insightsIncome">฿0.00</span>
           </div>
           <div class="insights-summary-row">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Expenses</span>
               <span class="insights-summary-comparison" id="insightsExpenseMoM">—</span>
             </div>
-            <span class="insights-summary-value expense" id="insightsExpense">฿0.00</span>
+            <span class="insights-summary-value insights-expense-value" id="insightsExpense">฿0.00</span>
           </div>
           <div class="insights-summary-row">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Deduction</span>
               <span class="insights-summary-comparison" id="insightsDeductionMoM">—</span>
             </div>
-            <span class="insights-summary-value deduction" id="insightsDeduction">฿0.00</span>
+            <span class="insights-summary-value insights-deduction-value" id="insightsDeduction">฿0.00</span>
           </div>
           <div class="insights-summary-divider"></div>
           <div class="insights-summary-row">
@@ -3140,14 +3140,14 @@ body.modal-open{
               <span class="insights-summary-label">Balance</span>
               <span class="insights-summary-comparison" id="insightsBalanceMoM">—</span>
             </div>
-            <span class="insights-summary-value balance" id="insightsBalance">฿0.00</span>
+            <span class="insights-summary-value insights-net-balance-value" id="insightsBalance">฿0.00</span>
           </div>
           <div class="insights-summary-row insights-savings-row">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Savings Rate</span>
               <span class="insights-summary-comparison" id="insightsSavingsRateMoM">—</span>
             </div>
-            <span class="insights-summary-value savings" id="insightsSavingsRate">N/A</span>
+            <span class="insights-summary-value insights-savings-value" id="insightsSavingsRate">N/A</span>
           </div>
         </div>
       </section>
@@ -4273,18 +4273,22 @@ function renderInsightsMonthlyComparison(elementId, currentValue, previousValue,
     element.textContent = 'No Data';
     return;
   }
-  if (!previousHasData || previousValue === null || previousValue === 0) {
+  if (!previousHasData) {
     element.textContent = 'No Previous Month Data';
+    return;
+  }
+  if (previousValue === null || previousValue === 0) {
+    element.textContent = 'No Previous Month Baseline';
     return;
   }
   const difference = currentValue - previousValue;
   const percent = kind === 'rate'
     ? null
     : Math.round((difference / Math.abs(previousValue)) * 100);
-  const favorable = kind === 'expense'
-    ? difference < 0
-    : kind === 'deduction'
-      ? null
+  const favorable = difference === 0 || kind === 'deduction'
+    ? null
+    : kind === 'expense'
+      ? difference < 0
       : difference > 0;
   const direction = difference > 0 ? 'up' : difference < 0 ? 'down' : 'flat';
   if (direction !== 'flat') {

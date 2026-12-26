@@ -2774,7 +2774,119 @@ body.modal-open{
   max-width: 100%;
   white-space: pre;
 }
-  </style>
+  
+/* Insights Monthly Summary */
+.insights-page{
+  margin-top:0;
+}
+.insights-monthly-summary{
+  margin-top:28px;
+}
+.insights-section-heading{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 2px 13px;
+}
+.insights-section-heading h2{
+  margin:0;
+  color:#fff;
+  font-size:16px;
+  line-height:1.3;
+  font-weight:800;
+}
+.insights-section-period{
+  color:rgba(255,255,255,.58);
+  font-size:11px;
+  font-weight:650;
+  white-space:nowrap;
+}
+.insights-summary-card{
+  padding:8px 17px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:25px;
+  background:rgba(7,45,50,.12);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  box-shadow:0 9px 26px rgba(0,0,0,.12);
+}
+.insights-summary-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:67px;
+  padding:10px 0;
+}
+.insights-summary-copy{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5px;
+  min-width:0;
+}
+.insights-summary-label{
+  color:rgba(255,255,255,.82);
+  font-size:13px;
+  font-weight:750;
+}
+.insights-summary-value{
+  flex:0 0 auto;
+  color:#fff;
+  font-size:16px;
+  line-height:1.25;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+}
+.insights-summary-value.income{color:var(--income)}
+.insights-summary-value.expense{color:var(--expense)}
+.insights-summary-value.deduction{color:var(--deduct)}
+.insights-summary-value.balance,
+.insights-summary-value.savings{color:var(--color-accent-light)}
+.insights-summary-comparison{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:14px;
+  color:rgba(255,255,255,.58);
+  font-size:10px;
+  line-height:1.35;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  flex-wrap:wrap;
+}
+.insights-summary-comparison svg{
+  width:12px;
+  height:12px;
+  flex:0 0 12px;
+  stroke-width:2.7;
+}
+.insights-summary-comparison.up{color:#8edb75}
+.insights-summary-comparison.down{color:#ff8994}
+.insights-summary-comparison.neutral{color:rgba(255,255,255,.55)}
+.insights-summary-divider{
+  height:1px;
+  background:rgba(255,255,255,.13);
+}
+.insights-savings-row{
+  min-height:72px;
+}
+.insights-summary-card.is-loading .insights-summary-value,
+.insights-summary-card.is-loading .insights-summary-comparison,
+.insights-summary-card.is-error .insights-summary-value,
+.insights-summary-card.is-error .insights-summary-comparison{
+  opacity:.55;
+}
+@media(max-width:380px){
+  .insights-summary-card{padding-right:13px;padding-left:13px}
+  .insights-summary-value{font-size:14px}
+  .insights-summary-comparison{font-size:9px}
+}
+
+</style>
 </head>
 <body>
   <main class="app">
@@ -2994,7 +3106,52 @@ body.modal-open{
           </div>
       </div>
     </section>
-    <section id="insightsPage" hidden aria-label="Insights"></section>
+    <section id="insightsPage" class="insights-page" hidden aria-label="Insights">
+      <section class="insights-monthly-summary" aria-labelledby="insightsMonthlySummaryTitle">
+        <div class="insights-section-heading">
+          <h2 id="insightsMonthlySummaryTitle">Monthly Summary</h2>
+          <span class="insights-section-period" id="insightsMonthlySummaryPeriod"></span>
+        </div>
+        <div class="insights-summary-card" id="insightsMonthlySummaryCard" aria-live="polite">
+          <div class="insights-summary-row">
+            <div class="insights-summary-copy">
+              <span class="insights-summary-label">Income</span>
+              <span class="insights-summary-comparison" id="insightsIncomeMoM">—</span>
+            </div>
+            <span class="insights-summary-value income" id="insightsIncome">฿0.00</span>
+          </div>
+          <div class="insights-summary-row">
+            <div class="insights-summary-copy">
+              <span class="insights-summary-label">Expenses</span>
+              <span class="insights-summary-comparison" id="insightsExpenseMoM">—</span>
+            </div>
+            <span class="insights-summary-value expense" id="insightsExpense">฿0.00</span>
+          </div>
+          <div class="insights-summary-row">
+            <div class="insights-summary-copy">
+              <span class="insights-summary-label">Deduction</span>
+              <span class="insights-summary-comparison" id="insightsDeductionMoM">—</span>
+            </div>
+            <span class="insights-summary-value deduction" id="insightsDeduction">฿0.00</span>
+          </div>
+          <div class="insights-summary-divider"></div>
+          <div class="insights-summary-row">
+            <div class="insights-summary-copy">
+              <span class="insights-summary-label">Balance</span>
+              <span class="insights-summary-comparison" id="insightsBalanceMoM">—</span>
+            </div>
+            <span class="insights-summary-value balance" id="insightsBalance">฿0.00</span>
+          </div>
+          <div class="insights-summary-row insights-savings-row">
+            <div class="insights-summary-copy">
+              <span class="insights-summary-label">Savings Rate</span>
+              <span class="insights-summary-comparison" id="insightsSavingsRateMoM">—</span>
+            </div>
+            <span class="insights-summary-value savings" id="insightsSavingsRate">N/A</span>
+          </div>
+        </div>
+      </section>
+    </section>
       <section class="summary-card" id="overviewSummary" aria-label="Summary">
         <div class="donut-wrap">
           <div id="expenseDonut" class="donut-chart"></div>
@@ -3780,6 +3937,7 @@ function setOverviewLoadingState() {
 async function fetchOverviewData() {
   const requestId = ++fetchRequestId;
   renderHighlightsState('loading');
+  renderInsightsMonthlySummary('loading');
   setOverviewLoadingState();
   const year = selected.getFullYear();
   const month = selected.getMonth();
@@ -3841,6 +3999,7 @@ async function fetchOverviewData() {
     updateCopyPreviousMonthButton();
     renderOverviewSummary(currentEntries);
     renderEntriesSummary(currentEntries, previousEntries);
+    renderInsightsMonthlySummary();
     renderHighlights(currentEntries, previousEntries);
     renderEntries(currentEntries);
     document.querySelector('.balance').classList.remove('is-loading');
@@ -3850,6 +4009,7 @@ async function fetchOverviewData() {
     console.error('Supabase fetch error:', error);
     showToast('Unable to load financial data');
     renderHighlightsState('error');
+    renderInsightsMonthlySummary('error');
     const balance = document.querySelector('.balance');
     const summary = document.getElementById('overviewSummary');
     balance.classList.remove('is-loading');
@@ -4075,6 +4235,162 @@ function getBalance(entries) {
     element.classList.add('down');
   }
 }
+
+function formatInsightsBaht(value, includeSign = false) {
+  const amount = Math.abs(Number(value) || 0).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  if (!includeSign || value === 0) return '฿' + amount;
+  return (value > 0 ? '+' : '−') + '฿' + amount;
+}
+function getInsightsMonthlyTotals(entries) {
+  const totals = { income: 0, expense: 0, deduction: 0 };
+  (entries || []).forEach(item => {
+    const amount = Number(item.amount) || 0;
+    const type = String(item.financial_type || '').toLowerCase();
+    if (type === 'income') totals.income += amount;
+    else if (type === 'expense') totals.expense += amount;
+    else if (type === 'deduction') totals.deduction += amount;
+  });
+  totals.balance = totals.income - totals.expense;
+  totals.savingsRate = totals.income > 0
+    ? (totals.balance / totals.income) * 100
+    : null;
+  return totals;
+}
+function renderInsightsMonthlyComparison(elementId, currentValue, previousValue, options = {}) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  element.replaceChildren();
+  element.className = 'insights-summary-comparison neutral';
+  const { currentHasData, previousHasData, isFuture, kind } = options;
+  if (isFuture) {
+    element.textContent = 'Upcoming';
+    return;
+  }
+  if (!currentHasData) {
+    element.textContent = 'No Data';
+    return;
+  }
+  if (!previousHasData || previousValue === null || previousValue === 0) {
+    element.textContent = 'No Previous Month Data';
+    return;
+  }
+  const difference = currentValue - previousValue;
+  const percent = kind === 'rate'
+    ? null
+    : Math.round((difference / Math.abs(previousValue)) * 100);
+  const favorable = kind === 'expense'
+    ? difference < 0
+    : kind === 'deduction'
+      ? null
+      : difference > 0;
+  const direction = difference > 0 ? 'up' : difference < 0 ? 'down' : 'flat';
+  if (direction !== 'flat') {
+    const icon = document.createElement('i');
+    icon.dataset.lucide = direction === 'up' ? 'trending-up' : 'trending-down';
+    element.appendChild(icon);
+  }
+  const changeText = kind === 'rate'
+    ? (difference > 0 ? '+' : difference < 0 ? '−' : '') + Math.abs(difference).toFixed(1) + ' pp'
+    : (percent === null ? '' : Math.abs(percent) + '%') +
+      ' vs Previous Month (' + formatInsightsBaht(difference, true) + ')';
+  if (kind === 'rate') {
+    element.appendChild(document.createTextNode(changeText + ' vs Previous Month'));
+  } else {
+    element.appendChild(document.createTextNode(changeText));
+  }
+  if (favorable === true) element.classList.add('up');
+  else if (favorable === false) element.classList.add('down');
+  else element.classList.add('neutral');
+}
+function renderInsightsMonthlySummary(state = 'ready') {
+  const card = document.getElementById('insightsMonthlySummaryCard');
+  if (!card) return;
+  const period = document.getElementById('insightsMonthlySummaryPeriod');
+  if (period) {
+    period.textContent = selected.toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+  const ids = {
+    income: 'insightsIncome',
+    expense: 'insightsExpense',
+    deduction: 'insightsDeduction',
+    balance: 'insightsBalance',
+    savingsRate: 'insightsSavingsRate'
+  };
+  const comparisonIds = {
+    income: 'insightsIncomeMoM',
+    expense: 'insightsExpenseMoM',
+    deduction: 'insightsDeductionMoM',
+    balance: 'insightsBalanceMoM',
+    savingsRate: 'insightsSavingsRateMoM'
+  };
+  if (state === 'loading' || state === 'error') {
+    card.classList.toggle('is-loading', state === 'loading');
+    card.classList.toggle('is-error', state === 'error');
+    Object.values(ids).forEach(id => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = state === 'loading' ? 'Loading...' : 'Unable to load';
+    });
+    Object.values(comparisonIds).forEach(id => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.className = 'insights-summary-comparison neutral';
+        element.textContent = state === 'loading' ? 'Updating...' : 'Unable to load';
+      }
+    });
+    return;
+  }
+  card.classList.remove('is-loading', 'is-error');
+  const current = getInsightsMonthlyTotals(currentEntries);
+  const previous = getInsightsMonthlyTotals(previousEntries);
+  const currentHas = {
+    income: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'income'),
+    expense: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'expense'),
+    deduction: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'deduction'),
+    balance: currentEntries.length > 0,
+    savingsRate: current.income > 0
+  };
+  const previousHas = {
+    income: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'income'),
+    expense: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'expense'),
+    deduction: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'deduction'),
+    balance: previousEntries.length > 0,
+    savingsRate: previous.income > 0
+  };
+  const now = new Date();
+  const selectedMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const isFuture = selectedMonth > currentMonth;
+  document.getElementById(ids.income).textContent = formatInsightsBaht(current.income);
+  document.getElementById(ids.expense).textContent = formatInsightsBaht(current.expense);
+  document.getElementById(ids.deduction).textContent = formatInsightsBaht(current.deduction);
+  document.getElementById(ids.balance).textContent = formatInsightsBaht(current.balance);
+  document.getElementById(ids.savingsRate).textContent =
+    current.savingsRate === null ? 'N/A' : current.savingsRate.toFixed(1) + '%';
+  renderInsightsMonthlyComparison(comparisonIds.income, current.income, previous.income, {
+    currentHasData: currentHas.income, previousHasData: previousHas.income, isFuture, kind: 'income'
+  });
+  renderInsightsMonthlyComparison(comparisonIds.expense, current.expense, previous.expense, {
+    currentHasData: currentHas.expense, previousHasData: previousHas.expense, isFuture, kind: 'expense'
+  });
+  renderInsightsMonthlyComparison(comparisonIds.deduction, current.deduction, previous.deduction, {
+    currentHasData: currentHas.deduction, previousHasData: previousHas.deduction, isFuture, kind: 'deduction'
+  });
+  renderInsightsMonthlyComparison(comparisonIds.balance, current.balance, previous.balance, {
+    currentHasData: currentHas.balance, previousHasData: previousHas.balance, isFuture, kind: 'balance'
+  });
+  renderInsightsMonthlyComparison(comparisonIds.savingsRate, current.savingsRate, previous.savingsRate, {
+    currentHasData: currentHas.savingsRate, previousHasData: previousHas.savingsRate,
+    isFuture, kind: 'rate'
+  });
+  if (window.lucide) lucide.createIcons();
+}
+
 function renderEntriesSummary(current, previous) {
   const label = document.getElementById('balanceLabel');
   const value = document.getElementById('balanceValue');

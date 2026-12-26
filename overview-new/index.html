@@ -2802,44 +2802,49 @@ body.modal-open{
   font-weight:650;
   white-space:nowrap;
 }
+.insights-summary-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
 .insights-summary-card{
-  padding:8px 17px;
+  display:flex;
+  min-width:0;
+  min-height:126px;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:9px;
+  padding:16px 14px 14px;
   border:1px solid rgba(255,255,255,.2);
-  border-radius:25px;
+  border-radius:22px;
   background:rgba(7,45,50,.12);
   -webkit-backdrop-filter:blur(24px);
   backdrop-filter:blur(24px);
   box-shadow:0 9px 26px rgba(0,0,0,.12);
 }
-.insights-summary-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  min-height:67px;
-  padding:10px 0;
-}
 .insights-summary-copy{
   display:flex;
-  flex:1;
+  width:100%;
   flex-direction:column;
   align-items:flex-start;
-  gap:5px;
+  gap:8px;
   min-width:0;
 }
 .insights-summary-label{
-  color:rgba(255,255,255,.82);
-  font-size:13px;
-  font-weight:750;
+  color:rgba(255,255,255,.68);
+  font-size:12px;
+  line-height:1.35;
+  font-weight:700;
 }
 .insights-summary-value{
-  flex:0 0 auto;
+  max-width:100%;
   color:#fff;
-  font-size:16px;
-  line-height:1.25;
+  font-size:18px;
+  line-height:1.2;
   font-weight:850;
   font-variant-numeric:tabular-nums;
-  text-align:right;
+  overflow-wrap:anywhere;
 }
 .insights-summary-value.insights-income-value{color:var(--income)}
 .insights-summary-value.insights-expense-value{color:var(--expense)}
@@ -2867,22 +2872,16 @@ body.modal-open{
 .insights-summary-comparison.up{color:#8edb75}
 .insights-summary-comparison.down{color:#ff8994}
 .insights-summary-comparison.neutral{color:rgba(255,255,255,.55)}
-.insights-summary-divider{
-  height:1px;
-  background:rgba(255,255,255,.13);
-}
-.insights-savings-row{
-  min-height:72px;
-}
-.insights-summary-card.is-loading .insights-summary-value,
-.insights-summary-card.is-loading .insights-summary-comparison,
-.insights-summary-card.is-error .insights-summary-value,
-.insights-summary-card.is-error .insights-summary-comparison{
+#insightsMonthlySummaryCard.is-loading .insights-summary-value,
+#insightsMonthlySummaryCard.is-loading .insights-summary-comparison,
+#insightsMonthlySummaryCard.is-error .insights-summary-value,
+#insightsMonthlySummaryCard.is-error .insights-summary-comparison{
   opacity:.55;
 }
 @media(max-width:380px){
-  .insights-summary-card{padding-right:13px;padding-left:13px}
-  .insights-summary-value{font-size:14px}
+  .insights-summary-grid{gap:9px}
+  .insights-summary-card{min-height:120px;padding:14px 11px 12px;border-radius:19px}
+  .insights-summary-value{font-size:15px}
   .insights-summary-comparison{font-size:9px}
 }
 
@@ -3112,43 +3111,42 @@ body.modal-open{
           <h2 id="insightsMonthlySummaryTitle">Monthly Summary</h2>
           <span class="insights-section-period" id="insightsMonthlySummaryPeriod"></span>
         </div>
-        <div class="insights-summary-card" id="insightsMonthlySummaryCard" aria-live="polite">
-          <div class="insights-summary-row">
+        <div class="insights-summary-grid" id="insightsMonthlySummaryCard" aria-live="polite">
+          <article class="insights-summary-card">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Income</span>
-              <span class="insights-summary-comparison" id="insightsIncomeMoM">—</span>
+              <span class="insights-summary-value insights-income-value" id="insightsIncome">฿0.00</span>
             </div>
-            <span class="insights-summary-value insights-income-value" id="insightsIncome">฿0.00</span>
-          </div>
-          <div class="insights-summary-row">
+            <span class="insights-summary-comparison" id="insightsIncomeMoM">—</span>
+          </article>
+          <article class="insights-summary-card">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Expenses</span>
-              <span class="insights-summary-comparison" id="insightsExpenseMoM">—</span>
+              <span class="insights-summary-value insights-expense-value" id="insightsExpense">฿0.00</span>
             </div>
-            <span class="insights-summary-value insights-expense-value" id="insightsExpense">฿0.00</span>
-          </div>
-          <div class="insights-summary-row">
+            <span class="insights-summary-comparison" id="insightsExpenseMoM">—</span>
+          </article>
+          <article class="insights-summary-card">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Deduction</span>
-              <span class="insights-summary-comparison" id="insightsDeductionMoM">—</span>
+              <span class="insights-summary-value insights-deduction-value" id="insightsDeduction">฿0.00</span>
             </div>
-            <span class="insights-summary-value insights-deduction-value" id="insightsDeduction">฿0.00</span>
-          </div>
-          <div class="insights-summary-divider"></div>
-          <div class="insights-summary-row">
+            <span class="insights-summary-comparison" id="insightsDeductionMoM">—</span>
+          </article>
+          <article class="insights-summary-card">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Balance</span>
-              <span class="insights-summary-comparison" id="insightsBalanceMoM">—</span>
+              <span class="insights-summary-value insights-net-balance-value" id="insightsBalance">฿0.00</span>
             </div>
-            <span class="insights-summary-value insights-net-balance-value" id="insightsBalance">฿0.00</span>
-          </div>
-          <div class="insights-summary-row insights-savings-row">
+            <span class="insights-summary-comparison" id="insightsBalanceMoM">—</span>
+          </article>
+          <article class="insights-summary-card">
             <div class="insights-summary-copy">
               <span class="insights-summary-label">Savings Rate</span>
-              <span class="insights-summary-comparison" id="insightsSavingsRateMoM">—</span>
+              <span class="insights-summary-value insights-savings-value" id="insightsSavingsRate">N/A</span>
             </div>
-            <span class="insights-summary-value insights-savings-value" id="insightsSavingsRate">N/A</span>
-          </div>
+            <span class="insights-summary-comparison" id="insightsSavingsRateMoM">—</span>
+          </article>
         </div>
       </section>
     </section>

@@ -2982,6 +2982,7 @@ body.modal-open{
           </div>
       </div>
     </section>
+    <section id="insightsPage" hidden aria-label="Insights"></section>
       <section class="summary-card" id="overviewSummary" aria-label="Summary">
         <div class="donut-wrap">
           <div id="expenseDonut" class="donut-chart"></div>
@@ -3610,7 +3611,7 @@ body.modal-open{
     <button class="nav-add" type="button" id="addButton" aria-label="Add Entry">
       <i data-lucide="plus"></i>
     </button>
-    <button class="nav-item" type="button" disabled aria-label="Insights">
+    <button class="nav-item" type="button" id="insightsNav" aria-label="Insights">
       <i data-lucide="chart-no-axes-combined"></i>
       <span>Insights</span>
     </button>
@@ -4056,6 +4057,57 @@ function getBalance(entries) {
 function renderEntriesSummary(current, previous) {
   const label = document.getElementById('balanceLabel');
   const value = document.getElementById('balanceValue');
+  const insightsPage = document.getElementById('insightsPage');
+  if (!insightsPage.hidden) {
+    label.textContent = 'Total Expenses';
+    const getExpenseTotal = entries => entries.reduce((total, item) => {
+      return String(item.financial_type || '').toLowerCase() === 'expense'
+        ? total + (Number(item.amount) || 0)
+        : total;
+    }, 0);
+    const currentTotal = getExpenseTotal(current);
+    const previousTotal = getExpenseTotal(previous);
+    const formatExpense = amount => '฿' + amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    value.textContent = formatExpense(currentTotal);
+    const comparison = document.getElementById('balanceComparison');
+    comparison.className = 'balance-comparison neutral';
+    comparison.hidden = false;
+    const now = new Date();
+    const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const selectedMonth = new Date(
+      selected.getFullYear(),
+      selected.getMonth(),
+      1
+    );
+    if (selectedMonth > currentMonth) {
+      comparison.textContent = 'Upcoming';
+    } else if (!current.some(item =>
+      String(item.financial_type || '').toLowerCase() === 'expense'
+    )) {
+      comparison.textContent = 'No Expense Data';
+    } else if (!previous.some(item =>
+      String(item.financial_type || '').toLowerCase() === 'expense'
+    ) || previousTotal === 0) {
+      comparison.textContent = 'No Previous Month Data';
+    } else {
+      const difference = currentTotal - previousTotal;
+      const percent = Math.round(
+        difference / previousTotal * 100
+      );
+      const percentText = percent > 0
+        ? `+${percent}%`
+        : percent < 0
+          ? `−${Math.abs(percent)}%`
+          : '0%';
+      comparison.textContent = `${percentText} vs Previous Month`;
+      comparison.classList.toggle('up', difference < 0);
+      comparison.classList.toggle('down', difference > 0);
+    }
+    return;
+  }
   if (document.getElementById('entriesPage').hidden) {
     label.textContent = 'Balance';
     renderBalanceComparison(current, previous);
@@ -7907,36 +7959,37 @@ document.addEventListener('keydown', event => {
   }
 });
 function showPage(page) {
-  if (page !== 'overview' && page !== 'entries') return;
+  if (!['overview', 'entries', 'insights'].includes(page)) return;
   const entriesPage = document.getElementById('entriesPage');
-  const currentPage = entriesPage.hidden
-    ? 'overview'
-    : 'entries';
+  const insightsPage = document.getElementById('insightsPage');
+  const currentPage = !insightsPage.hidden
+    ? 'insights'
+    : entriesPage.hidden
+      ? 'overview'
+      : 'entries';
   if (page === currentPage) return;
   const isOverview = page === 'overview';
+  const isEntries = page === 'entries';
+  const isInsights = page === 'insights';
   const overviewNav = document.getElementById('overviewNav');
   const entriesNav = document.getElementById('entriesNav');
+  const insightsNav = document.getElementById('insightsNav');
   document.getElementById('pageTitle').textContent =
-    isOverview ? 'Overview' : 'Entries';
-  document.getElementById('overviewSummary').hidden =
-    !isOverview;
-  document.getElementById('overviewHighlights').hidden =
-    !isOverview;
-  entriesPage.hidden = isOverview;
+    isOverview ? 'Overview' : isEntries ? 'Entries' : 'Insights';
+  document.getElementById('overviewSummary').hidden = !isOverview;
+  document.getElementById('overviewHighlights').hidden = !isOverview;
+  entriesPage.hidden = !isEntries;
+  insightsPage.hidden = !isInsights;
   if (isOverview) {
     renderOverviewSummary(currentEntries);
   }
   renderEntriesSummary(currentEntries, previousEntries);
   overviewNav.classList.toggle('active', isOverview);
-  entriesNav.classList.toggle('active', !isOverview);
-  overviewNav.setAttribute(
-    'aria-current',
-    isOverview ? 'page' : 'false'
-  );
-  entriesNav.setAttribute(
-    'aria-current',
-    isOverview ? 'false' : 'page'
-  );
+  entriesNav.classList.toggle('active', isEntries);
+  insightsNav.classList.toggle('active', isInsights);
+  overviewNav.setAttribute('aria-current', isOverview ? 'page' : 'false');
+  entriesNav.setAttribute('aria-current', isEntries ? 'page' : 'false');
+  insightsNav.setAttribute('aria-current', isInsights ? 'page' : 'false');
   window.scrollTo(0, 0);
 }
   document.getElementById('overviewNav').addEventListener(
@@ -7944,6 +7997,9 @@ function showPage(page) {
   );
   document.getElementById('entriesNav').addEventListener(
     'click', () => showPage('entries')
+  );
+  document.getElementById('insightsNav').addEventListener(
+    'click', () => showPage('insights')
   );
   document.getElementById('allButton').addEventListener(
     'click', () => showPage('entries')

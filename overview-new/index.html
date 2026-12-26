@@ -47,13 +47,10 @@ button{font:inherit}
   position:relative;
   width:100%;
   max-width:520px;
-  height:100vh;
-  min-height:100vh;
+  height:auto;
+  min-height:100dvh;
   margin:0 auto;
-  overflow-x:hidden;
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:none;
+  overflow:clip;
   background:var(--color-background);
   padding-bottom:calc(70px + env(safe-area-inset-bottom));
 }

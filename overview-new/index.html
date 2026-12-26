@@ -53,6 +53,7 @@ button{font:inherit}
   overflow-x:hidden;
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:none;
   overscroll-behavior-y:none;
   background:var(--color-background);
   padding-bottom:calc(70px + env(safe-area-inset-bottom));
@@ -1902,6 +1903,7 @@ html.modal-open .toast{
 }
 html,
 body{
+  overscroll-behavior-x: none;
   overscroll-behavior-y: none;
 }
 html.modal-open,

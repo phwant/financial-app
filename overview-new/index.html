@@ -35,25 +35,29 @@
 html,
 body{
   width:100%;
-  min-height:100dvh;
+  height:100%;
+  min-height:0;
   margin:0;
-  overflow-x:clip;
+  overflow:hidden;
   font-family:"Inter","Noto Sans Thai",sans-serif;
   color:var(--color-text);
-  background: #202522;
+  background:#202522;
 }
 button{font:inherit}
 .app{
-  position:relative;
+  position:fixed;
+  top:0;
+  bottom:0;
+  left:0;
+  right:0;
   width:100%;
   max-width:520px;
-  height:100vh;
-  min-height:100vh;
+  height:auto;
+  min-height:0;
   margin:0 auto;
   overflow-x:hidden;
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:none;
   background:var(--color-background);
   padding-bottom:calc(70px + env(safe-area-inset-bottom));
 }
@@ -1922,14 +1926,14 @@ body.modal-open{
 @media(min-width:600px){
   .app{
     box-shadow:0 0 40px rgba(10,70,75,.08);
-    min-height:100svh;
+    min-height:0;
   }
 }
 @media(orientation:landscape) and (min-width:600px){
   .app{
     width:100%;
     max-width:none;
-    min-height:100svh;
+    min-height:0;
   }
   .content{
     width:100%;

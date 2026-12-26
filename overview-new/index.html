@@ -268,13 +268,18 @@ h1{
   font-variant-numeric:tabular-nums;
 }
 .balance-comparison .comparison-percent{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  vertical-align:middle;
   font-weight:850;
 }
 .balance-comparison .comparison-trend-icon{
   width:14px;
   height:14px;
-  margin-right:2px;
-  vertical-align:-2px;
+  margin:0;
+  vertical-align:unset;
+  flex:none;
   stroke-width:2.6;
 }
 .balance-comparison .comparison-label{

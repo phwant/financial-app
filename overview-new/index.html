@@ -4318,7 +4318,7 @@ function renderInsightsMonthlyComparison(elementId, currentValue, previousValue,
     element.appendChild(icon);
   }
   const changeText = kind === 'rate'
-    ? (difference > 0 ? '+' : difference < 0 ? '−' : '') + Math.abs(difference).toFixed(1) + ' percentage points'
+    ? Math.abs(difference).toFixed(1) + ' percentage points'
     : (percent === null ? '' : Math.abs(percent) + '%') +
       ' vs Previous Month (' + formatInsightsBaht(difference, true) + ')';
   if (kind === 'rate') {
@@ -4694,7 +4694,7 @@ function renderEntries(entries) {
   }
   lucide.createIcons();
   document.getElementById('entriesSubtitle').textContent =
-    `Entries in ${months[selected.getMonth()]} ${selected.getFullYear()}`;
+    'Your transaction history';
   const filteredEntries = entries.filter(item => {
   const type = String(item.financial_type || '').toLowerCase();
   const amount = Number(item.amount || 0);

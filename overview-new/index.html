@@ -290,7 +290,7 @@ h1{
   min-height:34px;
 }
 .summary-card.is-loading .donut-chart{
-  opacity:.25;
+  opacity:1;
   transition:opacity .2s ease;
 }
 .summary-card.is-loading .donut-number{
@@ -3711,6 +3711,55 @@ function setOverviewLoadingState() {
   document.getElementById('deductionValue').textContent = 'Loading...';
   document.getElementById('expensePercent').textContent = 'Loading...';
   summary.classList.add('is-loading');
+  const loadingDonutOptions = {
+    chart: {
+      type: 'donut',
+      height: 116,
+      width: 116,
+      sparkline: { enabled: true },
+      animations: { enabled: false }
+    },
+    series: [100],
+    colors: ['#BFC9CC'],
+    fill: {
+      type: 'solid',
+      opacity: [0.28]
+    },
+    plotOptions: {
+      pie: {
+        startAngle: -90,
+        endAngle: 270,
+        expandOnClick: false,
+        spacing: 0,
+        borderRadius: 0,
+        donut: {
+          size: '72%',
+          labels: { show: false }
+        }
+      }
+    },
+    dataLabels: { enabled: false },
+    legend: { show: false },
+    tooltip: { enabled: false },
+    stroke: {
+      show: false,
+      width: 0
+    }
+  };
+  if (!expenseDonutChart) {
+    expenseDonutChart = new ApexCharts(
+      document.getElementById('expenseDonut'),
+      loadingDonutOptions
+    );
+    expenseDonutChart.render();
+  } else {
+    expenseDonutChart.updateOptions({
+      colors: loadingDonutOptions.colors,
+      fill: loadingDonutOptions.fill,
+      plotOptions: loadingDonutOptions.plotOptions
+    }, false, false);
+    expenseDonutChart.updateSeries(loadingDonutOptions.series);
+  }
   comparison.hidden = false;
   comparison.className = 'balance-comparison is-loading';
   comparison.textContent = 'Updating...';

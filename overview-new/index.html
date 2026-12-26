@@ -270,6 +270,13 @@ h1{
 .balance-comparison .comparison-percent{
   font-weight:850;
 }
+.balance-comparison .comparison-trend-icon{
+  width:14px;
+  height:14px;
+  margin-right:2px;
+  vertical-align:-2px;
+  stroke-width:2.6;
+}
 .balance-comparison .comparison-label{
   margin-left:5px;
 }
@@ -3972,6 +3979,21 @@ if (!expenseDonutChart) {
   expenseDonutChart.updateSeries(donutOptions.series);
   }
 }
+function createComparisonPercent(percent) {
+  const percentValue = document.createElement('span');
+  percentValue.className = 'comparison-percent';
+  if (percent > 0 || percent < 0) {
+    const trendIcon = document.createElement('i');
+    trendIcon.dataset.lucide =
+      percent > 0 ? 'trending-up' : 'trending-down';
+    trendIcon.className = 'comparison-trend-icon';
+    percentValue.appendChild(trendIcon);
+  }
+  percentValue.appendChild(
+    document.createTextNode(`${Math.abs(percent)}%`)
+  );
+  return percentValue;
+}
 function renderBalanceComparison(current, previous) {
   const element = document.getElementById('balanceComparison');
 function getBalance(entries) {
@@ -4022,19 +4044,12 @@ function getBalance(entries) {
   const percent = Math.round(
     (difference / Math.abs(previousBalance)) * 100
   );
-  const percentText = percent > 0
-    ? `+${percent}%`
-    : percent < 0
-      ? `−${Math.abs(percent)}%`
-      : '0%';
+  const percentValue = createComparisonPercent(percent);
   const amountText = difference > 0
     ? `+${formatBaht(difference)}`
     : difference < 0
       ? `−${formatBaht(difference)}`
       : formatBaht(0);
-  const percentValue = document.createElement('span');
-    percentValue.className = 'comparison-percent';
-    percentValue.textContent = percentText;
   const label = document.createElement('span');
     label.className = 'comparison-label';
     label.textContent = 'vs Previous Month (';
@@ -4046,6 +4061,7 @@ function getBalance(entries) {
     label,
     amountTextNode
   );
+  lucide.createIcons();
     if (difference > 0) {
     element.classList.remove('neutral');
     element.classList.add('up');
@@ -4097,14 +4113,23 @@ function renderEntriesSummary(current, previous) {
       const percent = Math.round(
         difference / previousTotal * 100
       );
-      const percentText = percent > 0
-        ? `+${percent}%`
-        : percent < 0
-          ? `−${Math.abs(percent)}%`
-          : '0%';
-      comparison.textContent = `${percentText} vs Previous Month`;
+      const percentValue = createComparisonPercent(percent);
+      const labelText = document.createElement('span');
+      labelText.className = 'comparison-label';
+      labelText.textContent = 'vs Previous Month (';
+      const amountText = difference > 0
+        ? `+${formatExpense(difference)}`
+        : difference < 0
+          ? `−${formatExpense(Math.abs(difference))}`
+          : formatExpense(0);
+      comparison.replaceChildren(
+        percentValue,
+        labelText,
+        document.createTextNode(`${amountText})`)
+      );
       comparison.classList.toggle('up', difference < 0);
       comparison.classList.toggle('down', difference > 0);
+      lucide.createIcons();
     }
     return;
   }
@@ -4182,19 +4207,12 @@ function renderEntriesSummary(current, previous) {
   const percent = Math.round(
     difference / Math.abs(previousTotal) * 100
   );
-  const percentText = percent > 0
-    ? `+${percent}%`
-    : percent < 0
-      ? `−${Math.abs(percent)}%`
-      : '0%';
+  const percentValue = createComparisonPercent(percent);
   const amountText = difference > 0
     ? `+${formatBaht(difference)}`
     : difference < 0
       ? `−${formatBaht(difference)}`
       : formatBaht(0);
-  const percentValue = document.createElement('span');
-  percentValue.className = 'comparison-percent';
-  percentValue.textContent = percentText;
   const labelText = document.createElement('span');
   labelText.className = 'comparison-label';
   labelText.textContent = 'vs Previous Month (';
@@ -4203,6 +4221,7 @@ function renderEntriesSummary(current, previous) {
     labelText,
     document.createTextNode(`${amountText})`)
   );
+  lucide.createIcons();
 }
 function renderHighlightsState(state) {
   const empty = document.getElementById('emptyHighlights');

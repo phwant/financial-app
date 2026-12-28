@@ -5694,11 +5694,18 @@ function initializeInsightsItemComparison() {
           event.target.closest('.insights-item-navigator-search-wrap')
         );
       }, { capture: true, passive: true });
-      appScroll.addEventListener('scroll', () => {
-        if (!scrollGestureStartedInsideNavigator) {
+      appScroll.addEventListener('scroll', event => {
+        const scrollTarget = event.target;
+        if (
+          scrollTarget === appScroll
+            ? !scrollGestureStartedInsideNavigator
+            : !scrollTarget.closest(
+                '.insights-item-navigator-search-wrap'
+              )
+        ) {
           navigatorResults.hidden = true;
         }
-      }, { passive: true });
+      }, { capture: true, passive: true });
       appScroll.addEventListener('wheel', event => {
         if (!event.target.closest('.insights-item-navigator-search-wrap')) {
           scrollGestureStartedInsideNavigator = false;

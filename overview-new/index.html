@@ -3054,6 +3054,71 @@ body.modal-open{
   opacity:.25;
 }
 
+
+/* Insights Monthly Item Comparison */
+.insights-item-comparison{margin-top:30px;min-width:0}
+.insights-item-period-card,.insights-item-table-card{
+  min-width:0;padding:16px;border:1px solid rgba(255,255,255,.2);
+  border-radius:24px;background:rgba(7,45,50,.12);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  box-shadow:0 9px 26px rgba(0,0,0,.12)
+}
+.insights-item-period-card{display:flex;flex-direction:column;gap:13px}
+.insights-item-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.insights-item-preset{
+  min-width:0;min-height:36px;padding:8px 5px;border:1px solid rgba(255,255,255,.14);
+  border-radius:12px;background:rgba(255,255,255,.055);color:rgba(255,255,255,.76);
+  font:700 11px inherit;cursor:pointer
+}
+.insights-item-preset.active{
+  color:#1c2610;background:var(--color-accent-light);border-color:transparent
+}
+.insights-item-custom-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.insights-item-custom-fields[hidden]{display:none}
+.insights-item-date-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.insights-item-date-field span{font-size:10px;font-weight:750;letter-spacing:.08em;color:rgba(255,255,255,.55)}
+.insights-item-date-field input{
+  width:100%;min-width:0;min-height:42px;padding:0 10px;border:1px solid rgba(255,255,255,.16);
+  border-radius:12px;background:rgba(255,255,255,.07);color:#fff;color-scheme:dark;
+  font:650 12px inherit
+}
+.insights-item-apply{
+  min-height:40px;padding:0 16px;border:0;border-radius:12px;
+  background:var(--color-accent-light);color:#1c2610;font-weight:800;font-size:12px
+}
+.insights-item-period-caption{font-size:11px;color:rgba(255,255,255,.56);font-weight:650}
+.insights-item-table-card{margin-top:12px;padding:0;overflow:hidden}
+.insights-item-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.insights-item-table-scroll::-webkit-scrollbar{display:none}
+.insights-item-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.insights-item-table th,.insights-item-table td{
+  height:48px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.09);
+  text-align:right;white-space:nowrap;font-size:11px
+}
+.insights-item-table thead th{
+  position:sticky;top:0;z-index:2;height:42px;background:rgba(13,35,38,.96);
+  color:rgba(255,255,255,.62);font-size:10px;font-weight:800
+}
+.insights-item-table .item-name-cell{
+  position:sticky;left:0;z-index:1;width:136px;min-width:136px;max-width:136px;
+  text-align:left;background:rgba(17,37,39,.98)
+}
+.insights-item-table thead .item-name-cell{z-index:3;background:rgba(13,35,38,.99)}
+.insights-item-name{display:flex;align-items:center;gap:8px;min-width:0}
+.insights-item-name-icon{width:17px;height:17px;flex:0 0 17px;color:rgba(255,255,255,.7)}
+.insights-item-name-icon svg{width:17px;height:17px}
+.insights-item-name-text{overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.9);font-size:11px;font-weight:750}
+.insights-item-table td{color:#fff;font-weight:700}
+.insights-item-table td.is-empty{color:rgba(255,255,255,.3);font-weight:500}
+.insights-item-table tfoot td{height:44px;background:rgba(255,255,255,.045);font-weight:850}
+.insights-item-table-empty{padding:28px 16px;text-align:center;color:rgba(255,255,255,.55);font-size:12px}
+.insights-item-table-state{padding:24px 16px;text-align:center;color:rgba(255,255,255,.55);font-size:12px}
+@media(max-width:380px){
+ .insights-item-period-card{padding:13px}
+ .insights-item-table .item-name-cell{width:118px;min-width:118px;max-width:118px}
+ .insights-item-table th,.insights-item-table td{padding:0 9px;font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -3373,6 +3438,40 @@ body.modal-open{
               <span class="insights-breakdown-share" id="insightsBreakdownOtherShare">0% of expenses</span>
               <span class="insights-breakdown-comparison neutral" id="insightsBreakdownOtherMoM">—</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="insights-item-comparison" aria-labelledby="insightsItemComparisonTitle">
+        <div class="insights-section-heading">
+          <div class="insights-section-heading-copy">
+            <h2 id="insightsItemComparisonTitle">Monthly Item Comparison</h2>
+            <p class="insights-section-description">Compare each parent item's expenses across months</p>
+          </div>
+        </div>
+        <div class="insights-item-period-card">
+          <div class="insights-item-presets" role="group" aria-label="Comparison period">
+            <button type="button" class="insights-item-preset active" data-item-period="3" aria-pressed="true">3 Months</button>
+            <button type="button" class="insights-item-preset" data-item-period="6" aria-pressed="false">6 Months</button>
+            <button type="button" class="insights-item-preset" data-item-period="12" aria-pressed="false">12 Months</button>
+            <button type="button" class="insights-item-preset" data-item-period="custom" aria-pressed="false">Custom</button>
+          </div>
+          <div class="insights-item-custom-fields" id="insightsItemCustomFields" hidden>
+            <label class="insights-item-date-field">
+              <span>FROM</span>
+              <input id="insightsItemFrom" type="month" aria-label="Start month">
+            </label>
+            <label class="insights-item-date-field">
+              <span>TO</span>
+              <input id="insightsItemTo" type="month" aria-label="End month">
+            </label>
+            <button type="button" class="insights-item-apply" id="insightsItemApply">Apply Range</button>
+          </div>
+          <div class="insights-item-period-caption" id="insightsItemPeriodCaption" aria-live="polite">Loading period...</div>
+        </div>
+        <div class="insights-item-table-card">
+          <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison table">
+            <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>
           </div>
         </div>
       </section>
@@ -4763,6 +4862,263 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
     );
   });
   if (window.lucide) lucide.createIcons();
+}
+
+
+let insightsItemPeriod = { start: null, end: null, preset: 3 };
+let insightsItemRequestId = 0;
+
+function formatInsightsMonthKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+function parseInsightsMonthKey(value) {
+  const match = /^(\\d{4})-(\\d{2})$/.exec(String(value || ''));
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  if (month < 0 || month > 11) return null;
+  return new Date(year, month, 1);
+}
+function getInsightsMonthRange(start, end) {
+  const result = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  const last = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cursor <= last && result.length < 240) {
+    result.push(new Date(cursor));
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return result;
+}
+function formatInsightsMonthLabel(date, includeYear = false) {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    ...(includeYear ? { year: 'numeric' } : {})
+  });
+}
+function setInsightsItemPreset(preset) {
+  const now = new Date();
+  const end = new Date(now.getFullYear(), now.getMonth(), 1);
+  const start = new Date(end.getFullYear(), end.getMonth() - (Number(preset) - 1), 1);
+  insightsItemPeriod = {
+    start: formatInsightsMonthKey(start),
+    end: formatInsightsMonthKey(end),
+    preset: Number(preset)
+  };
+  document.getElementById('insightsItemCustomFields').hidden = true;
+  renderInsightsItemPeriodControls();
+  loadInsightsItemComparison();
+}
+function renderInsightsItemPeriodControls() {
+  const { start, end, preset } = insightsItemPeriod;
+  document.querySelectorAll('[data-item-period]').forEach(button => {
+    const active = String(button.dataset.itemPeriod) === String(preset);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  const fromInput = document.getElementById('insightsItemFrom');
+  const toInput = document.getElementById('insightsItemTo');
+  if (fromInput && start) fromInput.value = start;
+  if (toInput && end) toInput.value = end;
+  const startDate = parseInsightsMonthKey(start);
+  const endDate = parseInsightsMonthKey(end);
+  if (!startDate || !endDate) return;
+  const count = getInsightsMonthRange(startDate, endDate).length;
+  document.getElementById('insightsItemPeriodCaption').textContent =
+    formatInsightsMonthLabel(startDate, true) + ' – ' +
+    formatInsightsMonthLabel(endDate, true) + ' · ' + count + (count === 1 ? ' month' : ' months');
+}
+function renderInsightsItemComparisonState(message) {
+  const content = document.getElementById('insightsItemTableContent');
+  if (content) {
+    content.className = 'insights-item-table-state';
+    content.textContent = message;
+  }
+}
+function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'ready') {
+  const content = document.getElementById('insightsItemTableContent');
+  if (!content) return;
+  if (state !== 'ready') {
+    renderInsightsItemComparisonState(
+      state === 'loading' ? 'Loading item comparison...' : 'Unable to load item comparison.'
+    );
+    return;
+  }
+  if (!groupedItems.length) {
+    content.className = 'insights-item-table-empty';
+    content.textContent = 'No Expense entries found in this period.';
+    return;
+  }
+  const table = document.createElement('table');
+  table.className = 'insights-item-table';
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+  const itemHeader = document.createElement('th');
+  itemHeader.className = 'item-name-cell';
+  itemHeader.scope = 'col';
+  itemHeader.textContent = 'Parent Item';
+  headerRow.appendChild(itemHeader);
+  monthsInRange.forEach(month => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = formatInsightsMonthLabel(month, false);
+    headerRow.appendChild(th);
+  });
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  groupedItems.forEach(item => {
+    const row = document.createElement('tr');
+    const nameCell = document.createElement('th');
+    nameCell.className = 'item-name-cell';
+    nameCell.scope = 'row';
+    const nameWrap = document.createElement('span');
+    nameWrap.className = 'insights-item-name';
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'insights-item-name-icon';
+    const iconName = String(item.icon || 'receipt').toLowerCase();
+    const iconElement = document.createElement('i');
+    iconElement.dataset.lucide = /^[a-z0-9-]+$/.test(iconName) ? iconName : 'receipt';
+    iconWrap.appendChild(iconElement);
+    const label = document.createElement('span');
+    label.className = 'insights-item-name-text';
+    label.textContent = item.name;
+    nameWrap.append(iconWrap, label);
+    nameCell.appendChild(nameWrap);
+    row.appendChild(nameCell);
+    monthsInRange.forEach(month => {
+      const key = formatInsightsMonthKey(month);
+      const amount = item.monthlyTotals.get(key) || 0;
+      const cell = document.createElement('td');
+      cell.className = amount > 0 ? '' : 'is-empty';
+      cell.textContent = amount > 0
+        ? amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
+        : '—';
+      cell.title = amount > 0 ? formatInsightsBaht(amount) : 'No Expense';
+      row.appendChild(cell);
+    });
+    tbody.appendChild(row);
+  });
+  table.appendChild(tbody);
+  const tfoot = document.createElement('tfoot');
+  const totalRow = document.createElement('tr');
+  const totalLabel = document.createElement('td');
+  totalLabel.className = 'item-name-cell';
+  totalLabel.textContent = 'Total';
+  totalRow.appendChild(totalLabel);
+  monthsInRange.forEach(month => {
+    const key = formatInsightsMonthKey(month);
+    const total = groupedItems.reduce((sum, item) => sum + (item.monthlyTotals.get(key) || 0), 0);
+    const cell = document.createElement('td');
+    cell.textContent = total > 0
+      ? total.toLocaleString('en-US', { maximumFractionDigits: 2 })
+      : '—';
+    totalRow.appendChild(cell);
+  });
+  tfoot.appendChild(totalRow);
+  table.appendChild(tfoot);
+  content.className = '';
+  content.replaceChildren(table);
+  if (window.lucide) lucide.createIcons();
+}
+async function loadInsightsItemComparison() {
+  const startDate = parseInsightsMonthKey(insightsItemPeriod.start);
+  const endDate = parseInsightsMonthKey(insightsItemPeriod.end);
+  if (!startDate || !endDate || startDate > endDate) return;
+  const requestId = ++insightsItemRequestId;
+  renderInsightsItemComparisonState('Loading item comparison...');
+  const startText = insightsItemPeriod.start + '-01';
+  const nextEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1);
+  const endText = nextEnd.getFullYear() + '-' +
+    String(nextEnd.getMonth() + 1).padStart(2, '0') + '-01';
+  try {
+    await loadEntryItemSources();
+    const allEntries = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const result = await supabaseClient
+        .from('financial_entries')
+        .select('id, item_identity_id, title, amount, entry_date, financial_type, icon')
+        .eq('financial_type', 'Expense')
+        .gte('entry_date', startText)
+        .lt('entry_date', endText)
+        .order('entry_date', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (result.error) throw result.error;
+      allEntries.push(...(result.data || []));
+      if (!result.data || result.data.length < pageSize) break;
+    }
+    if (requestId !== insightsItemRequestId) return;
+    const identityById = new Map(
+      entryItemIdentityRecords.map(identity => [String(identity.id), identity])
+    );
+    const grouped = new Map();
+    allEntries.forEach(entry => {
+      const amount = Number(entry.amount) || 0;
+      if (amount <= 0) return;
+      const identity = identityById.get(String(entry.item_identity_id || ''));
+      const key = identity
+        ? 'identity:' + identity.id
+        : 'legacy:' + String(entry.title || '').trim().toLowerCase();
+      if (!key || key === 'legacy:') return;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          name: identity?.current_name || entry.title || 'Untitled',
+          icon: identity?.current_icon || entry.icon || 'receipt',
+          monthlyTotals: new Map(),
+          periodTotal: 0
+        });
+      }
+      const item = grouped.get(key);
+      const monthKey = String(entry.entry_date || '').slice(0, 7);
+      item.monthlyTotals.set(monthKey, (item.monthlyTotals.get(monthKey) || 0) + amount);
+      item.periodTotal += amount;
+    });
+    const groupedItems = Array.from(grouped.values()).sort((a, b) =>
+      b.periodTotal - a.periodTotal || a.name.localeCompare(b.name, 'th', { sensitivity: 'base' })
+    );
+    renderInsightsItemComparison(
+      getInsightsMonthRange(startDate, endDate),
+      groupedItems
+    );
+  } catch (error) {
+    if (requestId !== insightsItemRequestId) return;
+    console.error('Insights item comparison error:', error);
+    renderInsightsItemComparisonState('Unable to load item comparison. Please try again.');
+  }
+}
+function initializeInsightsItemComparison() {
+  document.querySelectorAll('[data-item-period]').forEach(button => {
+    button.addEventListener('click', () => {
+      const preset = button.dataset.itemPeriod;
+      if (preset === 'custom') {
+        insightsItemPeriod.preset = 'custom';
+        document.getElementById('insightsItemCustomFields').hidden = false;
+        renderInsightsItemPeriodControls();
+        return;
+      }
+      setInsightsItemPreset(preset);
+    });
+  });
+  document.getElementById('insightsItemApply').addEventListener('click', () => {
+    const start = document.getElementById('insightsItemFrom').value;
+    const end = document.getElementById('insightsItemTo').value;
+    const startDate = parseInsightsMonthKey(start);
+    const endDate = parseInsightsMonthKey(end);
+    if (!startDate || !endDate || startDate > endDate) {
+      showToast('Please select a valid month range');
+      return;
+    }
+    insightsItemPeriod = { start, end, preset: 'custom' };
+    renderInsightsItemPeriodControls();
+    loadInsightsItemComparison();
+  });
+  const now = new Date();
+  const currentMonth = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth(), 1));
+  const initialStart = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth() - 2, 1));
+  insightsItemPeriod = { start: initialStart, end: currentMonth, preset: 3 };
+  renderInsightsItemPeriodControls();
+  loadInsightsItemComparison();
 }
 
 function renderEntriesSummary(current, previous) {
@@ -8778,6 +9134,7 @@ function showPage(page) {
     'click', () => showPage('entries')
   );
   lucide.createIcons();
+  initializeInsightsItemComparison();
   renderPeriod();
   fetchOverviewData();
   renderGreeting();

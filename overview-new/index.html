@@ -3301,8 +3301,8 @@ body.modal-open{
   width:max-content;min-width:100%
 }
 .insights-item-card{
-  box-sizing:border-box;display:flex;flex:0 0 calc(100vw - 60px);
-  width:calc(100vw - 60px);min-width:0;flex-direction:column;
+  box-sizing:border-box;display:flex;flex:0 0 100%;
+  width:100%;min-width:0;flex-direction:column;
   padding:15px;border:1px solid rgba(255,255,255,.12);
   border-radius:17px;background:rgba(255,255,255,.035);
   scroll-snap-align:start
@@ -3315,9 +3315,6 @@ body.modal-open{
 .insights-item-card-total strong{font-size:21px;line-height:1.2}
 .insights-item-card-total span{display:block;margin-top:3px;font-size:10px}
 .insights-item-card-header{align-items:flex-start}
-@media(min-width:520px){
-  .insights-item-card{flex-basis:460px;width:460px}
-}
 
 </style>
 </head>

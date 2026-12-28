@@ -4575,6 +4575,7 @@ document.getElementById('prevMonth').addEventListener('click', () => {
   selectedEntryIds.clear();
   selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 document.getElementById('nextMonth').addEventListener('click', () => {
@@ -4583,6 +4584,7 @@ document.getElementById('nextMonth').addEventListener('click', () => {
   selectedEntryIds.clear();
   selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 monthPicker.addEventListener('change', () => {
@@ -4596,6 +4598,7 @@ monthPicker.addEventListener('change', () => {
   selectedEntryIds.clear();
   selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 yearPicker.addEventListener('change', () => {
@@ -4609,6 +4612,7 @@ yearPicker.addEventListener('change', () => {
   selectedEntryIds.clear();
   selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 let toastTimer;
@@ -5347,6 +5351,13 @@ function setInsightsItemPreset(preset) {
   document.getElementById('insightsItemCustomFields').hidden = true;
   renderInsightsItemPeriodControls();
   loadInsightsItemComparison();
+}
+function syncInsightsItemPresetToSelectedMonth() {
+  if (
+    document.getElementById('insightsPage').hidden ||
+    !Number.isFinite(Number(insightsItemPeriod.preset))
+  ) return;
+  setInsightsItemPreset(insightsItemPeriod.preset);
 }
 function updateInsightsItemMonthButtonLabels() {
   const monthFormatter = new Intl.DateTimeFormat('en', {

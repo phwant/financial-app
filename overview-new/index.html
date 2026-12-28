@@ -4527,6 +4527,19 @@ const months = [
   'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'
 ];
+const EARLIEST_AVAILABLE_MONTH = '2025-01';
+function getMonthKey(date) {
+  return `${date.getFullYear()}-${String(
+    date.getMonth() + 1
+  ).padStart(2, '0')}`;
+}
+function isSupportedMonthKey(monthKey) {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(monthKey || '')) &&
+    String(monthKey) >= EARLIEST_AVAILABLE_MONTH;
+}
+function showUnsupportedMonthWarning() {
+  showToast('Data is available starting January 2025.');
+}
 let selected = new Date();
 selected.setDate(1);
 const monthName = document.getElementById('monthName');
@@ -4539,7 +4552,7 @@ months.forEach((month, index) => {
   option.textContent = month;
   monthPicker.appendChild(option);
 });
-for (let year = 2000; year <= 2100; year++) {
+for (let year = 2025; year <= 2100; year++) {
   const option = document.createElement('option');
   option.value = String(year);
   option.textContent = String(year);
@@ -4552,27 +4565,54 @@ function renderPeriod() {
   yearPicker.value = String(selected.getFullYear());
 }
 document.getElementById('prevMonth').addEventListener('click', () => {
+  const candidate = new Date(selected);
+  candidate.setMonth(candidate.getMonth() - 1);
+  if (!isSupportedMonthKey(getMonthKey(candidate))) {
+    showUnsupportedMonthWarning();
+    renderPeriod();
+    return;
+  }
   selectedEntryIds.clear();
-  selected.setMonth(selected.getMonth() - 1);
+  selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 document.getElementById('nextMonth').addEventListener('click', () => {
+  const candidate = new Date(selected);
+  candidate.setMonth(candidate.getMonth() + 1);
   selectedEntryIds.clear();
-  selected.setMonth(selected.getMonth() + 1);
+  selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 monthPicker.addEventListener('change', () => {
+  const candidate = new Date(selected);
+  candidate.setMonth(Number(monthPicker.value));
+  if (!isSupportedMonthKey(getMonthKey(candidate))) {
+    showUnsupportedMonthWarning();
+    renderPeriod();
+    return;
+  }
   selectedEntryIds.clear();
-  selected.setMonth(Number(monthPicker.value));
+  selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 yearPicker.addEventListener('change', () => {
+  const candidate = new Date(selected);
+  candidate.setFullYear(Number(yearPicker.value));
+  if (!isSupportedMonthKey(getMonthKey(candidate))) {
+    showUnsupportedMonthWarning();
+    renderPeriod();
+    return;
+  }
   selectedEntryIds.clear();
-  selected.setFullYear(Number(yearPicker.value));
+  selected = candidate;
   renderPeriod();
+  syncInsightsItemPresetToSelectedMonth();
   fetchOverviewData();
 });
 let toastTimer;
@@ -5299,14 +5339,32 @@ function formatInsightsMonthLabel(date, includeYear = false) {
   });
 }
 function setInsightsItemPreset(preset) {
-  const now = new Date();
-  const end = new Date(now.getFullYear(), now.getMonth(), 1);
-  const start = new Date(end.getFullYear(), end.getMonth() - (Number(preset) - 1), 1);
+  const end = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  let start = new Date(end.getFullYear(), end.getMonth() - (Number(preset) - 1), 1);
+  const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  if (earliest && start < earliest) start = earliest;
   insightsItemPeriod = {
     start: formatInsightsMonthKey(start),
     end: formatInsightsMonthKey(end),
     preset: Number(preset)
   };
+  document.getElementById('insightsItemCustomFields').hidden = true;
+  renderInsightsItemPeriodControls();
+  loadInsightsItemComparison();
+}
+function syncInsightsItemPresetToSelectedMonth() {
+  const preset = Number(insightsItemPeriod.preset);
+  if (!Number.isFinite(preset) || preset < 1) return;
+  const end = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  let start = new Date(end.getFullYear(), end.getMonth() - (preset - 1), 1);
+  const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  if (earliest && start < earliest) start = earliest;
+  insightsItemPeriod = {
+    start: formatInsightsMonthKey(start),
+    end: formatInsightsMonthKey(end),
+    preset
+  };
+  if (document.getElementById('insightsPage').hidden) return;
   document.getElementById('insightsItemCustomFields').hidden = true;
   renderInsightsItemPeriodControls();
   loadInsightsItemComparison();
@@ -5339,8 +5397,14 @@ function renderInsightsItemPeriodControls() {
   });
   const fromInput = document.getElementById('insightsItemFrom');
   const toInput = document.getElementById('insightsItemTo');
-  if (fromInput && start) fromInput.value = start;
-  if (toInput && end) toInput.value = end;
+  if (fromInput) {
+    fromInput.min = EARLIEST_AVAILABLE_MONTH;
+    if (start) fromInput.value = start;
+  }
+  if (toInput) {
+    toInput.min = EARLIEST_AVAILABLE_MONTH;
+    if (end) toInput.value = end;
+  }
   updateInsightsItemMonthButtonLabels();
   const startDate = parseInsightsMonthKey(start);
   const endDate = parseInsightsMonthKey(end);
@@ -5737,18 +5801,37 @@ function initializeInsightsItemComparison() {
     });
   });
   ['insightsItemFrom', 'insightsItemTo'].forEach(inputId => {
-    document.getElementById(inputId).addEventListener(
-      'change',
-      updateInsightsItemMonthButtonLabels
-    );
+    const input = document.getElementById(inputId);
+    input.min = EARLIEST_AVAILABLE_MONTH;
+    input.addEventListener('change', () => {
+      if (!isSupportedMonthKey(input.value)) {
+        input.value = inputId === 'insightsItemFrom'
+          ? insightsItemPeriod.start
+          : insightsItemPeriod.end;
+        showUnsupportedMonthWarning();
+      }
+      updateInsightsItemMonthButtonLabels();
+    });
   });
   document.getElementById('insightsItemApply').addEventListener('click', () => {
     const start = document.getElementById('insightsItemFrom').value;
     const end = document.getElementById('insightsItemTo').value;
     const startDate = parseInsightsMonthKey(start);
     const endDate = parseInsightsMonthKey(end);
-    if (!startDate || !endDate || startDate > endDate) {
-      showToast('Please select a valid month range');
+    if (
+      !startDate ||
+      !endDate ||
+      !isSupportedMonthKey(start) ||
+      !isSupportedMonthKey(end) ||
+      startDate > endDate
+    ) {
+      if (start && !isSupportedMonthKey(start)) {
+        showUnsupportedMonthWarning();
+      } else if (end && !isSupportedMonthKey(end)) {
+        showUnsupportedMonthWarning();
+      } else {
+        showToast('Please select a valid month range');
+      }
       return;
     }
     insightsItemPeriod = { start, end, preset: 'custom' };
@@ -5756,10 +5839,17 @@ function initializeInsightsItemComparison() {
     document.getElementById('insightsItemCustomFields').hidden = true;
     loadInsightsItemComparison();
   });
-  const now = new Date();
-  const currentMonth = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth(), 1));
-  const initialStart = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth() - 2, 1));
-  insightsItemPeriod = { start: initialStart, end: currentMonth, preset: 3 };
+  const currentMonthDate = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const currentMonth = formatInsightsMonthKey(currentMonthDate);
+  const initialStart = formatInsightsMonthKey(
+    new Date(currentMonthDate.getFullYear(), currentMonthDate.getMonth() - 2, 1)
+  );
+  const earliestMonth = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  const boundedStart = earliestMonth &&
+    parseInsightsMonthKey(initialStart) < earliestMonth
+      ? EARLIEST_AVAILABLE_MONTH
+      : initialStart;
+  insightsItemPeriod = { start: boundedStart, end: currentMonth, preset: 3 };
   renderInsightsItemPeriodControls();
   loadInsightsItemComparison();
 }
@@ -7190,6 +7280,9 @@ let entryHiddenItems = {
   Deduction: new Set()
 };
 let editingEntryId = null;
+// Immutable fallback for the lifetime of each Add/Edit Entry modal.
+// iOS month pickers can emit intermediate values while the picker is open.
+let entryDateModalOriginalMonth = '';
 let selectedEntryType = 'Income';
 let entryCustomItems = {
   Income: [],
@@ -8061,10 +8154,9 @@ function openEntryModal() {
   document.getElementById('entrySaveButton').textContent = 'Save Entry';
   document.getElementById('entrySaveButton').disabled = false;
   document.getElementById('entryDeleteButton').hidden = true;
+  entryDateModalOriginalMonth = getMonthKey(selected);
   document.getElementById('entryDate').value =
-    `${selected.getFullYear()}-${String(
-      selected.getMonth() + 1
-    ).padStart(2, '0')}`;
+    entryDateModalOriginalMonth;
   let defaultType = 'Income';
   if (!document.getElementById('entriesPage').hidden) {
     if (activeEntriesCategory === 'expense') {
@@ -8116,8 +8208,10 @@ function openEditEntryModal(entry) {
   document.getElementById('entrySaveButton').disabled = false;
   document.getElementById('entryDeleteButton').hidden = false;
   selectEntryType(entry.financial_type);
-  document.getElementById('entryDate').value =
+  entryDateModalOriginalMonth =
     String(entry.entry_date || '').slice(0, 7);
+  document.getElementById('entryDate').value =
+    entryDateModalOriginalMonth;
   document.getElementById('entryAmount').value =
     formatEntriesAmountDisplay(entry.amount);
   document.getElementById('entryNote').value = entry.note || '';
@@ -9496,7 +9590,17 @@ entryModal.addEventListener('click', event => {
       : getEntryExpenseTypeForMonth(item, dateValue);
   updateEntryExpenseTypeSelection(rememberedType);
 });
-document.getElementById('entryDate')?.addEventListener('change', () => {
+const entryDateInput = document.getElementById('entryDate');
+// Do not set a native min attribute here: iOS may silently normalize a
+// pre-2025 picker selection before the app can restore the original month.
+entryDateInput.removeAttribute('min');
+entryDateInput.addEventListener('change', () => {
+  if (!isSupportedMonthKey(entryDateInput.value)) {
+    entryDateInput.value =
+      entryDateModalOriginalMonth || getMonthKey(selected);
+    showUnsupportedMonthWarning();
+    return;
+  }
   if (selectedEntryType !== 'Expense') return;
   const item = entryItem.value;
   if (!item || item === 'อื่นๆ') {
@@ -9516,6 +9620,10 @@ entryForm.addEventListener('submit', async event => {
   const item = entryItem.value;
   const dateValue =
     document.getElementById('entryDate').value;
+  if (!isSupportedMonthKey(dateValue)) {
+    showUnsupportedMonthWarning();
+    return;
+  }
   const amount = Number(
     document.getElementById('entryAmount').value.replace(/,/g, '')
   );

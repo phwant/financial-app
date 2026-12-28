@@ -3097,7 +3097,7 @@ body.modal-open{
   padding:4px;
   border:1px solid rgba(255,255,255,.075);
   border-radius:13px;
-  background:rgba(0,0,0,.13)
+  background:rgba(7,45,50,.12)
 }
 .insights-item-preset{
   display:flex;
@@ -3118,9 +3118,11 @@ body.modal-open{
   -webkit-tap-highlight-color:transparent
 }
 .insights-item-preset.active{
-  color:#202719;
-  background:var(--color-accent-light);
-  box-shadow:0 2px 7px rgba(0,0,0,.13)
+  color:var(--item-accent);
+  background:var(--item-accent-soft);
+  border:1px solid var(--item-accent-border);
+  border-radius:10px;
+  box-shadow:none
 }
 .insights-item-custom-fields{
   display:grid;
@@ -3421,8 +3423,8 @@ body.modal-open{
 }
 .insights-item-type-selector{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
-  padding:4px;border:1px solid rgba(255,255,255,.075);border-radius:13px;
-  background:rgba(0,0,0,.13)
+  padding:4px;border:1px solid rgba(255,255,255,.2);border-radius:13px;
+  background:rgba(7,45,50,.12)
 }
 .insights-item-type-option{
   display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;
@@ -3461,8 +3463,8 @@ body.modal-open{
 }
 .insights-item-navigator-search-wrap{
   position:relative;display:flex;align-items:center;gap:7px;flex:1;min-width:0;
-  height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.12);
-  border-radius:10px;background:rgba(255,255,255,.045)
+  height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.2);
+  border-radius:10px;background:rgba(7,45,50,.12)
 }
 .insights-item-navigator-search-wrap>svg{width:14px;height:14px;flex:0 0 14px;color:rgba(255,255,255,.42)}
 .insights-item-navigator-search-wrap input{
@@ -3823,7 +3825,7 @@ body.modal-open{
           <div class="insights-item-type-selector" role="group" aria-label="Comparison transaction type">
             <button type="button" class="insights-item-type-option" data-item-type="Income" aria-pressed="false"><i data-lucide="trending-up" aria-hidden="true"></i><span>Income</span></button>
             <button type="button" class="insights-item-type-option active" data-item-type="Expense" aria-pressed="true"><i data-lucide="trending-down" aria-hidden="true"></i><span>Expense</span></button>
-            <button type="button" class="insights-item-type-option" data-item-type="Deduction" aria-pressed="false"><i data-lucide="receipt" aria-hidden="true"></i><span>Deduction</span></button>
+            <button type="button" class="insights-item-type-option" data-item-type="Deduction" aria-pressed="false"><i data-lucide="receipt-text" aria-hidden="true"></i><span>Deduction</span></button>
           </div>
           <div class="insights-item-period-title">Period</div>
           <div class="insights-item-presets" role="group" aria-label="Comparison period">
@@ -3853,12 +3855,12 @@ body.modal-open{
             <span class="insights-item-swipe-hint">Swipe to explore <i data-lucide="arrow-right" aria-hidden="true"></i></span>
           </div>
           <div class="insights-item-navigator" id="insightsItemNavigator" hidden>
-            <div class="insights-item-navigator-count" id="insightsItemNavigatorCount" aria-live="polite">1 / 1</div>
             <div class="insights-item-navigator-search-wrap">
               <i data-lucide="search" aria-hidden="true"></i>
               <input type="search" id="insightsItemNavigatorSearch" placeholder="Find an item..." autocomplete="off" aria-label="Find a parent item">
               <div class="insights-item-navigator-results" id="insightsItemNavigatorResults" hidden></div>
             </div>
+            <div class="insights-item-navigator-count" id="insightsItemNavigatorCount" aria-live="polite">1 / 1</div>
           </div>
           <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison cards">
             <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>

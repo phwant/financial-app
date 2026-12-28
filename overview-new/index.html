@@ -3282,6 +3282,43 @@ body.modal-open{
   .insights-item-preset{font-size:10px}
 }
 
+
+/* Monthly Item Comparison layout refinements */
+.insights-item-section-heading{margin-top:38px;margin-bottom:18px}
+.insights-item-comparison{
+  overflow:visible;border:0;border-radius:0;background:transparent;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
+}
+.insights-item-period-card{padding:0 0 18px}
+.insights-item-table-section{
+  margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none
+}
+.insights-item-table-heading-row{padding:0 0 12px}
+.insights-item-table-scroll{display:block;width:100%;padding:0;overflow-x:auto}
+#insightsItemTableContent{
+  display:flex;align-items:stretch;gap:10px;
+  width:max-content;min-width:100%
+}
+.insights-item-card{
+  box-sizing:border-box;display:flex;flex:0 0 calc(100vw - 60px);
+  width:calc(100vw - 60px);min-width:0;flex-direction:column;
+  padding:15px;border:1px solid rgba(255,255,255,.12);
+  border-radius:17px;background:rgba(255,255,255,.035);
+  scroll-snap-align:start
+}
+.insights-item-card-heading-copy{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;min-width:0}
+.insights-item-card-name{width:100%;font-size:13px}
+.insights-item-card-total{
+  flex:0 0 auto;margin-top:7px;text-align:left
+}
+.insights-item-card-total strong{font-size:21px;line-height:1.2}
+.insights-item-card-total span{display:block;margin-top:3px;font-size:10px}
+.insights-item-card-header{align-items:flex-start}
+@media(min-width:520px){
+  .insights-item-card{flex-basis:460px;width:460px}
+}
+
 </style>
 </head>
 <body>
@@ -5137,9 +5174,6 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     const iconElement = document.createElement('i');
     iconElement.setAttribute('data-lucide', item.icon || 'receipt');
     icon.appendChild(iconElement);
-    header.append(name, icon);
-    card.appendChild(header);
-
     const total = document.createElement('div');
     total.className = 'insights-item-card-total';
     const totalValue = document.createElement('strong');
@@ -5147,7 +5181,12 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     const totalCaption = document.createElement('span');
     totalCaption.textContent = orderedMonths.length + '-month period total';
     total.append(totalValue, totalCaption);
-    card.appendChild(total);
+
+    const headingCopy = document.createElement('div');
+    headingCopy.className = 'insights-item-card-heading-copy';
+    headingCopy.append(name, total);
+    header.append(headingCopy, icon);
+    card.appendChild(header);
 
     const divider = document.createElement('div');
     divider.className = 'insights-item-card-divider';

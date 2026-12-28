@@ -3144,60 +3144,79 @@ body.modal-open{
 .insights-item-table-section{
   min-width:0;
   margin:0 13px 14px;
-  padding:12px 0 0;
+  padding:12px 0 13px;
   border:1px solid rgba(255,255,255,.14);
   border-radius:18px;
   background:rgba(0,0,0,.10);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.025)
 }
 .insights-item-table-heading{
-  padding:0 13px 10px;color:rgba(255,255,255,.78);
+  padding:0 13px 11px;color:rgba(255,255,255,.78);
   font-size:12px;font-weight:750
 }
 .insights-item-table-scroll{
-  width:100%;overflow-x:auto;overscroll-behavior-x:contain;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch
+  display:flex;gap:10px;width:100%;padding:0 13px 3px;
+  overflow-x:auto;overscroll-behavior-x:contain;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory
 }
 .insights-item-table-scroll::-webkit-scrollbar{display:none}
-.insights-item-table{
-  width:max-content;min-width:100%;border-collapse:separate;
-  border-spacing:0;font-variant-numeric:tabular-nums
+.insights-item-card{
+  display:flex;flex:0 0 min(258px,82%);flex-direction:column;
+  min-width:0;padding:13px;border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;background:rgba(255,255,255,.035);
+  scroll-snap-align:start
 }
-.insights-item-table th,.insights-item-table td{
-  height:43px;min-width:94px;padding:0 11px;
-  border-bottom:1px solid rgba(255,255,255,.065);
-  background:rgba(255,255,255,.012);
-  text-align:right;white-space:nowrap;font-size:11px
+.insights-item-card-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:8px;min-width:0
 }
-.insights-item-table thead th{
-  height:40px;color:rgba(255,255,255,.60);
-  font-size:10px;font-weight:750
+.insights-item-card-name{
+  min-width:0;overflow:hidden;color:rgba(255,255,255,.9);
+  font-size:12px;font-weight:750;text-overflow:ellipsis;white-space:nowrap
 }
-.insights-item-table .month-cell{
-  position:sticky;left:0;z-index:1;
-  width:88px;min-width:88px;max-width:88px;
-  text-align:left;background:rgba(31,42,37,.98);
-  color:rgba(255,255,255,.82);font-weight:700
+.insights-item-card-total{flex:0 0 auto;text-align:right}
+.insights-item-card-total strong{
+  display:block;color:#fff;font-size:17px;font-weight:800;
+  line-height:1.2;font-variant-numeric:tabular-nums
 }
-.insights-item-table thead .month-cell{z-index:3;color:rgba(255,255,255,.62)}
-.insights-item-table .item-column{
-  min-width:104px;max-width:140px;overflow:hidden;
-  text-overflow:ellipsis
+.insights-item-card-total span{
+  display:block;margin-top:3px;color:rgba(255,255,255,.43);
+  font-size:9px;font-weight:650
 }
-.insights-item-table td{color:rgba(255,255,255,.91);font-weight:650}
-.insights-item-table td.is-empty{color:rgba(255,255,255,.28);font-weight:500}
-.insights-item-table tfoot th,.insights-item-table tfoot td{
-  height:44px;border-bottom:0;border-top:1px solid rgba(255,255,255,.12);
-  background:rgba(255,255,255,.045);font-weight:850
+.insights-item-card-divider{
+  height:1px;margin:12px 0 11px;background:rgba(255,255,255,.085)
+}
+.insights-item-months{display:flex;flex-direction:column;gap:10px}
+.insights-item-month-row{
+  display:grid;grid-template-columns:25px minmax(0,1fr) 68px;
+  align-items:center;gap:7px;min-width:0
+}
+.insights-item-month-label{
+  color:rgba(255,255,255,.52);font-size:10px;font-weight:650
+}
+.insights-item-month-track{
+  height:7px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)
+}
+.insights-item-month-fill{
+  height:100%;min-width:0;border-radius:99px;
+  background:var(--color-accent-light)
+}
+.insights-item-month-amount{
+  color:rgba(255,255,255,.86);font-size:10px;font-weight:650;
+  text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums
+}
+.insights-item-card-empty{
+  padding:24px 16px;text-align:center;color:rgba(255,255,255,.5);font-size:12px
 }
 .insights-item-table-empty,.insights-item-table-state{
-  padding:24px 16px;text-align:center;color:rgba(255,255,255,.5);font-size:12px
+  width:100%;padding:24px 16px;text-align:center;
+  color:rgba(255,255,255,.5);font-size:12px
 }
 @media(max-width:380px){
   .insights-item-period-card{padding:12px 12px 13px}
-  .insights-item-table .month-cell{width:80px;min-width:80px;max-width:80px}
-  .insights-item-table .item-column{min-width:96px}
-  .insights-item-table th,.insights-item-table td{padding:0 9px;font-size:10px}
+  .insights-item-card{flex-basis:min(246px,84%)}
+  .insights-item-month-row{grid-template-columns:23px minmax(0,1fr) 64px;gap:6px}
   .insights-item-preset{font-size:10px}
 }
 
@@ -3552,8 +3571,8 @@ body.modal-open{
           <div class="insights-item-period-caption" id="insightsItemPeriodCaption" aria-live="polite">Loading period...</div>
         </div>
         <div class="insights-item-table-section">
-          <div class="insights-item-table-heading">Monthly Comparison</div>
-          <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison table">
+          <div class="insights-item-table-heading">Monthly expenses by item</div>
+          <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison cards">
             <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>
           </div>
         </div>
@@ -5032,72 +5051,78 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     return;
   }
 
-  const table = document.createElement('table');
-  table.className = 'insights-item-table';
-  const thead = document.createElement('thead');
-  const headerRow = document.createElement('tr');
-  const monthHeader = document.createElement('th');
-  monthHeader.className = 'month-cell';
-  monthHeader.scope = 'col';
-  monthHeader.textContent = 'Month';
-  headerRow.appendChild(monthHeader);
+  const orderedMonths = [...monthsInRange].reverse();
+  const fragment = document.createDocumentFragment();
 
   groupedItems.forEach(item => {
-    const th = document.createElement('th');
-    th.scope = 'col';
-    th.className = 'item-column';
-    th.textContent = item.name;
-    th.title = item.name;
-    headerRow.appendChild(th);
-  });
-  thead.appendChild(headerRow);
-  table.appendChild(thead);
+    const card = document.createElement('article');
+    card.className = 'insights-item-card';
+    card.setAttribute('aria-label', item.name + ' monthly expenses');
 
-  const tbody = document.createElement('tbody');
-  monthsInRange.forEach(month => {
-    const monthKey = formatInsightsMonthKey(month);
-    const row = document.createElement('tr');
-    const monthCell = document.createElement('th');
-    monthCell.className = 'month-cell';
-    monthCell.scope = 'row';
-    monthCell.textContent = formatInsightsMonthLabel(month, true);
-    row.appendChild(monthCell);
+    const header = document.createElement('div');
+    header.className = 'insights-item-card-header';
 
-    groupedItems.forEach(item => {
+    const name = document.createElement('div');
+    name.className = 'insights-item-card-name';
+    name.textContent = item.name;
+    name.title = item.name;
+
+    const total = document.createElement('div');
+    total.className = 'insights-item-card-total';
+    const totalValue = document.createElement('strong');
+    totalValue.textContent = formatInsightsBaht(item.periodTotal);
+    const totalCaption = document.createElement('span');
+    totalCaption.textContent = 'Period total';
+    total.append(totalValue, totalCaption);
+    header.append(name, total);
+    card.appendChild(header);
+
+    const divider = document.createElement('div');
+    divider.className = 'insights-item-card-divider';
+    card.appendChild(divider);
+
+    const monthList = document.createElement('div');
+    monthList.className = 'insights-item-months';
+    const maxMonthlyAmount = Math.max(
+      0,
+      ...orderedMonths.map(month => item.monthlyTotals.get(formatInsightsMonthKey(month)) || 0)
+    );
+
+    orderedMonths.forEach(month => {
+      const monthKey = formatInsightsMonthKey(month);
       const amount = item.monthlyTotals.get(monthKey) || 0;
-      const cell = document.createElement('td');
-      cell.className = amount > 0 ? '' : 'is-empty';
-      cell.textContent = amount > 0
-        ? amount.toLocaleString('en-US', { maximumFractionDigits: 2 })
-        : '—';
-      cell.title = amount > 0 ? formatInsightsBaht(amount) : 'No Expense';
-      row.appendChild(cell);
+      const row = document.createElement('div');
+      row.className = 'insights-item-month-row';
+
+      const monthLabel = document.createElement('span');
+      monthLabel.className = 'insights-item-month-label';
+      monthLabel.textContent = formatInsightsMonthLabel(month, true);
+
+      const track = document.createElement('div');
+      track.className = 'insights-item-month-track';
+      track.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('div');
+      fill.className = 'insights-item-month-fill';
+      fill.style.width = maxMonthlyAmount > 0
+        ? ((amount / maxMonthlyAmount) * 100) + '%'
+        : '0%';
+      track.appendChild(fill);
+
+      const amountLabel = document.createElement('span');
+      amountLabel.className = 'insights-item-month-amount';
+      amountLabel.textContent = formatInsightsBaht(amount);
+      amountLabel.title = formatInsightsBaht(amount);
+
+      row.append(monthLabel, track, amountLabel);
+      monthList.appendChild(row);
     });
-    tbody.appendChild(row);
-  });
-  table.appendChild(tbody);
 
-  const tfoot = document.createElement('tfoot');
-  const totalRow = document.createElement('tr');
-  const totalLabel = document.createElement('th');
-  totalLabel.className = 'month-cell';
-  totalLabel.scope = 'row';
-  totalLabel.textContent = 'Total';
-  totalRow.appendChild(totalLabel);
-
-  groupedItems.forEach(item => {
-    const cell = document.createElement('td');
-    cell.textContent = item.periodTotal > 0
-      ? item.periodTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })
-      : '—';
-    cell.title = formatInsightsBaht(item.periodTotal);
-    totalRow.appendChild(cell);
+    card.appendChild(monthList);
+    fragment.appendChild(card);
   });
-  tfoot.appendChild(totalRow);
-  table.appendChild(tfoot);
 
   content.className = '';
-  content.replaceChildren(table);
+  content.replaceChildren(fragment);
 }
 async function loadInsightsItemComparison() {
   const startDate = parseInsightsMonthKey(insightsItemPeriod.start);

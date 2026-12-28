@@ -1948,7 +1948,7 @@ body.modal-open{
 }
 @media(max-width:370px){.summary-card{gap:17px;padding:20px 16px}.donut-wrap{width:104px;height:104px;flex-basis:104px}.donut-inner{width:76px;height:76px}.balance-value{font-size:43px}}
 .entries-panel {
-  margin-top: 32px;
+  margin-top: 28px;
   padding-bottom: 12px;
 }
 .entries-header {
@@ -1961,14 +1961,16 @@ body.modal-open{
 .entries-header h2 {
   margin: 0;
   color: #fff;
-  font-size: 18px;
+  font-size: 16px;
+  line-height: 1.3;
   font-weight: 800;
 }
 .entries-header p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: rgba(255,255,255,.58);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
 }
 .entries-search-row {
   display: flex;
@@ -2055,10 +2057,13 @@ body.modal-open{
 }
 .entries-filter-explanation {
   margin: 10px 0 16px;
-  padding: 9px 11px;
-  border-radius: 12px;
-  background: rgba(255,255,255,.045);
-  border: 1px solid rgba(255,255,255,.075);
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(31, 39, 34, .64);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 8px 22px rgba(0,0,0,.12);
 }
 .entries-filter-explanation[hidden] {
   display: none !important;
@@ -2067,9 +2072,9 @@ body.modal-open{
   display: flex;
   align-items: center;
   gap: 6px;
-  color: rgba(255,255,255,.78);
+  color: rgba(255,255,255,.92);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 750;
 }
 .entries-filter-explanation-title svg {
   width: 13px;
@@ -2079,7 +2084,7 @@ body.modal-open{
 .entries-filter-explanation-description {
   margin-top: 4px;
   padding-left: 19px;
-  color: rgba(255,255,255,.45);
+  color: rgba(255,255,255,.72);
   font-size: 10px;
   line-height: 1.45;
 }
@@ -2763,14 +2768,15 @@ body.modal-open{
     font-size: 10px;
   }
   .entries-header h2 {
-    font-size: 18px;
+    font-size: 16px;
+    line-height: 1.3;
     font-weight: 800;
   }
 .entries-header p {
-  color: rgba(255,255,255,.62);
-  font-size: 12px;
-  font-weight: 550;
-  line-height: 1.45;
+  color: rgba(255,255,255,.58);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
 }
   .entry-row {
     padding: 11px;
@@ -2914,6 +2920,146 @@ body.modal-open{
   .insights-summary-label{font-size:13px}
   .insights-summary-value{font-size:15px}
   .insights-summary-comparison{font-size:9px}
+}
+
+/* Insights Expense Breakdown */
+.insights-expense-breakdown{
+  margin-top:30px;
+}
+.insights-breakdown-card{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  min-width:0;
+  padding:19px 18px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:25px;
+  background:rgba(7,45,50,.12);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  box-shadow:0 9px 26px rgba(0,0,0,.12);
+}
+.insights-breakdown-total{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:14px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.insights-breakdown-total-label{
+  color:rgba(255,255,255,.68);
+  font-size:12px;
+  font-weight:650;
+}
+.insights-breakdown-total-value{
+  color:#fff;
+  font-size:16px;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+.insights-breakdown-row{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  min-width:0;
+}
+.insights-breakdown-row-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.insights-breakdown-label-wrap{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+.insights-breakdown-dot{
+  width:9px;
+  height:9px;
+  flex:0 0 9px;
+  border-radius:50%;
+}
+.insights-breakdown-dot.fixed{background:var(--color-accent-light)}
+.insights-breakdown-dot.variable{background:#6eb8d5}
+.insights-breakdown-dot.unclassified{background:rgba(255,255,255,.42)}
+.insights-breakdown-label{
+  color:rgba(255,255,255,.88);
+  font-size:13px;
+  font-weight:750;
+}
+.insights-breakdown-amount{
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.insights-breakdown-track{
+  width:100%;
+  height:7px;
+  overflow:hidden;
+  border-radius:10px;
+  background:rgba(255,255,255,.10);
+}
+.insights-breakdown-fill{
+  height:100%;
+  width:0;
+  border-radius:inherit;
+  transition:width .25s ease;
+}
+.insights-breakdown-fill.fixed{background:var(--color-accent-light)}
+.insights-breakdown-fill.variable{background:#6eb8d5}
+.insights-breakdown-fill.unclassified{background:rgba(255,255,255,.42)}
+.insights-breakdown-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:rgba(255,255,255,.54);
+  font-size:10px;
+  line-height:1.4;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+}
+.insights-breakdown-share{white-space:nowrap}
+.insights-breakdown-comparison{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.insights-breakdown-note{
+  margin:0;
+  padding-top:2px;
+  color:rgba(255,255,255,.48);
+  font-size:10px;
+  line-height:1.45;
+  font-weight:550;
+}
+.insights-breakdown-comparison svg{
+  width:11px;
+  height:11px;
+  flex:0 0 11px;
+  stroke-width:2.7;
+}
+.insights-breakdown-comparison.up{color:#ff8994}
+.insights-breakdown-comparison.down{color:#8edb75}
+.insights-breakdown-comparison.neutral{color:rgba(255,255,255,.54)}
+#insightsExpenseBreakdownCard.is-loading .insights-breakdown-total-value,
+#insightsExpenseBreakdownCard.is-loading .insights-breakdown-amount,
+#insightsExpenseBreakdownCard.is-loading .insights-breakdown-meta,
+#insightsExpenseBreakdownCard.is-error .insights-breakdown-total-value,
+#insightsExpenseBreakdownCard.is-error .insights-breakdown-amount,
+#insightsExpenseBreakdownCard.is-error .insights-breakdown-meta{
+  opacity:.55;
+}
+#insightsExpenseBreakdownCard.is-loading .insights-breakdown-fill,
+#insightsExpenseBreakdownCard.is-error .insights-breakdown-fill{
+  opacity:.25;
 }
 
 </style>
@@ -3180,6 +3326,63 @@ body.modal-open{
             </div>
             <span class="insights-summary-value insights-savings-value" id="insightsSavingsRate">N/A</span>
           </article>
+        </div>
+      </section>
+      <section class="insights-expense-breakdown" aria-labelledby="insightsExpenseBreakdownTitle">
+        <div class="insights-section-heading">
+          <div class="insights-section-heading-copy">
+            <h2 id="insightsExpenseBreakdownTitle">Expense Breakdown</h2>
+            <p class="insights-section-description">Fixed and variable spending for the selected month</p>
+          </div>
+        </div>
+        <div class="insights-breakdown-card" id="insightsExpenseBreakdownCard" aria-live="polite">
+          <div class="insights-breakdown-total">
+            <span class="insights-breakdown-total-label">Total Expenses</span>
+            <span class="insights-breakdown-total-value" id="insightsBreakdownTotal">฿0.00</span>
+          </div>
+          <div class="insights-breakdown-row">
+            <div class="insights-breakdown-row-top">
+              <div class="insights-breakdown-label-wrap">
+                <span class="insights-breakdown-dot fixed"></span>
+                <span class="insights-breakdown-label">Fixed</span>
+              </div>
+              <span class="insights-breakdown-amount" id="insightsBreakdownFixed">฿0.00</span>
+            </div>
+            <div class="insights-breakdown-track"><div class="insights-breakdown-fill fixed" id="insightsBreakdownFixedBar"></div></div>
+            <div class="insights-breakdown-meta">
+              <span class="insights-breakdown-share" id="insightsBreakdownFixedShare">0% of expenses</span>
+              <span class="insights-breakdown-comparison neutral" id="insightsBreakdownFixedMoM">—</span>
+            </div>
+          </div>
+          <div class="insights-breakdown-row">
+            <div class="insights-breakdown-row-top">
+              <div class="insights-breakdown-label-wrap">
+                <span class="insights-breakdown-dot variable"></span>
+                <span class="insights-breakdown-label">Variable</span>
+              </div>
+              <span class="insights-breakdown-amount" id="insightsBreakdownVariable">฿0.00</span>
+            </div>
+            <div class="insights-breakdown-track"><div class="insights-breakdown-fill variable" id="insightsBreakdownVariableBar"></div></div>
+            <div class="insights-breakdown-meta">
+              <span class="insights-breakdown-share" id="insightsBreakdownVariableShare">0% of expenses</span>
+              <span class="insights-breakdown-comparison neutral" id="insightsBreakdownVariableMoM">—</span>
+            </div>
+          </div>
+          <div class="insights-breakdown-row">
+            <div class="insights-breakdown-row-top">
+              <div class="insights-breakdown-label-wrap">
+                <span class="insights-breakdown-dot unclassified"></span>
+                <span class="insights-breakdown-label">Other / Unclassified</span>
+              </div>
+              <span class="insights-breakdown-amount" id="insightsBreakdownOther">฿0.00</span>
+            </div>
+            <div class="insights-breakdown-track"><div class="insights-breakdown-fill unclassified" id="insightsBreakdownOtherBar"></div></div>
+            <div class="insights-breakdown-meta">
+              <span class="insights-breakdown-share" id="insightsBreakdownOtherShare">0% of expenses</span>
+              <span class="insights-breakdown-comparison neutral" id="insightsBreakdownOtherMoM">—</span>
+            </div>
+          </div>
+          <p class="insights-breakdown-note">Other / Unclassified includes “อื่นๆ” and expenses without a Fixed or Variable type.</p>
         </div>
       </section>
     </section>
@@ -3969,6 +4172,7 @@ async function fetchOverviewData() {
   const requestId = ++fetchRequestId;
   renderHighlightsState('loading');
   renderInsightsMonthlySummary('loading');
+  renderInsightsExpenseBreakdown('loading');
   setOverviewLoadingState();
   const year = selected.getFullYear();
   const month = selected.getMonth();
@@ -4031,6 +4235,7 @@ async function fetchOverviewData() {
     renderOverviewSummary(currentEntries);
     renderEntriesSummary(currentEntries, previousEntries);
     renderInsightsMonthlySummary();
+    renderInsightsExpenseBreakdown();
     renderHighlights(currentEntries, previousEntries);
     renderEntries(currentEntries);
     document.querySelector('.balance').classList.remove('is-loading');
@@ -4041,6 +4246,7 @@ async function fetchOverviewData() {
     showToast('Unable to load financial data');
     renderHighlightsState('error');
     renderInsightsMonthlySummary('error');
+    renderInsightsExpenseBreakdown('error');
     const balance = document.querySelector('.balance');
     const summary = document.getElementById('overviewSummary');
     balance.classList.remove('is-loading');
@@ -4415,6 +4621,155 @@ function renderInsightsMonthlySummary(state = 'ready') {
   renderInsightsMonthlyComparison(comparisonIds.savingsRate, current.savingsRate, previous.savingsRate, {
     currentHasData: currentHas.savingsRate, previousHasData: previousHas.savingsRate,
     isFuture, kind: 'rate'
+  });
+  if (window.lucide) lucide.createIcons();
+}
+
+function getInsightsExpenseBreakdown(entries) {
+  const totals = { fixed: 0, variable: 0, other: 0, total: 0 };
+  const identityById = new Map(
+    entryItemIdentityRecords.map(identity => [
+      String(identity.id),
+      identity
+    ])
+  );
+  (entries || []).forEach(entry => {
+    if (String(entry.financial_type || '').toLowerCase() !== 'expense') {
+      return;
+    }
+    const amount = Number(entry.amount) || 0;
+    if (amount <= 0) return;
+    totals.total += amount;
+    const identity = identityById.get(
+      String(entry.item_identity_id || '')
+    );
+    const effectiveType = identity
+      ? getIdentityExpenseTypeForMonth(identity, entry.entry_date)
+      : String(entry.expense_type || '').trim().toUpperCase();
+    if (effectiveType === 'FIXED') totals.fixed += amount;
+    else if (effectiveType === 'VARIABLE') totals.variable += amount;
+    else totals.other += amount;
+  });
+  return totals;
+}
+
+function renderInsightsBreakdownComparison(elementId, currentValue, previousValue, options = {}) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  element.replaceChildren();
+  element.className = 'insights-breakdown-comparison neutral';
+  if (options.isFuture) {
+    element.textContent = 'Upcoming';
+    return;
+  }
+  if (!options.currentHasData) {
+    element.textContent = 'No Data';
+    return;
+  }
+  if (!options.previousHasData) {
+    element.textContent = 'No Previous Month Data';
+    return;
+  }
+  if (previousValue === 0) {
+    element.textContent = currentValue === 0
+      ? 'No Change'
+      : 'No Previous Month Baseline';
+    return;
+  }
+  const difference = currentValue - previousValue;
+  if (difference !== 0) {
+    const icon = document.createElement('i');
+    icon.dataset.lucide = difference > 0 ? 'trending-up' : 'trending-down';
+    element.appendChild(icon);
+  }
+  const percent = Math.round(
+    (difference / Math.abs(previousValue)) * 100
+  );
+  element.appendChild(document.createTextNode(
+    Math.abs(percent) + '% vs Previous Month (' +
+    formatInsightsBaht(difference, true) + ')'
+  ));
+  if (difference > 0) element.classList.add('up');
+  else if (difference < 0) element.classList.add('down');
+}
+
+function renderInsightsExpenseBreakdown(state = 'ready') {
+  const card = document.getElementById('insightsExpenseBreakdownCard');
+  if (!card) return;
+  const valueIds = {
+    total: 'insightsBreakdownTotal',
+    fixed: 'insightsBreakdownFixed',
+    variable: 'insightsBreakdownVariable',
+    other: 'insightsBreakdownOther'
+  };
+  const comparisonIds = {
+    fixed: 'insightsBreakdownFixedMoM',
+    variable: 'insightsBreakdownVariableMoM',
+    other: 'insightsBreakdownOtherMoM'
+  };
+  if (state === 'loading' || state === 'error') {
+    card.classList.toggle('is-loading', state === 'loading');
+    card.classList.toggle('is-error', state === 'error');
+    Object.values(valueIds).forEach(id => {
+      document.getElementById(id).textContent =
+        state === 'loading' ? 'Loading...' : 'Unable to load';
+    });
+    Object.values(comparisonIds).forEach(id => {
+      const element = document.getElementById(id);
+      element.className = 'insights-breakdown-comparison neutral';
+      element.textContent =
+        state === 'loading' ? 'Updating...' : 'Unable to load';
+    });
+    ['Fixed', 'Variable', 'Other'].forEach(key => {
+      document.getElementById(
+        'insightsBreakdown' + key + 'Bar'
+      ).style.width = '0%';
+      document.getElementById(
+        'insightsBreakdown' + key + 'Share'
+      ).textContent = '—';
+    });
+    return;
+  }
+  card.classList.remove('is-loading', 'is-error');
+  const current = getInsightsExpenseBreakdown(currentEntries);
+  const previous = getInsightsExpenseBreakdown(previousEntries);
+  const now = new Date();
+  const selectedMonth = new Date(
+    selected.getFullYear(), selected.getMonth(), 1
+  );
+  const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const isFuture = selectedMonth > currentMonth;
+  const currentHasData = current.total > 0;
+  const previousHasData = previous.total > 0;
+  document.getElementById(valueIds.total).textContent =
+    formatInsightsBaht(current.total);
+  [
+    ['fixed', 'Fixed'],
+    ['variable', 'Variable'],
+    ['other', 'Other']
+  ].forEach(([key, label]) => {
+    const amount = current[key];
+    const share = current.total > 0
+      ? (amount / current.total) * 100
+      : 0;
+    document.getElementById(valueIds[key]).textContent =
+      formatInsightsBaht(amount);
+    document.getElementById(
+      'insightsBreakdown' + label + 'Bar'
+    ).style.width = Math.min(100, Math.max(0, share)) + '%';
+    document.getElementById(
+      'insightsBreakdown' + label + 'Share'
+    ).textContent = share.toFixed(1) + '% of expenses';
+    renderInsightsBreakdownComparison(
+      comparisonIds[key],
+      amount,
+      previous[key],
+      {
+        isFuture,
+        currentHasData,
+        previousHasData
+      }
+    );
   });
   if (window.lucide) lucide.createIcons();
 }
@@ -5297,6 +5652,7 @@ entriesFilterApply.addEventListener('click', () => {
   updateEntriesSortLabel();
   updateEntriesFilterUI();
   renderEntries(currentEntries);
+  closeEntriesFilter();
 });
 entriesFilterClear.addEventListener('click', () => {
   selectedEntryIds.clear();
@@ -5312,6 +5668,7 @@ entriesFilterClear.addEventListener('click', () => {
   updateEntriesSortLabel();
   updateEntriesFilterUI();
   renderEntries(currentEntries);
+  closeEntriesFilter();
 });
 function renderHighlights(entries, previous) {
   const candidates = [];
@@ -8279,7 +8636,37 @@ entryForm.addEventListener('submit', async event => {
   saveButton.textContent = 'Saving...';
   const isEditing = editingEntryId !== null;
   const targetEntryId = editingEntryId;
+  const currentEffectiveExpenseType =
+    type === 'Expense' && item !== 'อื่นๆ'
+      ? getIdentityExpenseTypeForMonth(
+          identityRecord,
+          dateValue
+        )
+      : '';
+  const shouldRecordExpenseTypeChange =
+    type === 'Expense' &&
+    item !== 'อื่นๆ' &&
+    !!expenseType &&
+    expenseType !== currentEffectiveExpenseType;
+  let expenseTypeHistoryUpdated = false;
   try {
+    if (shouldRecordExpenseTypeChange) {
+      const identityResult = await supabaseClient.rpc(
+        'save_item_identity_v3',
+        {
+          p_type: 'Expense',
+          p_name: identityRecord.current_name || item,
+          p_icon: identityRecord.current_icon || icon,
+          p_expense_type: expenseType,
+          p_identity_id: itemIdentityId,
+          p_source_name: identityRecord.source_name || null,
+          p_effective_month: `${dateValue}-01`,
+          p_record_expense_type_change: true
+        }
+      );
+      if (identityResult.error) throw identityResult.error;
+      expenseTypeHistoryUpdated = true;
+    }
     const result = await supabaseClient.rpc(
       'save_financial_entry',
       {
@@ -8287,24 +8674,51 @@ entryForm.addEventListener('submit', async event => {
         p_entry: payload
       }
     );
-  if (result.error) throw result.error;
-    closeEntryModal();
-    editingEntryId = null;
-    await fetchOverviewData();
-    showToast(
-      isEditing
-        ? 'Entry updated successfully'
-        : 'Entry saved successfully'
-    );
+    if (result.error) throw result.error;
   } catch (error) {
     console.error('Save entry error:', error);
-    showToast('Unable to save entry');
-  } finally {
+    if (expenseTypeHistoryUpdated) {
+      entryItemsLoaded = false;
+      try {
+        await loadEntryItemSources();
+        await fetchOverviewData();
+      } catch (refreshError) {
+        console.error('Refresh Expense Type history error:', refreshError);
+      }
+      showToast('Expense Type updated, but entry could not be saved');
+    } else {
+      showToast('Unable to save entry');
+    }
     saveButton.disabled = false;
     saveButton.textContent = editingEntryId !== null
-  ? 'Save Changes'
-  : 'Save Entry';
+      ? 'Save Changes'
+      : 'Save Entry';
+    return;
   }
+  closeEntryModal();
+  editingEntryId = null;
+  let expenseTypeRefreshFailed = false;
+  if (expenseTypeHistoryUpdated) {
+    entryItemsLoaded = false;
+    try {
+      await loadEntryItemSources();
+    } catch (refreshError) {
+      expenseTypeRefreshFailed = true;
+      console.error('Refresh Expense Type history error:', refreshError);
+    }
+  }
+  await fetchOverviewData();
+  showToast(
+    expenseTypeRefreshFailed
+      ? 'Entry saved, but Expense Type refresh failed'
+      : isEditing
+        ? 'Entry updated successfully'
+        : 'Entry saved successfully'
+  );
+  saveButton.disabled = false;
+  saveButton.textContent = editingEntryId !== null
+    ? 'Save Changes'
+    : 'Save Entry';
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;

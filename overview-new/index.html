@@ -3361,12 +3361,12 @@ body.modal-open{
   padding-top:17px
 }
 
-/* Monthly Item Comparison — keep month, bar and amount balanced on one line */
+/* Monthly Item Comparison — balance month, bar and amount in one row */
 .insights-item-month-row{
   display:grid;
-  grid-template-columns:max-content minmax(48px,.72fr) minmax(92px,1fr);
+  grid-template-columns:max-content minmax(0,1fr) max-content;
   align-items:center;
-  gap:10px;
+  gap:8px;
   min-width:0;
 }
 .insights-item-month-label,
@@ -3374,6 +3374,7 @@ body.modal-open{
   white-space:nowrap;
 }
 .insights-item-month-track{
+  width:100%;
   min-width:0;
 }
 

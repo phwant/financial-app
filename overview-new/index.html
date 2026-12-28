@@ -3054,6 +3054,337 @@ body.modal-open{
   opacity:.25;
 }
 
+
+/* Insights Monthly Item Comparison */
+.insights-item-section-heading{
+  margin-top:30px;
+  margin-bottom:16px
+}
+.insights-item-comparison{
+  margin-top:0;
+  min-width:0;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:24px;
+  background:rgba(255,255,255,.035);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  box-shadow:0 9px 26px rgba(0,0,0,.10)
+}
+.insights-item-period-card{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+  padding:16px 15px 15px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none
+}
+.insights-item-period-title{
+  color:rgba(255,255,255,.82);
+  font-size:12px;
+  line-height:1.3;
+  font-weight:750
+}
+.insights-item-presets{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+  padding:4px;
+  border:1px solid rgba(255,255,255,.075);
+  border-radius:13px;
+  background:rgba(0,0,0,.13)
+}
+.insights-item-preset{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:34px;
+  padding:6px 3px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:rgba(255,255,255,.62);
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent
+}
+.insights-item-preset.active{
+  color:#202719;
+  background:var(--color-accent-light);
+  box-shadow:0 2px 7px rgba(0,0,0,.13)
+}
+.insights-item-custom-fields{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:8px;
+  min-width:0
+}
+.insights-item-custom-fields[hidden]{display:none}
+.insights-item-date-field{display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
+.insights-item-date-field span{
+  font-size:10px;font-weight:750;letter-spacing:.08em;color:rgba(255,255,255,.48)
+}
+.insights-item-date-field input{
+  display:block;width:100%;min-width:0;max-width:100%;height:40px;box-sizing:border-box;
+  padding:0 8px;border:1px solid rgba(255,255,255,.13);border-radius:10px;
+  background:rgba(255,255,255,.055);color:#fff;color-scheme:dark;
+  font:inherit;font-size:11px;font-weight:650;text-align:center;
+  -webkit-appearance:none;appearance:none
+}
+.insights-item-apply{
+  grid-column:1 / -1;width:100%;min-height:36px;padding:0 14px;
+  border:1px solid rgba(178,217,106,.28);border-radius:10px;
+  background:rgba(178,217,106,.12);color:var(--color-accent-light);
+  font-size:11px;font-weight:750;cursor:pointer
+}
+.insights-item-period-caption{
+  font-size:10px;line-height:1.4;color:rgba(255,255,255,.48);
+  font-weight:650;font-variant-numeric:tabular-nums
+}
+.insights-item-table-section{
+  min-width:0;
+  margin:0 13px 14px;
+  padding:12px 0 13px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:18px;
+  background:rgba(0,0,0,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025)
+}
+.insights-item-table-heading-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:0 13px 11px
+}
+.insights-item-table-heading{
+  min-width:0;color:rgba(255,255,255,.86);
+  font-size:12px;font-weight:750
+}
+.insights-item-swipe-hint{
+  flex:0 0 auto;color:rgba(255,255,255,.38);
+  font-size:9px;font-weight:600
+}
+.insights-item-table-scroll{
+  display:flex;gap:10px;width:100%;padding:0 13px 3px;
+  overflow-x:auto;overscroll-behavior-x:contain;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory
+}
+.insights-item-table-scroll::-webkit-scrollbar{display:none}
+#insightsItemTableContent{
+  display:flex;align-items:stretch;gap:10px;
+  width:max-content;min-width:100%
+}
+.insights-item-card{
+  flex:0 0 min(434px,calc(100vw - 86px));
+  width:min(434px,calc(100vw - 86px))
+}
+.insights-item-card-header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;min-width:0
+}
+.insights-item-card-name{
+  flex:1 1 auto;font-size:14px
+}
+.insights-item-card-icon{
+  display:grid;place-items:center;flex:0 0 34px;
+  width:34px;height:34px;border-radius:11px;
+  color:var(--color-accent-light);
+  background:rgba(178,217,106,.12);
+  border:1px solid rgba(178,217,106,.16)
+}
+.insights-item-card-icon svg{width:18px;height:18px;stroke-width:2.2}
+.insights-item-card-total{
+  margin-top:12px;text-align:left
+}
+.insights-item-card-total strong{font-size:23px;line-height:1.2}
+.insights-item-card-total span{
+  margin-top:4px;font-size:10px;color:rgba(255,255,255,.45)
+}
+.insights-item-highest{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-top:14px;padding-top:11px;
+  border-top:1px solid rgba(255,255,255,.085)
+}
+.insights-item-highest span{
+  color:rgba(255,255,255,.48);font-size:10px;font-weight:650
+}
+.insights-item-highest strong{
+  color:rgba(255,255,255,.88);font-size:11px;font-weight:750
+}
+#insightsItemTableContent.insights-item-table-empty,
+#insightsItemTableContent.insights-item-table-state{
+  display:block;width:100%;min-width:100%
+}
+.insights-item-card{
+  display:flex;flex:0 0 min(258px,calc(82vw - 26px));flex-direction:column;
+  min-width:0;padding:13px;border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;background:rgba(255,255,255,.035);
+  scroll-snap-align:start
+}
+.insights-item-card-header{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:8px;min-width:0
+}
+.insights-item-card-name{
+  min-width:0;overflow:hidden;color:rgba(255,255,255,.9);
+  font-size:12px;font-weight:750;text-overflow:ellipsis;white-space:nowrap
+}
+.insights-item-card-total{flex:0 0 auto;text-align:right}
+.insights-item-card-total strong{
+  display:block;color:#fff;font-size:17px;font-weight:800;
+  line-height:1.2;font-variant-numeric:tabular-nums
+}
+.insights-item-card-total span{
+  display:block;margin-top:3px;color:rgba(255,255,255,.43);
+  font-size:9px;font-weight:650
+}
+.insights-item-card-divider{
+  height:1px;margin:12px 0 11px;background:rgba(255,255,255,.085)
+}
+.insights-item-months{display:flex;flex-direction:column;gap:10px}
+.insights-item-month-row{
+  display:grid;grid-template-columns:25px minmax(0,1fr) 68px;
+  align-items:center;gap:7px;min-width:0
+}
+.insights-item-month-label{
+  color:rgba(255,255,255,.52);font-size:10px;font-weight:650
+}
+.insights-item-month-track{
+  height:7px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)
+}
+.insights-item-month-fill{
+  height:100%;min-width:0;border-radius:99px;
+  background:var(--color-accent-light)
+}
+.insights-item-month-amount{
+  color:rgba(255,255,255,.86);font-size:10px;font-weight:650;
+  text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums
+}
+.insights-item-card-empty{
+  padding:24px 16px;text-align:center;color:rgba(255,255,255,.5);font-size:12px
+}
+.insights-item-table-empty,.insights-item-table-state{
+  width:100%;padding:24px 16px;text-align:center;
+  color:rgba(255,255,255,.5);font-size:12px
+}
+@media(max-width:380px){
+  .insights-item-period-card{padding:12px 12px 13px}
+  .insights-item-card{flex-basis:min(434px,calc(100vw - 86px));width:min(434px,calc(100vw - 86px))}
+  .insights-item-month-row{grid-template-columns:23px minmax(0,1fr) 64px;gap:6px}
+  .insights-item-preset{font-size:10px}
+}
+
+
+/* Monthly Item Comparison layout refinements */
+.insights-item-section-heading{margin-top:38px;margin-bottom:18px}
+.insights-item-comparison{
+  overflow:visible;border:0;border-radius:0;background:transparent;
+  box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
+}
+.insights-item-period-card{padding:0 0 18px}
+.insights-item-table-section{
+  margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none
+}
+.insights-item-table-heading-row{padding:0 0 12px}
+.insights-item-table-scroll{display:block;width:100%;padding:0;overflow-x:auto}
+#insightsItemTableContent{
+  display:flex;align-items:stretch;gap:10px;
+  width:100%;min-width:100%
+}
+.insights-item-card{
+  box-sizing:border-box;display:flex;flex:0 0 100%;
+  width:100%;min-width:0;flex-direction:column;
+  padding:15px;border:1px solid rgba(255,255,255,.12);
+  border-radius:17px;background:rgba(255,255,255,.035);
+  scroll-snap-align:start
+}
+.insights-item-card-heading-copy{display:flex;flex:1 1 auto;flex-direction:column;align-items:flex-start;min-width:0}
+.insights-item-card-name{width:100%;font-size:13px}
+.insights-item-card-total{
+  flex:0 0 auto;margin-top:7px;text-align:left
+}
+.insights-item-card-total strong{font-size:21px;line-height:1.2}
+.insights-item-card-total span{display:block;margin-top:3px;font-size:10px}
+.insights-item-card-header{align-items:flex-start}
+
+/* Monthly Item Comparison typography and spacing polish */
+.insights-item-period-title{font-size:13.5px}
+.insights-item-period-caption{font-size:11px}
+.insights-item-table-heading{font-size:13.5px}
+.insights-item-swipe-hint{
+  display:inline-flex;align-items:center;gap:4px;font-size:10px
+}
+.insights-item-swipe-hint svg{width:12px;height:12px;stroke-width:2}
+.insights-item-card{padding:18px}
+.insights-item-card-header{gap:11px}
+.insights-item-card-total{margin-top:9px}
+.insights-item-card-divider{margin:15px 0 14px}
+.insights-item-months{gap:12px}
+.insights-item-month-row{gap:8px}
+.insights-item-highest{margin-top:17px;padding-top:13px}
+
+
+/* Monthly Item Comparison spacing — clearer separation */
+.insights-item-card{
+  padding:22px
+}
+.insights-item-card-header{
+  gap:13px
+}
+.insights-item-card-total{
+  margin-top:13px
+}
+.insights-item-card-total span{
+  margin-top:7px
+}
+.insights-item-card-divider{
+  margin:19px 0 18px
+}
+.insights-item-months{
+  gap:16px
+}
+.insights-item-month-row{
+  gap:10px;
+  min-height:22px
+}
+.insights-item-highest{
+  margin-top:22px;
+  padding-top:17px
+}
+
+/* Monthly Item Comparison — fixed label/value columns, flexible chart */
+.insights-item-month-row{
+  display:grid;
+  grid-template-columns:54px minmax(0,1fr) 78px;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.insights-item-month-label,
+.insights-item-month-amount{
+  min-width:0;
+  white-space:nowrap;
+}
+.insights-item-month-amount{
+  text-align:right;
+  overflow:hidden;
+  text-overflow:clip;
+}
+.insights-item-month-track{
+  display:block;
+  width:100%;
+  min-width:0;
+}
+
 </style>
 </head>
 <body>
@@ -3373,6 +3704,45 @@ body.modal-open{
               <span class="insights-breakdown-share" id="insightsBreakdownOtherShare">0% of expenses</span>
               <span class="insights-breakdown-comparison neutral" id="insightsBreakdownOtherMoM">—</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="insights-section-heading insights-item-section-heading">
+        <div class="insights-section-heading-copy">
+          <h2 id="insightsItemComparisonTitle">Monthly Item Comparison</h2>
+          <p class="insights-section-description">Compare each parent item's expenses across months</p>
+        </div>
+      </div>
+      <section class="insights-item-comparison" aria-labelledby="insightsItemComparisonTitle">
+        <div class="insights-item-period-card">
+          <div class="insights-item-period-title">Period</div>
+          <div class="insights-item-presets" role="group" aria-label="Comparison period">
+            <button type="button" class="insights-item-preset active" data-item-period="3" aria-pressed="true">3M</button>
+            <button type="button" class="insights-item-preset" data-item-period="6" aria-pressed="false">6M</button>
+            <button type="button" class="insights-item-preset" data-item-period="12" aria-pressed="false">12M</button>
+            <button type="button" class="insights-item-preset" data-item-period="custom" aria-pressed="false">Custom</button>
+          </div>
+          <div class="insights-item-period-caption" id="insightsItemPeriodCaption" aria-live="polite">Loading period...</div>
+          <div class="insights-item-custom-fields" id="insightsItemCustomFields" hidden>
+            <label class="insights-item-date-field">
+              <span>FROM</span>
+              <input id="insightsItemFrom" type="month" aria-label="Start month">
+            </label>
+            <label class="insights-item-date-field">
+              <span>TO</span>
+              <input id="insightsItemTo" type="month" aria-label="End month">
+            </label>
+            <button type="button" class="insights-item-apply" id="insightsItemApply">Apply Range</button>
+          </div>
+        </div>
+        <div class="insights-item-table-section">
+          <div class="insights-item-table-heading-row">
+            <div class="insights-item-table-heading">Monthly expenses by item</div>
+            <span class="insights-item-swipe-hint">Swipe to explore <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+          </div>
+          <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison cards">
+            <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>
           </div>
         </div>
       </section>
@@ -4763,6 +5133,292 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
     );
   });
   if (window.lucide) lucide.createIcons();
+}
+
+
+let insightsItemPeriod = { start: null, end: null, preset: 3 };
+let insightsItemRequestId = 0;
+
+function formatInsightsMonthKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+function parseInsightsMonthKey(value) {
+  const match = /^(\d{4})-(\d{2})$/.exec(String(value || ''));
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  if (month < 0 || month > 11) return null;
+  return new Date(year, month, 1);
+}
+function getInsightsMonthRange(start, end) {
+  const result = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  const last = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cursor <= last && result.length < 240) {
+    result.push(new Date(cursor));
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return result;
+}
+function formatInsightsMonthLabel(date, includeYear = false) {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    ...(includeYear ? { year: 'numeric' } : {})
+  });
+}
+function setInsightsItemPreset(preset) {
+  const now = new Date();
+  const end = new Date(now.getFullYear(), now.getMonth(), 1);
+  const start = new Date(end.getFullYear(), end.getMonth() - (Number(preset) - 1), 1);
+  insightsItemPeriod = {
+    start: formatInsightsMonthKey(start),
+    end: formatInsightsMonthKey(end),
+    preset: Number(preset)
+  };
+  document.getElementById('insightsItemCustomFields').hidden = true;
+  renderInsightsItemPeriodControls();
+  loadInsightsItemComparison();
+}
+function renderInsightsItemPeriodControls() {
+  const { start, end, preset } = insightsItemPeriod;
+  document.querySelectorAll('[data-item-period]').forEach(button => {
+    const active = String(button.dataset.itemPeriod) === String(preset);
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  const fromInput = document.getElementById('insightsItemFrom');
+  const toInput = document.getElementById('insightsItemTo');
+  if (fromInput && start) fromInput.value = start;
+  if (toInput && end) toInput.value = end;
+  const startDate = parseInsightsMonthKey(start);
+  const endDate = parseInsightsMonthKey(end);
+  if (!startDate || !endDate) return;
+  document.getElementById('insightsItemPeriodCaption').textContent =
+    formatInsightsMonthLabel(startDate, true) + ' – ' +
+    formatInsightsMonthLabel(endDate, true);
+}
+function renderInsightsItemComparisonState(message) {
+  const content = document.getElementById('insightsItemTableContent');
+  if (content) {
+    content.className = 'insights-item-table-state';
+    content.textContent = message;
+  }
+}
+function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'ready') {
+  const content = document.getElementById('insightsItemTableContent');
+  if (!content) return;
+  if (state !== 'ready') {
+    renderInsightsItemComparisonState(
+      state === 'loading' ? 'Loading item comparison...' : 'Unable to load item comparison.'
+    );
+    return;
+  }
+  if (!groupedItems.length) {
+    content.className = 'insights-item-table-empty';
+    content.textContent = 'No Expense entries found in this period.';
+    return;
+  }
+
+  const orderedMonths = [...monthsInRange].reverse();
+  const fragment = document.createDocumentFragment();
+
+  groupedItems.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'insights-item-card';
+    card.setAttribute('aria-label', item.name + ' monthly expenses');
+
+    const header = document.createElement('div');
+    header.className = 'insights-item-card-header';
+
+    const name = document.createElement('div');
+    name.className = 'insights-item-card-name';
+    name.textContent = item.name;
+    name.title = item.name;
+
+    const icon = document.createElement('span');
+    icon.className = 'insights-item-card-icon';
+    const iconElement = document.createElement('i');
+    iconElement.setAttribute('data-lucide', item.icon || 'receipt');
+    icon.appendChild(iconElement);
+    const total = document.createElement('div');
+    total.className = 'insights-item-card-total';
+    const totalValue = document.createElement('strong');
+    totalValue.textContent = formatInsightsBaht(item.periodTotal);
+    const totalCaption = document.createElement('span');
+    totalCaption.textContent = orderedMonths.length + '-month period total';
+    total.append(totalValue, totalCaption);
+
+    const headingCopy = document.createElement('div');
+    headingCopy.className = 'insights-item-card-heading-copy';
+    headingCopy.append(name, total);
+    header.append(headingCopy, icon);
+    card.appendChild(header);
+
+    const divider = document.createElement('div');
+    divider.className = 'insights-item-card-divider';
+    card.appendChild(divider);
+
+    const monthList = document.createElement('div');
+    monthList.className = 'insights-item-months';
+    const maxMonthlyAmount = Math.max(
+      0,
+      ...orderedMonths.map(month => item.monthlyTotals.get(formatInsightsMonthKey(month)) || 0)
+    );
+
+    orderedMonths.forEach(month => {
+      const monthKey = formatInsightsMonthKey(month);
+      const amount = item.monthlyTotals.get(monthKey) || 0;
+      const row = document.createElement('div');
+      row.className = 'insights-item-month-row';
+
+      const monthLabel = document.createElement('span');
+      monthLabel.className = 'insights-item-month-label';
+      monthLabel.textContent = formatInsightsMonthLabel(month, true);
+
+      const track = document.createElement('div');
+      track.className = 'insights-item-month-track';
+      track.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('div');
+      fill.className = 'insights-item-month-fill';
+      fill.style.width = maxMonthlyAmount > 0
+        ? ((amount / maxMonthlyAmount) * 100) + '%'
+        : '0%';
+      track.appendChild(fill);
+
+      const amountLabel = document.createElement('span');
+      amountLabel.className = 'insights-item-month-amount';
+      amountLabel.textContent = formatInsightsBaht(amount);
+      amountLabel.title = formatInsightsBaht(amount);
+
+      row.append(monthLabel, track, amountLabel);
+      monthList.appendChild(row);
+    });
+
+    card.appendChild(monthList);
+
+    const highestMonth = orderedMonths.reduce((highest, month) => {
+      const amount = item.monthlyTotals.get(formatInsightsMonthKey(month)) || 0;
+      return !highest || amount > highest.amount
+        ? { month, amount }
+        : highest;
+    }, null);
+    const highestRow = document.createElement('div');
+    highestRow.className = 'insights-item-highest';
+    const highestLabel = document.createElement('span');
+    highestLabel.textContent = 'Highest month';
+    const highestValue = document.createElement('strong');
+    highestValue.textContent = highestMonth && highestMonth.amount > 0
+      ? formatInsightsMonthLabel(highestMonth.month, true)
+      : '—';
+    highestRow.append(highestLabel, highestValue);
+    card.appendChild(highestRow);
+
+    fragment.appendChild(card);
+  });
+
+  content.className = '';
+  content.replaceChildren(fragment);
+  lucide.createIcons();
+}
+async function loadInsightsItemComparison() {
+  const startDate = parseInsightsMonthKey(insightsItemPeriod.start);
+  const endDate = parseInsightsMonthKey(insightsItemPeriod.end);
+  if (!startDate || !endDate || startDate > endDate) return;
+  const requestId = ++insightsItemRequestId;
+  renderInsightsItemComparisonState('Loading item comparison...');
+  const startText = insightsItemPeriod.start + '-01';
+  const nextEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1);
+  const endText = nextEnd.getFullYear() + '-' +
+    String(nextEnd.getMonth() + 1).padStart(2, '0') + '-01';
+  try {
+    await loadEntryItemSources();
+    const allEntries = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const result = await supabaseClient
+        .from('financial_entries')
+        .select('id, item_identity_id, title, amount, entry_date, financial_type, icon')
+        .eq('financial_type', 'Expense')
+        .gte('entry_date', startText)
+        .lt('entry_date', endText)
+        .order('entry_date', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (result.error) throw result.error;
+      allEntries.push(...(result.data || []));
+      if (!result.data || result.data.length < pageSize) break;
+    }
+    if (requestId !== insightsItemRequestId) return;
+    const identityById = new Map(
+      entryItemIdentityRecords.map(identity => [String(identity.id), identity])
+    );
+    const grouped = new Map();
+    allEntries.forEach(entry => {
+      const amount = Number(entry.amount) || 0;
+      if (amount <= 0) return;
+      const identity = identityById.get(String(entry.item_identity_id || ''));
+      const key = identity
+        ? 'identity:' + identity.id
+        : 'legacy:' + String(entry.title || '').trim().toLowerCase();
+      if (!key || key === 'legacy:') return;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          name: identity?.current_name || entry.title || 'Untitled',
+          icon: identity?.current_icon || entry.icon || 'receipt',
+          monthlyTotals: new Map(),
+          periodTotal: 0
+        });
+      }
+      const item = grouped.get(key);
+      const monthKey = String(entry.entry_date || '').slice(0, 7);
+      item.monthlyTotals.set(monthKey, (item.monthlyTotals.get(monthKey) || 0) + amount);
+      item.periodTotal += amount;
+    });
+    const groupedItems = Array.from(grouped.values()).sort((a, b) =>
+      b.periodTotal - a.periodTotal || a.name.localeCompare(b.name, 'th', { sensitivity: 'base' })
+    );
+    renderInsightsItemComparison(
+      getInsightsMonthRange(startDate, endDate),
+      groupedItems
+    );
+  } catch (error) {
+    if (requestId !== insightsItemRequestId) return;
+    console.error('Insights item comparison error:', error);
+    renderInsightsItemComparisonState('Unable to load item comparison. Please try again.');
+  }
+}
+function initializeInsightsItemComparison() {
+  document.querySelectorAll('[data-item-period]').forEach(button => {
+    button.addEventListener('click', () => {
+      const preset = button.dataset.itemPeriod;
+      if (preset === 'custom') {
+        insightsItemPeriod.preset = 'custom';
+        document.getElementById('insightsItemCustomFields').hidden = false;
+        renderInsightsItemPeriodControls();
+        return;
+      }
+      setInsightsItemPreset(preset);
+    });
+  });
+  document.getElementById('insightsItemApply').addEventListener('click', () => {
+    const start = document.getElementById('insightsItemFrom').value;
+    const end = document.getElementById('insightsItemTo').value;
+    const startDate = parseInsightsMonthKey(start);
+    const endDate = parseInsightsMonthKey(end);
+    if (!startDate || !endDate || startDate > endDate) {
+      showToast('Please select a valid month range');
+      return;
+    }
+    insightsItemPeriod = { start, end, preset: 'custom' };
+    renderInsightsItemPeriodControls();
+    loadInsightsItemComparison();
+  });
+  const now = new Date();
+  const currentMonth = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth(), 1));
+  const initialStart = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth() - 2, 1));
+  insightsItemPeriod = { start: initialStart, end: currentMonth, preset: 3 };
+  renderInsightsItemPeriodControls();
+  loadInsightsItemComparison();
 }
 
 function renderEntriesSummary(current, previous) {
@@ -8778,6 +9434,7 @@ function showPage(page) {
     'click', () => showPage('entries')
   );
   lucide.createIcons();
+  initializeInsightsItemComparison();
   renderPeriod();
   fetchOverviewData();
   renderGreeting();

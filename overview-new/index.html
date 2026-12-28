@@ -3361,6 +3361,22 @@ body.modal-open{
   padding-top:17px
 }
 
+/* Monthly Item Comparison — keep month, bar and amount balanced on one line */
+.insights-item-month-row{
+  display:grid;
+  grid-template-columns:max-content minmax(48px,.72fr) minmax(92px,1fr);
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.insights-item-month-label,
+.insights-item-month-amount{
+  white-space:nowrap;
+}
+.insights-item-month-track{
+  min-width:0;
+}
+
 </style>
 </head>
 <body>
@@ -9418,20 +9434,3 @@ function showPage(page) {
   </script>
 </body>
 </html>
-
-
-/* Monthly Item Comparison — keep month, bar and amount balanced on one line */
-.insights-item-month-row{
-  display:grid;
-  grid-template-columns:max-content minmax(48px,.72fr) minmax(92px,1fr);
-  align-items:center;
-  gap:10px;
-  min-width:0;
-}
-.insights-item-month-label,
-.insights-item-month-amount{
-  white-space:nowrap;
-}
-.insights-item-month-track{
-  min-width:0;
-}

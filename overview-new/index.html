@@ -32,6 +32,17 @@
       --modal-surface-blur: 30px;
     }
 *{box-sizing:border-box}
+/* Prevent native text-selection handles on app UI; keep form fields selectable. */
+*, *::before, *::after{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+input, textarea{
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
+}
 html,
 body{
   width:100%;

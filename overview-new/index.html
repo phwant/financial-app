@@ -3161,8 +3161,16 @@ body.modal-open{
   scroll-snap-type:x mandatory
 }
 .insights-item-table-scroll::-webkit-scrollbar{display:none}
+#insightsItemTableContent{
+  display:flex;align-items:stretch;gap:10px;
+  width:max-content;min-width:100%
+}
+#insightsItemTableContent.insights-item-table-empty,
+#insightsItemTableContent.insights-item-table-state{
+  display:block;width:100%;min-width:100%
+}
 .insights-item-card{
-  display:flex;flex:0 0 min(258px,82%);flex-direction:column;
+  display:flex;flex:0 0 min(258px,calc(82vw - 26px));flex-direction:column;
   min-width:0;padding:13px;border:1px solid rgba(255,255,255,.12);
   border-radius:16px;background:rgba(255,255,255,.035);
   scroll-snap-align:start

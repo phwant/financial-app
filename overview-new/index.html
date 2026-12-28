@@ -5353,11 +5353,21 @@ function setInsightsItemPreset(preset) {
   loadInsightsItemComparison();
 }
 function syncInsightsItemPresetToSelectedMonth() {
-  if (
-    document.getElementById('insightsPage').hidden ||
-    !Number.isFinite(Number(insightsItemPeriod.preset))
-  ) return;
-  setInsightsItemPreset(insightsItemPeriod.preset);
+  const preset = Number(insightsItemPeriod.preset);
+  if (!Number.isFinite(preset) || preset < 1) return;
+  const end = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  let start = new Date(end.getFullYear(), end.getMonth() - (preset - 1), 1);
+  const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  if (earliest && start < earliest) start = earliest;
+  insightsItemPeriod = {
+    start: formatInsightsMonthKey(start),
+    end: formatInsightsMonthKey(end),
+    preset
+  };
+  if (document.getElementById('insightsPage').hidden) return;
+  document.getElementById('insightsItemCustomFields').hidden = true;
+  renderInsightsItemPeriodControls();
+  loadInsightsItemComparison();
 }
 function updateInsightsItemMonthButtonLabels() {
   const monthFormatter = new Intl.DateTimeFormat('en', {

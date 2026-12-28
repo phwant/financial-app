@@ -3060,19 +3060,15 @@ body.modal-open{
   margin-top:30px;
   min-width:0;
   overflow:hidden;
-  border:1px solid rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.15);
   border-radius:24px;
   background:rgba(255,255,255,.035);
   -webkit-backdrop-filter:blur(24px);
   backdrop-filter:blur(24px);
   box-shadow:0 9px 26px rgba(0,0,0,.10)
 }
-.insights-item-comparison > .insights-section-heading{
-  margin:0;
-  padding:16px 16px 0;
-  align-items:flex-start
-}
-.insights-item-comparison .insights-item-period-card{
+.insights-item-heading{padding:16px 16px 0}
+.insights-item-period-card{
   display:flex;
   flex-direction:column;
   gap:11px;
@@ -3124,167 +3120,78 @@ body.modal-open{
   min-width:0
 }
 .insights-item-custom-fields[hidden]{display:none}
-.insights-item-date-field{
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-  min-width:0;
-  overflow:hidden
-}
+.insights-item-date-field{display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
 .insights-item-date-field span{
-  font-size:10px;
-  font-weight:750;
-  letter-spacing:.08em;
-  color:rgba(255,255,255,.48)
+  font-size:10px;font-weight:750;letter-spacing:.08em;color:rgba(255,255,255,.48)
 }
 .insights-item-date-field input{
-  display:block;
-  width:100%;
-  min-width:0;
-  max-width:100%;
-  height:40px;
-  box-sizing:border-box;
-  padding:0 8px;
-  border:1px solid rgba(255,255,255,.13);
-  border-radius:10px;
-  background:rgba(255,255,255,.055);
-  color:#fff;
-  color-scheme:dark;
-  font:inherit;
-  font-size:11px;
-  font-weight:650;
-  text-align:center;
-  -webkit-appearance:none;
-  appearance:none
+  display:block;width:100%;min-width:0;max-width:100%;height:40px;box-sizing:border-box;
+  padding:0 8px;border:1px solid rgba(255,255,255,.13);border-radius:10px;
+  background:rgba(255,255,255,.055);color:#fff;color-scheme:dark;
+  font:inherit;font-size:11px;font-weight:650;text-align:center;
+  -webkit-appearance:none;appearance:none
 }
 .insights-item-apply{
-  grid-column:1 / -1;
-  width:100%;
-  min-height:36px;
-  padding:0 14px;
-  border:1px solid rgba(178,217,106,.28);
-  border-radius:10px;
-  background:rgba(178,217,106,.12);
-  color:var(--color-accent-light);
-  font-size:11px;
-  font-weight:750;
-  cursor:pointer
+  grid-column:1 / -1;width:100%;min-height:36px;padding:0 14px;
+  border:1px solid rgba(178,217,106,.28);border-radius:10px;
+  background:rgba(178,217,106,.12);color:var(--color-accent-light);
+  font-size:11px;font-weight:750;cursor:pointer
 }
 .insights-item-period-caption{
-  font-size:10px;
-  line-height:1.4;
-  color:rgba(255,255,255,.48);
-  font-weight:650;
-  font-variant-numeric:tabular-nums
+  font-size:10px;line-height:1.4;color:rgba(255,255,255,.48);
+  font-weight:650;font-variant-numeric:tabular-nums
 }
-.insights-item-table-card{
-  min-width:0;
-  margin:0;
-  padding:0;
-  overflow:hidden;
-  border:0;
-  border-top:1px solid rgba(255,255,255,.09);
-  border-radius:0;
-  background:transparent;
-  box-shadow:none
+.insights-item-table-section{
+  min-width:0;border-top:1px solid rgba(255,255,255,.10);padding-top:12px
+}
+.insights-item-table-heading{
+  padding:0 15px 10px;color:rgba(255,255,255,.78);
+  font-size:12px;font-weight:750
 }
 .insights-item-table-scroll{
-  width:100%;
-  overflow-x:auto;
-  overscroll-behavior-x:contain;
-  scrollbar-width:none;
-  -webkit-overflow-scrolling:touch
+  width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
 }
 .insights-item-table-scroll::-webkit-scrollbar{display:none}
 .insights-item-table{
-  width:max-content;
-  min-width:100%;
-  border-collapse:separate;
-  border-spacing:0;
-  font-variant-numeric:tabular-nums
+  width:max-content;min-width:100%;border-collapse:separate;
+  border-spacing:0;font-variant-numeric:tabular-nums
 }
 .insights-item-table th,.insights-item-table td{
-  height:43px;
-  padding:0 11px;
+  height:43px;min-width:94px;padding:0 11px;
   border-bottom:1px solid rgba(255,255,255,.065);
-  text-align:right;
-  white-space:nowrap;
-  font-size:11px
+  background:rgba(255,255,255,.012);
+  text-align:right;white-space:nowrap;font-size:11px
 }
 .insights-item-table thead th{
-  position:sticky;
-  top:0;
-  z-index:2;
-  height:39px;
-  background:#29312d;
-  color:rgba(255,255,255,.53);
-  font-size:10px;
-  font-weight:750
+  height:40px;color:rgba(255,255,255,.60);
+  font-size:10px;font-weight:750
 }
-.insights-item-table .item-name-cell{
-  position:sticky;
-  left:0;
-  z-index:1;
-  width:132px;
-  min-width:132px;
-  max-width:132px;
-  text-align:left;
-  background:#252d29
+.insights-item-table .month-cell{
+  position:sticky;left:0;z-index:1;
+  width:88px;min-width:88px;max-width:88px;
+  text-align:left;background:rgba(31,42,37,.98);
+  color:rgba(255,255,255,.82);font-weight:700
 }
-.insights-item-table thead .item-name-cell{
-  z-index:3;
-  background:#29312d
+.insights-item-table thead .month-cell{z-index:3;color:rgba(255,255,255,.62)}
+.insights-item-table .item-column{
+  min-width:104px;max-width:140px;overflow:hidden;
+  text-overflow:ellipsis
 }
-.insights-item-name{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  min-width:0
+.insights-item-table td{color:rgba(255,255,255,.91);font-weight:650}
+.insights-item-table td.is-empty{color:rgba(255,255,255,.28);font-weight:500}
+.insights-item-table tfoot th,.insights-item-table tfoot td{
+  height:44px;border-bottom:0;border-top:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.045);font-weight:850
 }
-.insights-item-name-icon{
-  width:16px;
-  height:16px;
-  flex:0 0 16px;
-  color:rgba(255,255,255,.64)
-}
-.insights-item-name-icon svg{width:16px;height:16px}
-.insights-item-name-text{
-  overflow:hidden;
-  text-overflow:ellipsis;
-  color:rgba(255,255,255,.88);
-  font-size:11px;
-  font-weight:700
-}
-.insights-item-table td{
-  color:rgba(255,255,255,.91);
-  font-weight:650
-}
-.insights-item-table td.is-empty{
-  color:rgba(255,255,255,.28);
-  font-weight:500
-}
-.insights-item-table tfoot td{
-  height:42px;
-  border-bottom:0;
-  background:rgba(255,255,255,.035);
-  font-weight:800
-}
-.insights-item-table-empty{
-  padding:25px 16px;
-  text-align:center;
-  color:rgba(255,255,255,.5);
-  font-size:12px
-}
-.insights-item-table-state{
-  padding:22px 16px;
-  text-align:center;
-  color:rgba(255,255,255,.5);
-  font-size:12px
+.insights-item-table-empty,.insights-item-table-state{
+  padding:24px 16px;text-align:center;color:rgba(255,255,255,.5);font-size:12px
 }
 @media(max-width:380px){
-  .insights-item-comparison > .insights-section-heading{padding-left:13px;padding-right:13px}
-  .insights-item-comparison .insights-item-period-card{padding:12px 12px 13px}
-  .insights-item-table .item-name-cell{width:116px;min-width:116px;max-width:116px}
+  .insights-item-heading{padding-left:13px;padding-right:13px}
+  .insights-item-period-card{padding:12px 12px 13px}
+  .insights-item-table .month-cell{width:80px;min-width:80px;max-width:80px}
+  .insights-item-table .item-column{min-width:96px}
   .insights-item-table th,.insights-item-table td{padding:0 9px;font-size:10px}
   .insights-item-preset{font-size:10px}
 }
@@ -3613,10 +3520,10 @@ body.modal-open{
       </section>
 
       <section class="insights-item-comparison" aria-labelledby="insightsItemComparisonTitle">
-        <div class="insights-section-heading">
+        <div class="insights-item-heading">
           <div class="insights-section-heading-copy">
             <h2 id="insightsItemComparisonTitle">Monthly Item Comparison</h2>
-            <p class="insights-section-description">Compare each parent item's expenses across months</p>
+            <p class="insights-section-description">Compare each expense item across months</p>
           </div>
         </div>
         <div class="insights-item-period-card">
@@ -3639,7 +3546,8 @@ body.modal-open{
           </div>
           <div class="insights-item-period-caption" id="insightsItemPeriodCaption" aria-live="polite">Loading period...</div>
         </div>
-        <div class="insights-item-table-card">
+        <div class="insights-item-table-section">
+          <div class="insights-item-table-heading">Monthly Comparison</div>
           <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison table">
             <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>
           </div>
@@ -5118,46 +5026,40 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     content.textContent = 'No Expense entries found in this period.';
     return;
   }
+
   const table = document.createElement('table');
   table.className = 'insights-item-table';
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
-  const itemHeader = document.createElement('th');
-  itemHeader.className = 'item-name-cell';
-  itemHeader.scope = 'col';
-  itemHeader.textContent = 'Parent Item';
-  headerRow.appendChild(itemHeader);
-  monthsInRange.forEach(month => {
+  const monthHeader = document.createElement('th');
+  monthHeader.className = 'month-cell';
+  monthHeader.scope = 'col';
+  monthHeader.textContent = 'Month';
+  headerRow.appendChild(monthHeader);
+
+  groupedItems.forEach(item => {
     const th = document.createElement('th');
     th.scope = 'col';
-    th.textContent = formatInsightsMonthLabel(month, true);
+    th.className = 'item-column';
+    th.textContent = item.name;
+    th.title = item.name;
     headerRow.appendChild(th);
   });
   thead.appendChild(headerRow);
   table.appendChild(thead);
+
   const tbody = document.createElement('tbody');
-  groupedItems.forEach(item => {
+  monthsInRange.forEach(month => {
+    const monthKey = formatInsightsMonthKey(month);
     const row = document.createElement('tr');
-    const nameCell = document.createElement('th');
-    nameCell.className = 'item-name-cell';
-    nameCell.scope = 'row';
-    const nameWrap = document.createElement('span');
-    nameWrap.className = 'insights-item-name';
-    const iconWrap = document.createElement('span');
-    iconWrap.className = 'insights-item-name-icon';
-    const iconName = String(item.icon || 'receipt').toLowerCase();
-    const iconElement = document.createElement('i');
-    iconElement.dataset.lucide = /^[a-z0-9-]+$/.test(iconName) ? iconName : 'receipt';
-    iconWrap.appendChild(iconElement);
-    const label = document.createElement('span');
-    label.className = 'insights-item-name-text';
-    label.textContent = item.name;
-    nameWrap.append(iconWrap, label);
-    nameCell.appendChild(nameWrap);
-    row.appendChild(nameCell);
-    monthsInRange.forEach(month => {
-      const key = formatInsightsMonthKey(month);
-      const amount = item.monthlyTotals.get(key) || 0;
+    const monthCell = document.createElement('th');
+    monthCell.className = 'month-cell';
+    monthCell.scope = 'row';
+    monthCell.textContent = formatInsightsMonthLabel(month, true);
+    row.appendChild(monthCell);
+
+    groupedItems.forEach(item => {
+      const amount = item.monthlyTotals.get(monthKey) || 0;
       const cell = document.createElement('td');
       cell.className = amount > 0 ? '' : 'is-empty';
       cell.textContent = amount > 0
@@ -5169,26 +5071,28 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     tbody.appendChild(row);
   });
   table.appendChild(tbody);
+
   const tfoot = document.createElement('tfoot');
   const totalRow = document.createElement('tr');
-  const totalLabel = document.createElement('td');
-  totalLabel.className = 'item-name-cell';
+  const totalLabel = document.createElement('th');
+  totalLabel.className = 'month-cell';
+  totalLabel.scope = 'row';
   totalLabel.textContent = 'Total';
   totalRow.appendChild(totalLabel);
-  monthsInRange.forEach(month => {
-    const key = formatInsightsMonthKey(month);
-    const total = groupedItems.reduce((sum, item) => sum + (item.monthlyTotals.get(key) || 0), 0);
+
+  groupedItems.forEach(item => {
     const cell = document.createElement('td');
-    cell.textContent = total > 0
-      ? total.toLocaleString('en-US', { maximumFractionDigits: 2 })
+    cell.textContent = item.periodTotal > 0
+      ? item.periodTotal.toLocaleString('en-US', { maximumFractionDigits: 2 })
       : '—';
+    cell.title = formatInsightsBaht(item.periodTotal);
     totalRow.appendChild(cell);
   });
   tfoot.appendChild(totalRow);
   table.appendChild(tfoot);
+
   content.className = '';
   content.replaceChildren(table);
-  if (window.lucide) lucide.createIcons();
 }
 async function loadInsightsItemComparison() {
   const startDate = parseInsightsMonthKey(insightsItemPeriod.start);

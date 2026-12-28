@@ -5433,7 +5433,11 @@ function renderInsightsItemNavigatorResults(query = '') {
           scroll.scrollTo({ left, behavior: 'smooth' });
         }
         const input = document.getElementById('insightsItemNavigatorSearch');
-        if (input) input.value = item.name;
+        if (input) {
+          input.value = item.name;
+          input.dataset.selectedItem = 'true';
+          input.blur();
+        }
         results.hidden = true;
         updateInsightsItemNavigator();
       });
@@ -5659,8 +5663,17 @@ function initializeInsightsItemComparison() {
   const navigatorSearch = document.getElementById('insightsItemNavigatorSearch');
   const navigatorResults = document.getElementById('insightsItemNavigatorResults');
   if (navigatorSearch && navigatorResults) {
-    navigatorSearch.addEventListener('focus', () => renderInsightsItemNavigatorResults(navigatorSearch.value));
-    navigatorSearch.addEventListener('input', () => renderInsightsItemNavigatorResults(navigatorSearch.value));
+    navigatorSearch.addEventListener('focus', () => {
+      if (navigatorSearch.dataset.selectedItem === 'true') {
+        navigatorSearch.value = '';
+        delete navigatorSearch.dataset.selectedItem;
+      }
+      renderInsightsItemNavigatorResults(navigatorSearch.value);
+    });
+    navigatorSearch.addEventListener('input', () => {
+      delete navigatorSearch.dataset.selectedItem;
+      renderInsightsItemNavigatorResults(navigatorSearch.value);
+    });
     navigatorSearch.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         navigatorResults.hidden = true;
@@ -5713,6 +5726,7 @@ function initializeInsightsItemComparison() {
     }
     insightsItemPeriod = { start, end, preset: 'custom' };
     renderInsightsItemPeriodControls();
+    document.getElementById('insightsItemCustomFields').hidden = true;
     loadInsightsItemComparison();
   });
   const now = new Date();

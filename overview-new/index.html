@@ -8339,6 +8339,10 @@ entryForm.addEventListener('submit', async event => {
     } else {
       showToast('Unable to save entry');
     }
+    saveButton.disabled = false;
+    saveButton.textContent = editingEntryId !== null
+      ? 'Save Changes'
+      : 'Save Entry';
     return;
   }
   closeEntryModal();
@@ -8361,12 +8365,10 @@ entryForm.addEventListener('submit', async event => {
         ? 'Entry updated successfully'
         : 'Entry saved successfully'
   );
-  try {
-    saveButton.disabled = false;
-    saveButton.textContent = editingEntryId !== null
-  ? 'Save Changes'
-  : 'Save Entry';
-  }
+  saveButton.disabled = false;
+  saveButton.textContent = editingEntryId !== null
+    ? 'Save Changes'
+    : 'Save Entry';
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;

@@ -3414,6 +3414,80 @@ body.modal-open{
   box-shadow:0 9px 26px rgba(0,0,0,.12);
 }
 
+
+/* Monthly Item Comparison: type selector, matching accents, and item navigator */
+.insights-item-type-title{
+  color:rgba(255,255,255,.82);font-size:12px;line-height:1.3;font-weight:750
+}
+.insights-item-type-selector{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  padding:4px;border:1px solid rgba(255,255,255,.075);border-radius:13px;
+  background:rgba(0,0,0,.13)
+}
+.insights-item-type-option{
+  display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;
+  min-height:38px;padding:6px 4px;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:rgba(255,255,255,.58);font-size:11px;font-weight:750;
+  cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.insights-item-type-option svg{width:14px;height:14px;flex:0 0 14px;stroke-width:2.4}
+.insights-item-type-option.active{
+  color:var(--item-accent);background:var(--item-accent-soft);
+  border-color:var(--item-accent-border)
+}
+.insights-item-comparison{--item-accent:#de3e52;--item-accent-soft:rgba(222,62,82,.13);--item-accent-border:rgba(222,62,82,.28)}
+.insights-item-comparison[data-type="Income"]{--item-accent:#52c51d;--item-accent-soft:rgba(82,197,29,.13);--item-accent-border:rgba(82,197,29,.28)}
+.insights-item-comparison[data-type="Deduction"]{--item-accent:#eb8f1c;--item-accent-soft:rgba(235,143,28,.13);--item-accent-border:rgba(235,143,28,.28)}
+.insights-item-preset.active{
+  color:var(--item-accent);background:var(--item-accent-soft);
+  border:1px solid var(--item-accent-border);box-shadow:none
+}
+.insights-item-apply{
+  border-color:var(--item-accent-border);background:var(--item-accent-soft);
+  color:var(--item-accent)
+}
+.insights-item-card-icon{
+  color:var(--item-accent);background:var(--item-accent-soft);
+  border-color:var(--item-accent-border)
+}
+.insights-item-month-fill{background:var(--item-accent)}
+.insights-item-navigator{
+  display:flex;align-items:center;gap:9px;margin:0 0 10px;min-width:0
+}
+.insights-item-navigator[hidden]{display:none}
+.insights-item-navigator-count{
+  flex:0 0 auto;min-width:48px;color:rgba(255,255,255,.58);
+  font-size:10px;font-weight:750;font-variant-numeric:tabular-nums
+}
+.insights-item-navigator-search-wrap{
+  position:relative;display:flex;align-items:center;gap:7px;flex:1;min-width:0;
+  height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;background:rgba(255,255,255,.045)
+}
+.insights-item-navigator-search-wrap>svg{width:14px;height:14px;flex:0 0 14px;color:rgba(255,255,255,.42)}
+.insights-item-navigator-search-wrap input{
+  width:100%;min-width:0;height:100%;padding:0;border:0;outline:0;
+  background:transparent;color:#fff;font:inherit;font-size:11px
+}
+.insights-item-navigator-search-wrap input::placeholder{color:rgba(255,255,255,.38)}
+.insights-item-navigator-results{
+  position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;
+  max-height:220px;overflow-y:auto;padding:4px;border:1px solid rgba(255,255,255,.14);
+  border-radius:12px;background:rgba(31,39,34,.98);
+  box-shadow:0 12px 28px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)
+}
+.insights-item-navigator-results[hidden]{display:none}
+.insights-item-navigator-result{
+  display:block;width:100%;padding:10px 9px;border:0;border-radius:8px;
+  background:transparent;color:rgba(255,255,255,.86);text-align:left;
+  font:inherit;font-size:11px;cursor:pointer
+}
+.insights-item-navigator-result:active{background:var(--item-accent-soft);color:var(--item-accent)}
+.insights-item-navigator-empty{padding:10px;color:rgba(255,255,255,.48);font-size:11px}
+@media(max-width:380px){
+  .insights-item-type-option{gap:3px;font-size:10px}
+  .insights-item-navigator{gap:7px}
+}
 </style>
 </head>
 <body>
@@ -3745,6 +3819,12 @@ body.modal-open{
       </div>
       <section class="insights-item-comparison" aria-labelledby="insightsItemComparisonTitle">
         <div class="insights-item-period-card">
+          <div class="insights-item-type-title">Transaction Type</div>
+          <div class="insights-item-type-selector" role="group" aria-label="Comparison transaction type">
+            <button type="button" class="insights-item-type-option" data-item-type="Income" aria-pressed="false"><i data-lucide="trending-up" aria-hidden="true"></i><span>Income</span></button>
+            <button type="button" class="insights-item-type-option active" data-item-type="Expense" aria-pressed="true"><i data-lucide="trending-down" aria-hidden="true"></i><span>Expense</span></button>
+            <button type="button" class="insights-item-type-option" data-item-type="Deduction" aria-pressed="false"><i data-lucide="receipt" aria-hidden="true"></i><span>Deduction</span></button>
+          </div>
           <div class="insights-item-period-title">Period</div>
           <div class="insights-item-presets" role="group" aria-label="Comparison period">
             <button type="button" class="insights-item-preset active" data-item-period="3" aria-pressed="true">3M</button>
@@ -3769,8 +3849,16 @@ body.modal-open{
         </div>
         <div class="insights-item-table-section">
           <div class="insights-item-table-heading-row">
-            <div class="insights-item-table-heading">Monthly expenses by item</div>
+            <div class="insights-item-table-heading" id="insightsItemTableHeading">Monthly expenses by item</div>
             <span class="insights-item-swipe-hint">Swipe to explore <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+          </div>
+          <div class="insights-item-navigator" id="insightsItemNavigator" hidden>
+            <div class="insights-item-navigator-count" id="insightsItemNavigatorCount" aria-live="polite">1 / 1</div>
+            <div class="insights-item-navigator-search-wrap">
+              <i data-lucide="search" aria-hidden="true"></i>
+              <input type="search" id="insightsItemNavigatorSearch" placeholder="Find an item..." autocomplete="off" aria-label="Find a parent item">
+              <div class="insights-item-navigator-results" id="insightsItemNavigatorResults" hidden></div>
+            </div>
           </div>
           <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison cards">
             <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>
@@ -5168,7 +5256,10 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
 
 
 let insightsItemPeriod = { start: null, end: null, preset: 3 };
+let insightsItemType = 'Expense';
 let insightsItemRequestId = 0;
+let insightsItemNavigatorItems = [];
+let insightsItemNavigatorIndex = 0;
 
 function formatInsightsMonthKey(date) {
   return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
@@ -5250,10 +5341,90 @@ function renderInsightsItemPeriodControls() {
 }
 function renderInsightsItemComparisonState(message) {
   const content = document.getElementById('insightsItemTableContent');
+  const navigator = document.getElementById('insightsItemNavigator');
+  if (navigator) navigator.hidden = true;
   if (content) {
     content.className = 'insights-item-table-state';
     content.textContent = message;
   }
+}
+function updateInsightsItemTypeUI() {
+  const section = document.querySelector('.insights-item-comparison');
+  if (section) section.dataset.type = insightsItemType;
+  document.querySelectorAll('[data-item-type]').forEach(button => {
+    const active = button.dataset.itemType === insightsItemType;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  const labels = {
+    Income: 'income',
+    Expense: 'expenses',
+    Deduction: 'deductions'
+  };
+  const label = labels[insightsItemType] || 'expenses';
+  const heading = document.getElementById('insightsItemTableHeading');
+  if (heading) heading.textContent = 'Monthly ' + label + ' by item';
+  const description = document.querySelector('#insightsItemComparisonTitle + p');
+  if (description) description.textContent = "Compare each parent item's " + label + ' across months';
+}
+function updateInsightsItemNavigator() {
+  const scroll = document.getElementById('insightsItemTableScroll');
+  const content = document.getElementById('insightsItemTableContent');
+  const count = document.getElementById('insightsItemNavigatorCount');
+  if (!scroll || !content) return;
+  const cards = Array.from(content.querySelectorAll('.insights-item-card'));
+  const navigator = document.getElementById('insightsItemNavigator');
+  if (!cards.length) {
+    if (navigator) navigator.hidden = true;
+    return;
+  }
+  if (navigator) navigator.hidden = false;
+  const scrollLeft = scroll.scrollLeft;
+  let closestIndex = 0;
+  let closestDistance = Infinity;
+  cards.forEach((card, index) => {
+    const distance = Math.abs(card.offsetLeft - scrollLeft);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestIndex = index;
+    }
+  });
+  insightsItemNavigatorIndex = closestIndex;
+  if (count) count.textContent = (closestIndex + 1) + ' / ' + cards.length;
+}
+function renderInsightsItemNavigatorResults(query = '') {
+  const results = document.getElementById('insightsItemNavigatorResults');
+  if (!results) return;
+  const normalized = String(query || '').trim().toLocaleLowerCase();
+  const matches = insightsItemNavigatorItems
+    .map((item, index) => ({ ...item, index }))
+    .filter(item => !normalized || item.name.toLocaleLowerCase().includes(normalized))
+    .slice(0, 40);
+  results.replaceChildren();
+  if (!matches.length) {
+    const empty = document.createElement('div');
+    empty.className = 'insights-item-navigator-empty';
+    empty.textContent = 'No matching items';
+    results.appendChild(empty);
+  } else {
+    matches.forEach(item => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'insights-item-navigator-result';
+      option.textContent = item.name;
+      option.addEventListener('click', () => {
+        const card = document.querySelectorAll('#insightsItemTableContent .insights-item-card')[item.index];
+        const scroll = document.getElementById('insightsItemTableScroll');
+        if (card && scroll) scroll.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+        const input = document.getElementById('insightsItemNavigatorSearch');
+        if (input) input.value = item.name;
+        results.hidden = true;
+        updateInsightsItemNavigator();
+      });
+      results.appendChild(option);
+    });
+  }
+  results.hidden = false;
 }
 function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'ready') {
   const content = document.getElementById('insightsItemTableContent');
@@ -5266,17 +5437,25 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
   }
   if (!groupedItems.length) {
     content.className = 'insights-item-table-empty';
-    content.textContent = 'No Expense entries found in this period.';
+    content.textContent = 'No ' + insightsItemType + ' entries found in this period.';
+    const navigator = document.getElementById('insightsItemNavigator');
+    if (navigator) navigator.hidden = true;
     return;
   }
 
+  insightsItemNavigatorItems = groupedItems.map(item => ({ name: item.name }));
+  const navigatorSearch = document.getElementById('insightsItemNavigatorSearch');
+  const navigatorResults = document.getElementById('insightsItemNavigatorResults');
+  if (navigatorSearch) navigatorSearch.value = '';
+  if (navigatorResults) navigatorResults.hidden = true;
   const orderedMonths = [...monthsInRange].reverse();
   const fragment = document.createDocumentFragment();
 
   groupedItems.forEach(item => {
     const card = document.createElement('article');
     card.className = 'insights-item-card';
-    card.setAttribute('aria-label', item.name + ' monthly expenses');
+    card.dataset.itemIndex = String(fragment.childElementCount);
+    card.setAttribute('aria-label', item.name + ' monthly ' + insightsItemType.toLowerCase());
 
     const header = document.createElement('div');
     header.className = 'insights-item-card-header';
@@ -5369,6 +5548,11 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
 
   content.className = '';
   content.replaceChildren(fragment);
+  const navigator = document.getElementById('insightsItemNavigator');
+  if (navigator) navigator.hidden = false;
+  const scroll = document.getElementById('insightsItemTableScroll');
+  if (scroll) scroll.scrollLeft = 0;
+  updateInsightsItemNavigator();
   lucide.createIcons();
 }
 async function loadInsightsItemComparison() {
@@ -5389,7 +5573,7 @@ async function loadInsightsItemComparison() {
       const result = await supabaseClient
         .from('financial_entries')
         .select('id, item_identity_id, title, amount, entry_date, financial_type, icon')
-        .eq('financial_type', 'Expense')
+        .eq('financial_type', insightsItemType)
         .gte('entry_date', startText)
         .lt('entry_date', endText)
         .order('entry_date', { ascending: true })
@@ -5439,6 +5623,44 @@ async function loadInsightsItemComparison() {
   }
 }
 function initializeInsightsItemComparison() {
+  updateInsightsItemTypeUI();
+  document.querySelectorAll('[data-item-type]').forEach(button => {
+    button.addEventListener('click', () => {
+      const nextType = button.dataset.itemType;
+      if (!['Income', 'Expense', 'Deduction'].includes(nextType) || nextType === insightsItemType) return;
+      insightsItemType = nextType;
+      updateInsightsItemTypeUI();
+      loadInsightsItemComparison();
+    });
+  });
+  const navigatorSearch = document.getElementById('insightsItemNavigatorSearch');
+  const navigatorResults = document.getElementById('insightsItemNavigatorResults');
+  if (navigatorSearch && navigatorResults) {
+    navigatorSearch.addEventListener('focus', () => renderInsightsItemNavigatorResults(navigatorSearch.value));
+    navigatorSearch.addEventListener('input', () => renderInsightsItemNavigatorResults(navigatorSearch.value));
+    navigatorSearch.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        navigatorResults.hidden = true;
+        navigatorSearch.blur();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.insights-item-navigator-search-wrap')) {
+        navigatorResults.hidden = true;
+      }
+    });
+  }
+  const itemScroll = document.getElementById('insightsItemTableScroll');
+  if (itemScroll) {
+    let navigatorScrollFrame = 0;
+    itemScroll.addEventListener('scroll', () => {
+      if (navigatorScrollFrame) cancelAnimationFrame(navigatorScrollFrame);
+      navigatorScrollFrame = requestAnimationFrame(() => {
+        navigatorScrollFrame = 0;
+        updateInsightsItemNavigator();
+      });
+    }, { passive: true });
+  }
   document.querySelectorAll('[data-item-period]').forEach(button => {
     button.addEventListener('click', () => {
       const preset = button.dataset.itemPeriod;

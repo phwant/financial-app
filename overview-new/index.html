@@ -5335,8 +5335,7 @@ function formatInsightsMonthLabel(date, includeYear = false) {
   });
 }
 function setInsightsItemPreset(preset) {
-  const now = new Date();
-  const end = new Date(now.getFullYear(), now.getMonth(), 1);
+  const end = new Date(selected.getFullYear(), selected.getMonth(), 1);
   let start = new Date(end.getFullYear(), end.getMonth() - (Number(preset) - 1), 1);
   const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
   if (earliest && start < earliest) start = earliest;
@@ -5819,10 +5818,17 @@ function initializeInsightsItemComparison() {
     document.getElementById('insightsItemCustomFields').hidden = true;
     loadInsightsItemComparison();
   });
-  const now = new Date();
-  const currentMonth = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth(), 1));
-  const initialStart = formatInsightsMonthKey(new Date(now.getFullYear(), now.getMonth() - 2, 1));
-  insightsItemPeriod = { start: initialStart, end: currentMonth, preset: 3 };
+  const currentMonthDate = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const currentMonth = formatInsightsMonthKey(currentMonthDate);
+  const initialStart = formatInsightsMonthKey(
+    new Date(currentMonthDate.getFullYear(), currentMonthDate.getMonth() - 2, 1)
+  );
+  const earliestMonth = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  const boundedStart = earliestMonth &&
+    parseInsightsMonthKey(initialStart) < earliestMonth
+      ? EARLIEST_AVAILABLE_MONTH
+      : initialStart;
+  insightsItemPeriod = { start: boundedStart, end: currentMonth, preset: 3 };
   renderInsightsItemPeriodControls();
   loadInsightsItemComparison();
 }
@@ -9562,7 +9568,9 @@ entryModal.addEventListener('click', event => {
   updateEntryExpenseTypeSelection(rememberedType);
 });
 const entryDateInput = document.getElementById('entryDate');
-entryDateInput.min = EARLIEST_AVAILABLE_MONTH;
+// Do not set a native min attribute here: iOS may silently normalize a
+// pre-2025 picker selection before the app can restore the original month.
+entryDateInput.removeAttribute('min');
 entryDateInput.addEventListener('change', () => {
   if (!isSupportedMonthKey(entryDateInput.value)) {
     entryDateInput.value =

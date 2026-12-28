@@ -7280,6 +7280,9 @@ let entryHiddenItems = {
   Deduction: new Set()
 };
 let editingEntryId = null;
+// Immutable fallback for the lifetime of each Add/Edit Entry modal.
+// iOS month pickers can emit intermediate values while the picker is open.
+let entryDateModalOriginalMonth = '';
 let selectedEntryType = 'Income';
 let entryCustomItems = {
   Income: [],
@@ -8151,10 +8154,9 @@ function openEntryModal() {
   document.getElementById('entrySaveButton').textContent = 'Save Entry';
   document.getElementById('entrySaveButton').disabled = false;
   document.getElementById('entryDeleteButton').hidden = true;
+  entryDateModalOriginalMonth = getMonthKey(selected);
   document.getElementById('entryDate').value =
-    getMonthKey(selected);
-  document.getElementById('entryDate').dataset.lastValidMonth =
-    getMonthKey(selected);
+    entryDateModalOriginalMonth;
   let defaultType = 'Income';
   if (!document.getElementById('entriesPage').hidden) {
     if (activeEntriesCategory === 'expense') {
@@ -8206,10 +8208,10 @@ function openEditEntryModal(entry) {
   document.getElementById('entrySaveButton').disabled = false;
   document.getElementById('entryDeleteButton').hidden = false;
   selectEntryType(entry.financial_type);
-  document.getElementById('entryDate').value =
+  entryDateModalOriginalMonth =
     String(entry.entry_date || '').slice(0, 7);
-  document.getElementById('entryDate').dataset.lastValidMonth =
-    document.getElementById('entryDate').value;
+  document.getElementById('entryDate').value =
+    entryDateModalOriginalMonth;
   document.getElementById('entryAmount').value =
     formatEntriesAmountDisplay(entry.amount);
   document.getElementById('entryNote').value = entry.note || '';
@@ -9595,12 +9597,10 @@ entryDateInput.removeAttribute('min');
 entryDateInput.addEventListener('change', () => {
   if (!isSupportedMonthKey(entryDateInput.value)) {
     entryDateInput.value =
-      entryDateInput.dataset.lastValidMonth ||
-      getMonthKey(selected);
+      entryDateModalOriginalMonth || getMonthKey(selected);
     showUnsupportedMonthWarning();
     return;
   }
-  entryDateInput.dataset.lastValidMonth = entryDateInput.value;
   if (selectedEntryType !== 'Expense') return;
   const item = entryItem.value;
   if (!item || item === 'อื่นๆ') {

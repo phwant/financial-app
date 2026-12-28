@@ -4534,7 +4534,7 @@ function getMonthKey(date) {
   ).padStart(2, '0')}`;
 }
 function isSupportedMonthKey(monthKey) {
-  return /^\\d{4}-(0[1-9]|1[0-2])$/.test(String(monthKey || '')) &&
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(monthKey || '')) &&
     String(monthKey) >= EARLIEST_AVAILABLE_MONTH;
 }
 function showUnsupportedMonthWarning() {

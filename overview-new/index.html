@@ -3400,11 +3400,6 @@ body.modal-open{
 }
 
 
-/* Active Period button — rounded to complement the outer glass frame */
-.insights-item-preset.active{
-  border-radius:20px;
-}
-
 /* Monthly Item Comparison — match Monthly Summary glass surfaces */
 .insights-item-presets,
 .insights-item-card{
@@ -3415,6 +3410,10 @@ body.modal-open{
   backdrop-filter:blur(24px);
   box-shadow:0 9px 26px rgba(0,0,0,.12);
 }
+
+/* Period control geometry matches Transaction Type */
+.insights-item-presets{border-radius:13px}
+.insights-item-preset.active{border-radius:10px}
 
 
 /* Monthly Item Comparison: type selector, matching accents, and item navigator */

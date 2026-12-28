@@ -5573,6 +5573,18 @@ async function loadInsightsItemComparison() {
   const endDate = parseInsightsMonthKey(insightsItemPeriod.end);
   if (!startDate || !endDate || startDate > endDate) return;
   const requestId = ++insightsItemRequestId;
+  const comparisonHeading = document.getElementById('insightsItemComparisonTitle');
+  const comparisonSection = comparisonHeading?.closest('.insights-item-comparison') || comparisonHeading;
+  const initialHeadingTop = comparisonSection?.getBoundingClientRect().top ?? null;
+  const shouldPreserveScroll = initialHeadingTop !== null &&
+    initialHeadingTop >= -12 && initialHeadingTop <= 48;
+  let userMovedPage = false;
+  const markUserPageMovement = () => { userMovedPage = true; };
+  if (shouldPreserveScroll) {
+    window.addEventListener('touchmove', markUserPageMovement, { passive: true });
+    window.addEventListener('wheel', markUserPageMovement, { passive: true });
+    window.addEventListener('keydown', markUserPageMovement);
+  }
   renderInsightsItemComparisonState('Loading item comparison...');
   const startText = insightsItemPeriod.start + '-01';
   const nextEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1);
@@ -5633,6 +5645,24 @@ async function loadInsightsItemComparison() {
     if (requestId !== insightsItemRequestId) return;
     console.error('Insights item comparison error:', error);
     renderInsightsItemComparisonState('Unable to load item comparison. Please try again.');
+  } finally {
+    if (shouldPreserveScroll) {
+      window.removeEventListener('touchmove', markUserPageMovement);
+      window.removeEventListener('wheel', markUserPageMovement);
+      window.removeEventListener('keydown', markUserPageMovement);
+      if (requestId === insightsItemRequestId && !userMovedPage) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (userMovedPage || !comparisonSection?.isConnected) return;
+            const currentHeadingTop = comparisonSection.getBoundingClientRect().top;
+            const scrollAdjustment = currentHeadingTop - initialHeadingTop;
+            if (Math.abs(scrollAdjustment) > 1) {
+              window.scrollBy(0, scrollAdjustment);
+            }
+          });
+        });
+      }
+    }
   }
 }
 function initializeInsightsItemComparison() {

@@ -5355,6 +5355,9 @@ function renderInsightsItemComparisonState(message) {
   if (content) {
     content.className = 'insights-item-table-state';
     content.textContent = message;
+    if (message !== 'Loading item comparison...') {
+      content.dataset.loaded = 'true';
+    }
   }
 }
 function updateInsightsItemTypeUI() {
@@ -5449,6 +5452,7 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     return;
   }
   if (!groupedItems.length) {
+    content.dataset.loaded = 'true';
     content.className = 'insights-item-table-empty';
     content.textContent = 'No ' + insightsItemType + ' entries found in this period.';
     const navigator = document.getElementById('insightsItemNavigator');
@@ -5456,6 +5460,7 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     return;
   }
 
+  content.dataset.loaded = 'true';
   insightsItemNavigatorItems = groupedItems.map(item => ({ name: item.name }));
   const navigatorSearch = document.getElementById('insightsItemNavigatorSearch');
   const navigatorResults = document.getElementById('insightsItemNavigatorResults');
@@ -5573,18 +5578,12 @@ async function loadInsightsItemComparison() {
   const endDate = parseInsightsMonthKey(insightsItemPeriod.end);
   if (!startDate || !endDate || startDate > endDate) return;
   const requestId = ++insightsItemRequestId;
-  const comparisonHeading = document.getElementById('insightsItemComparisonTitle');
-  const initialHeadingTop = comparisonHeading?.getBoundingClientRect().top ?? null;
-  const shouldPreserveScroll = initialHeadingTop !== null &&
-    initialHeadingTop >= -12 && initialHeadingTop <= 48;
-  let userMovedPage = false;
-  const markUserPageMovement = () => { userMovedPage = true; };
-  if (shouldPreserveScroll) {
-    window.addEventListener('touchmove', markUserPageMovement, { passive: true });
-    window.addEventListener('wheel', markUserPageMovement, { passive: true });
-    window.addEventListener('keydown', markUserPageMovement);
+  const comparisonContent = document.getElementById('insightsItemTableContent');
+  // Keep the last rendered comparison in place while refreshing so its height
+  // does not collapse and trigger Safari's page scroll anchoring.
+  if (comparisonContent?.dataset.loaded !== 'true') {
+    renderInsightsItemComparisonState('Loading item comparison...');
   }
-  renderInsightsItemComparisonState('Loading item comparison...');
   const startText = insightsItemPeriod.start + '-01';
   const nextEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1);
   const endText = nextEnd.getFullYear() + '-' +
@@ -5644,29 +5643,6 @@ async function loadInsightsItemComparison() {
     if (requestId !== insightsItemRequestId) return;
     console.error('Insights item comparison error:', error);
     renderInsightsItemComparisonState('Unable to load item comparison. Please try again.');
-  } finally {
-    if (shouldPreserveScroll) {
-      const removeScrollIntentListeners = () => {
-        window.removeEventListener('touchmove', markUserPageMovement);
-        window.removeEventListener('wheel', markUserPageMovement);
-        window.removeEventListener('keydown', markUserPageMovement);
-      };
-      if (requestId === insightsItemRequestId) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            removeScrollIntentListeners();
-            if (userMovedPage || !comparisonHeading?.isConnected) return;
-            const currentHeadingTop = comparisonHeading.getBoundingClientRect().top;
-            const scrollAdjustment = currentHeadingTop - initialHeadingTop;
-            if (Math.abs(scrollAdjustment) > 1) {
-              window.scrollBy(0, scrollAdjustment);
-            }
-          });
-        });
-      } else {
-        removeScrollIntentListeners();
-      }
-    }
   }
 }
 function initializeInsightsItemComparison() {

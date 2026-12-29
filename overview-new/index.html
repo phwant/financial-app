@@ -3086,7 +3086,11 @@ body.modal-open{
   min-height:220px;
   margin:8px -5px 0 -18px;
 }
-.insights-trend-chart{width:100%;min-height:220px}
+.insights-trend-chart{
+  width:100%;
+  min-height:220px;
+  touch-action:pan-y;
+}
 .apexcharts-tooltip:has(.insights-trend-tooltip){
   width:max-content!important;
   max-width:none!important;

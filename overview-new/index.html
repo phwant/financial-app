@@ -5416,6 +5416,38 @@ function getInsightsTrendCompletedMonths() {
 function getInsightsTrendMetricValue(month, metric) {
   return month.totals[metric];
 }
+function getInsightsTrendYAxisBounds(values) {
+  const finiteValues = (values || [])
+    .map(Number)
+    .filter(Number.isFinite);
+  if (!finiteValues.length) {
+    return { min: -2, max: 2 };
+  }
+
+  const dataMin = Math.min(...finiteValues);
+  const dataMax = Math.max(...finiteValues);
+  const dataRange = dataMax - dataMin;
+  const referenceRange = dataRange ||
+    Math.max(Math.abs(dataMin) * 0.2, 1);
+  const rawStep = referenceRange / 3;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const normalizedStep = rawStep / magnitude;
+  const niceStep = (
+    normalizedStep <= 1 ? 1 :
+    normalizedStep <= 2 ? 2 :
+    normalizedStep <= 2.5 ? 2.5 :
+    normalizedStep <= 5 ? 5 : 10
+  ) * magnitude;
+
+  const center = (dataMin + dataMax) / 2;
+  const alignedCenter = Math.round(center / niceStep) * niceStep;
+  const min = alignedCenter - niceStep * 2;
+  const max = alignedCenter + niceStep * 2;
+  return {
+    min: Number(min.toPrecision(12)),
+    max: Number(max.toPrecision(12))
+  };
+}
 function renderInsightsTrendChart() {
   const chartElement = document.getElementById('insightsFinancialTrendChart');
   const stateElement = document.getElementById('insightsTrendChartState');
@@ -5439,6 +5471,9 @@ function renderInsightsTrendChart() {
     x: month.date.getTime(),
     y: getInsightsTrendMetricValue(month, metric)
   }));
+  const yAxisBounds = getInsightsTrendYAxisBounds(
+    series.map(point => point.y)
+  );
   const labels = months.map(month => formatInsightsTrendMonth(
     month.date,
     months.length > 1 && months[0].date.getFullYear() !== months[months.length - 1].date.getFullYear()
@@ -5479,7 +5514,10 @@ function renderInsightsTrendChart() {
       tooltip: { enabled: false }
     },
     yaxis: {
+      min: yAxisBounds.min,
+      max: yAxisBounds.max,
       tickAmount: 4,
+      forceNiceScale: false,
       labels: {
         minWidth: 42,
         maxWidth: 42,

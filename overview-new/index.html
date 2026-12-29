@@ -3038,7 +3038,12 @@ body.modal-open{
   align-items:center;
   gap:5px;
   margin-top:16px;
+  padding-inline:2px;
+  margin-inline:-2px;
   overflow-x:auto;
+  scroll-padding-inline:2px;
+  scroll-snap-type:x proximity;
+  overscroll-behavior-inline:contain;
   scrollbar-width:none;
 }
 .insights-trend-metrics::-webkit-scrollbar{display:none}
@@ -3049,6 +3054,7 @@ body.modal-open{
   border:1px solid rgba(255,255,255,.12);
   border-radius:16px;
   white-space:nowrap;
+  scroll-snap-align:start;
 }
 .insights-trend-metrics button.active{
   color:#fff;

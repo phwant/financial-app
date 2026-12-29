@@ -3058,8 +3058,27 @@ body.modal-open{
 }
 .insights-trend-metrics button.active{
   color:#fff;
-  border-color:rgba(178,217,106,.48);
-  background:rgba(155,203,67,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="income"]{
+  color:var(--income);
+  border-color:rgba(82,197,29,.58);
+  background:rgba(82,197,29,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="expense"]{
+  color:var(--expense);
+  border-color:rgba(222,62,82,.58);
+  background:rgba(222,62,82,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="deduction"]{
+  color:var(--deduct);
+  border-color:rgba(235,143,28,.58);
+  background:rgba(235,143,28,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="balance"],
+.insights-trend-metrics button.active[data-trend-metric="savingsRate"]{
+  color:var(--color-accent-light);
+  border-color:rgba(178,217,106,.58);
+  background:rgba(178,217,106,.16);
 }
 .insights-trend-chart-wrap{
   position:relative;

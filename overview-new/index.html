@@ -4024,6 +4024,7 @@ body.modal-open{
               <div class="insights-trend-metrics" role="group" aria-label="Financial trend metric">
                 <button type="button" data-trend-metric="income" class="active" aria-pressed="true">Income</button>
                 <button type="button" data-trend-metric="expense" aria-pressed="false">Expenses</button>
+                <button type="button" data-trend-metric="deduction" aria-pressed="false">Deduction</button>
                 <button type="button" data-trend-metric="balance" aria-pressed="false">Balance</button>
                 <button type="button" data-trend-metric="savingsRate" aria-pressed="false">Savings Rate</button>
               </div>
@@ -5405,6 +5406,7 @@ function renderInsightsTrendChart() {
   const palette = {
     income: '#52c51d',
     expense: '#de3e52',
+    deduction: '#eb8f1c',
     balance: '#B2D96A',
     savingsRate: '#B2D96A'
   };
@@ -5432,7 +5434,7 @@ function renderInsightsTrendChart() {
       background: 'transparent',
       parentHeightOffset: 0
     },
-    series: [{ name: metric === 'savingsRate' ? 'Savings Rate' : metric === 'expense' ? 'Expenses' : metric === 'balance' ? 'Balance' : 'Income', data: series }],
+    series: [{ name: metric === 'savingsRate' ? 'Savings Rate' : metric === 'expense' ? 'Expenses' : metric === 'deduction' ? 'Deduction' : metric === 'balance' ? 'Balance' : 'Income', data: series }],
     colors: [palette[metric]],
     stroke: { curve: 'smooth', width: 2.5 },
     fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: .22, opacityTo: .015, stops: [0, 95, 100] } },
@@ -5563,7 +5565,7 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
     ' – ' + trendMonths[5].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   caption.textContent = 'Latest 3 vs previous 3 completed months · ' + range;
   valueElement.textContent = changeText;
-  direction.classList.add(isFlat ? 'is-neutral' : favorable ? 'is-favorable' : 'is-unfavorable');
+  direction.classList.add(metric === 'deduction' || isFlat ? 'is-neutral' : favorable ? 'is-favorable' : 'is-unfavorable');
 }
 function updateInsightsTrendMetricUI() {
   document.querySelectorAll('[data-trend-metric]').forEach(button => {
@@ -5636,7 +5638,7 @@ function initializeInsightsFinancialTrend() {
   document.querySelectorAll('[data-trend-metric]').forEach(button => {
     button.addEventListener('click', () => {
       const metric = button.dataset.trendMetric;
-      if (!['income', 'expense', 'balance', 'savingsRate'].includes(metric) || metric === insightsTrendMetric) return;
+      if (!['income', 'expense', 'deduction', 'balance', 'savingsRate'].includes(metric) || metric === insightsTrendMetric) return;
       insightsTrendMetric = metric;
       updateInsightsTrendMetricUI();
       renderInsightsTrendPage();

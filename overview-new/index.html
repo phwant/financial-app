@@ -2822,11 +2822,9 @@ body.modal-open{
   line-height:1.4;
   font-weight:600;
 }
-.insights-summary-grid{
-  display:flex;
-  flex-direction:column;
+.insights-summary-shell{
   min-width:0;
-  padding:8px 18px;
+  padding:8px 0 8px;
   border:1px solid rgba(255,255,255,.2);
   border-radius:25px;
   background:rgba(7,45,50,.12);
@@ -2834,8 +2832,20 @@ body.modal-open{
   backdrop-filter:blur(24px);
   box-shadow:0 9px 26px rgba(0,0,0,.12);
 }
+.insights-summary-page[data-summary-page-panel="0"]{
+  display:flex;
+  flex-direction:column;
+}
+.insights-summary-grid{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-width:0;
+  padding:0 18px 8px;
+}
 .insights-summary-card{
   display:grid;
+  flex:1 1 0;
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
   gap:14px;
@@ -2920,6 +2930,233 @@ body.modal-open{
   .insights-summary-label{font-size:13px}
   .insights-summary-value{font-size:15px}
   .insights-summary-comparison{font-size:9px}
+}
+
+/* Insights Financial Trend */
+.insights-summary-page-nav{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0 18px 11px;
+}
+.insights-summary-page-tab{
+  min-height:30px;
+  padding:6px 12px;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:18px;
+  background:rgba(7,45,50,.08);
+  color:rgba(255,255,255,.58);
+  font-size:11px;
+  line-height:1;
+  font-weight:750;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.insights-summary-page-tab.active{
+  color:#fff;
+  border-color:rgba(178,217,106,.48);
+  background:rgba(155,203,67,.16);
+}
+.insights-summary-swipe{
+  display:flex;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+}
+.insights-summary-swipe::-webkit-scrollbar{display:none}
+.insights-summary-page{
+  flex:0 0 100%;
+  width:100%;
+  min-width:0;
+  min-height:520px;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+}
+.insights-trend-card{
+  min-width:0;
+  min-height:520px;
+  padding:5px 15px 15px;
+}
+.insights-trend-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+.insights-trend-heading h3{
+  margin:0;
+  color:#fff;
+  font-size:15px;
+  line-height:1.3;
+  font-weight:800;
+}
+.insights-trend-subtitle{
+  margin:4px 0 0;
+  color:rgba(255,255,255,.52);
+  font-size:10px;
+  line-height:1.4;
+  font-weight:600;
+}
+.insights-trend-period{
+  display:flex;
+  flex:0 0 auto;
+  gap:3px;
+  padding:3px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:18px;
+  background:rgba(0,0,0,.10);
+}
+.insights-trend-period button,
+.insights-trend-metrics button{
+  border:0;
+  cursor:pointer;
+  color:rgba(255,255,255,.58);
+  background:transparent;
+  font-size:10px;
+  line-height:1;
+  font-weight:750;
+}
+.insights-trend-period button{
+  min-width:34px;
+  min-height:26px;
+  padding:6px 8px;
+  border-radius:14px;
+}
+.insights-trend-period button.active{
+  color:#fff;
+  background:rgba(155,203,67,.24);
+}
+.insights-trend-metrics{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  margin-top:16px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.insights-trend-metrics::-webkit-scrollbar{display:none}
+.insights-trend-metrics button{
+  flex:0 0 auto;
+  min-height:30px;
+  padding:7px 10px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  white-space:nowrap;
+}
+.insights-trend-metrics button.active{
+  color:#fff;
+  border-color:rgba(178,217,106,.48);
+  background:rgba(155,203,67,.16);
+}
+.insights-trend-chart-wrap{
+  position:relative;
+  min-width:0;
+  min-height:220px;
+  margin:8px -5px 0;
+}
+.insights-trend-chart{width:100%;min-height:220px}
+.insights-trend-chart-state{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  color:rgba(255,255,255,.58);
+  font-size:12px;
+  text-align:center;
+  pointer-events:none;
+}
+.insights-trend-stat-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin-top:4px;
+}
+.insights-trend-stat{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:5px;
+  padding:12px;
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:17px;
+  background:rgba(255,255,255,.035);
+}
+.insights-trend-stat span{
+  color:rgba(255,255,255,.57);
+  font-size:10px;
+  font-weight:700;
+}
+.insights-trend-stat strong{
+  color:#fff;
+  font-size:16px;
+  line-height:1.25;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.insights-trend-stat small{
+  color:rgba(255,255,255,.42);
+  font-size:9px;
+  line-height:1.35;
+}
+.insights-trend-direction{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:9px;
+  padding:13px 12px;
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:17px;
+  background:rgba(255,255,255,.035);
+}
+.insights-trend-direction-copy{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:4px;
+}
+.insights-trend-direction-copy span{
+  color:rgba(255,255,255,.56);
+  font-size:9px;
+  line-height:1.35;
+  font-weight:700;
+}
+.insights-trend-direction-copy strong{
+  color:#fff;
+  font-size:12px;
+  font-weight:800;
+}
+.insights-trend-direction-copy small{
+  color:rgba(255,255,255,.43);
+  font-size:9px;
+  line-height:1.35;
+}
+.insights-trend-direction-value{
+  flex:0 0 auto;
+  color:#fff;
+  font-size:15px;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+}
+.insights-trend-direction.is-favorable .insights-trend-direction-value{color:#8edb75}
+.insights-trend-direction.is-unfavorable .insights-trend-direction-value{color:#ff8994}
+.insights-trend-direction.is-neutral .insights-trend-direction-value{color:rgba(255,255,255,.72)}
+@media(max-width:380px){
+  .insights-trend-card{padding:15px 12px 13px}
+  .insights-trend-metrics{gap:4px}
+  .insights-trend-metrics button{padding:7px 8px;font-size:9px}
+  .insights-trend-stat{padding:10px}
+  .insights-trend-stat strong{font-size:14px}
 }
 
 /* Insights Expense Breakdown */
@@ -3726,6 +3963,13 @@ body.modal-open{
             <p class="insights-section-description">A snapshot of your monthly cash flow</p>
           </div>
         </div>
+        <div class="insights-summary-shell">
+          <div class="insights-summary-page-nav" role="group" aria-label="Monthly Summary pages">
+            <button type="button" class="insights-summary-page-tab active" data-summary-page="0" aria-pressed="true">Summary</button>
+            <button type="button" class="insights-summary-page-tab" data-summary-page="1" aria-pressed="false">Financial Trend</button>
+          </div>
+          <div class="insights-summary-swipe" id="insightsSummarySwipe">
+          <div class="insights-summary-page" data-summary-page-panel="0">
         <div class="insights-summary-grid" id="insightsMonthlySummaryCard" aria-live="polite">
           <article class="insights-summary-card">
             <div class="insights-summary-copy">
@@ -3762,6 +4006,53 @@ body.modal-open{
             </div>
             <span class="insights-summary-value insights-savings-value" id="insightsSavingsRate">N/A</span>
           </article>
+        </div>
+          </div>
+          <div class="insights-summary-page" data-summary-page-panel="1">
+            <div class="insights-trend-card" id="insightsFinancialTrendCard">
+              <div class="insights-trend-heading">
+                <div>
+                  <h3>Financial Trend</h3>
+                  <p class="insights-trend-subtitle" id="insightsTrendPeriodCaption">Monthly performance over time</p>
+                </div>
+                <div class="insights-trend-period" role="group" aria-label="Financial trend period">
+                  <button type="button" data-trend-period="6" class="active" aria-pressed="true">6M</button>
+                  <button type="button" data-trend-period="12" aria-pressed="false">12M</button>
+                </div>
+              </div>
+              <div class="insights-trend-metrics" role="group" aria-label="Financial trend metric">
+                <button type="button" data-trend-metric="income" class="active" aria-pressed="true">Income</button>
+                <button type="button" data-trend-metric="expense" aria-pressed="false">Expenses</button>
+                <button type="button" data-trend-metric="balance" aria-pressed="false">Balance</button>
+                <button type="button" data-trend-metric="savingsRate" aria-pressed="false">Savings Rate</button>
+              </div>
+              <div class="insights-trend-chart-wrap">
+                <div id="insightsFinancialTrendChart" class="insights-trend-chart" role="img" aria-label="Financial trend chart"></div>
+                <div id="insightsTrendChartState" class="insights-trend-chart-state" hidden></div>
+              </div>
+              <div class="insights-trend-stat-grid" id="insightsTrendStats">
+                <div class="insights-trend-stat">
+                  <span>Average</span>
+                  <strong id="insightsTrendAverage">—</strong>
+                  <small id="insightsTrendAverageCaption">Monthly average</small>
+                </div>
+                <div class="insights-trend-stat">
+                  <span>Highest</span>
+                  <strong id="insightsTrendHighest">—</strong>
+                  <small id="insightsTrendHighestCaption">Highest month</small>
+                </div>
+              </div>
+              <div class="insights-trend-direction" id="insightsTrendDirection">
+                <div class="insights-trend-direction-copy">
+                  <span>Trend · Latest 3 vs Previous 3 months</span>
+                  <strong id="insightsTrendDirectionTitle">—</strong>
+                  <small id="insightsTrendDirectionCaption">Comparing completed months</small>
+                </div>
+                <strong id="insightsTrendDirectionValue">—</strong>
+              </div>
+            </div>
+          </div>
+          </div>
         </div>
       </section>
       <section class="insights-expense-breakdown" aria-labelledby="insightsExpenseBreakdownTitle">
@@ -4766,6 +5057,7 @@ async function fetchOverviewData() {
     renderEntriesSummary(currentEntries, previousEntries);
     renderInsightsMonthlySummary();
     renderInsightsExpenseBreakdown();
+    loadInsightsFinancialTrend();
     renderHighlights(currentEntries, previousEntries);
     renderEntries(currentEntries);
     document.querySelector('.balance').classList.remove('is-loading');
@@ -4777,6 +5069,11 @@ async function fetchOverviewData() {
     renderHighlightsState('error');
     renderInsightsMonthlySummary('error');
     renderInsightsExpenseBreakdown('error');
+    const trendState = document.getElementById('insightsTrendChartState');
+    if (trendState && !insightsTrendMonths.length) {
+      trendState.hidden = false;
+      trendState.textContent = 'Unable to load financial trend.';
+    }
     const balance = document.querySelector('.balance');
     const summary = document.getElementById('overviewSummary');
     balance.classList.remove('is-loading');
@@ -5011,6 +5308,375 @@ function formatInsightsBaht(value, includeSign = false) {
   if (!includeSign || value === 0) return '฿' + amount;
   return (value > 0 ? '+' : '−') + '฿' + amount;
 }
+let insightsTrendMetric = 'income';
+let insightsTrendPeriod = 6;
+let insightsTrendEntries = [];
+let insightsTrendMonths = [];
+let insightsTrendRequestId = 0;
+let insightsTrendChart = null;
+let insightsTrendLoadedMonth = null;
+
+function formatInsightsTrendMonth(date, withYear = false) {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    ...(withYear ? { year: '2-digit' } : {})
+  });
+}
+function formatInsightsTrendValue(value, metric = insightsTrendMetric, signed = false) {
+  if (value === null || !Number.isFinite(Number(value))) return 'N/A';
+  const number = Number(value);
+  if (metric === 'savingsRate') {
+    const prefix = signed && number > 0 ? '+' : '';
+    return prefix + number.toFixed(1) + '%';
+  }
+  return formatInsightsBaht(number, signed);
+}
+function getInsightsTrendMonthKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+function getInsightsTrendMonthlyTotals(entries) {
+  const totals = { income: 0, expense: 0, deduction: 0 };
+  (entries || []).forEach(entry => {
+    const amount = Number(entry.amount) || 0;
+    const type = String(entry.financial_type || '').toLowerCase();
+    if (type === 'income') totals.income += amount;
+    else if (type === 'expense') totals.expense += amount;
+    else if (type === 'deduction') totals.deduction += amount;
+  });
+  totals.balance = totals.income - totals.expense;
+  totals.savingsRate = totals.income > 0
+    ? (totals.balance / totals.income) * 100
+    : null;
+  return totals;
+}
+function getInsightsTrendRange() {
+  const end = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  const start = new Date(end.getFullYear(), end.getMonth() - 11, 1);
+  if (earliest && start < earliest) start.setTime(earliest.getTime());
+  return { start, end };
+}
+function buildInsightsTrendMonths(entries, start, end) {
+  const byMonth = new Map();
+  (entries || []).forEach(entry => {
+    const key = String(entry.entry_date || '').slice(0, 7);
+    if (!byMonth.has(key)) byMonth.set(key, []);
+    byMonth.get(key).push(entry);
+  });
+  const months = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  const last = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cursor <= last) {
+    const key = getInsightsTrendMonthKey(cursor);
+    months.push({
+      key,
+      date: new Date(cursor),
+      totals: getInsightsTrendMonthlyTotals(byMonth.get(key) || [])
+    });
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return months;
+}
+function getInsightsTrendCompletedMonths() {
+  const now = new Date();
+  const lastCompleted = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  return insightsTrendMonths.filter(month =>
+    month.date <= lastCompleted &&
+    (!earliest || month.date >= earliest)
+  );
+}
+function getInsightsTrendMetricValue(month, metric) {
+  return month.totals[metric];
+}
+function renderInsightsTrendChart() {
+  const chartElement = document.getElementById('insightsFinancialTrendChart');
+  const stateElement = document.getElementById('insightsTrendChartState');
+  if (!chartElement || !stateElement) return;
+  const count = Math.min(insightsTrendPeriod, insightsTrendMonths.length);
+  const months = insightsTrendMonths.slice(-count);
+  const metric = insightsTrendMetric;
+  const completed = getInsightsTrendCompletedMonths();
+  const now = new Date();
+  const selectedMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const isMonthToDate = selectedMonth.getFullYear() === now.getFullYear() &&
+    selectedMonth.getMonth() === now.getMonth();
+  const palette = {
+    income: '#52c51d',
+    expense: '#de3e52',
+    balance: '#B2D96A',
+    savingsRate: '#B2D96A'
+  };
+  const series = months.map(month => ({
+    x: month.date.getTime(),
+    y: getInsightsTrendMetricValue(month, metric)
+  }));
+  const labels = months.map(month => formatInsightsTrendMonth(
+    month.date,
+    months.length > 1 && months[0].date.getFullYear() !== months[months.length - 1].date.getFullYear()
+  ));
+  const subtitle = isMonthToDate
+    ? 'Month to date · ' + labels[0] + ' – ' + labels[labels.length - 1]
+    : labels[0] + ' – ' + labels[labels.length - 1];
+  document.getElementById('insightsTrendPeriodCaption').textContent = subtitle;
+  const options = {
+    chart: {
+      type: 'area',
+      height: 220,
+      width: '100%',
+      toolbar: { show: false },
+      zoom: { enabled: false },
+      animations: { enabled: false },
+      foreColor: 'rgba(255,255,255,.55)',
+      background: 'transparent',
+      parentHeightOffset: 0
+    },
+    series: [{ name: metric === 'savingsRate' ? 'Savings Rate' : metric === 'expense' ? 'Expenses' : metric === 'balance' ? 'Balance' : 'Income', data: series }],
+    colors: [palette[metric]],
+    stroke: { curve: 'smooth', width: 2.5 },
+    fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: .22, opacityTo: .015, stops: [0, 95, 100] } },
+    markers: { size: 3, strokeWidth: 0, hover: { size: 5 } },
+    dataLabels: { enabled: false },
+    grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 5, right: 8, top: 2, bottom: 0 } },
+    xaxis: {
+      type: 'datetime',
+      categories: months.map(month => month.date.getTime()),
+      tickAmount: Math.min(months.length, 6),
+      labels: { datetimeUTC: false, style: { colors: 'rgba(255,255,255,.48)', fontSize: '9px', fontFamily: 'Inter' }, formatter: (value, timestamp) => {
+        const date = new Date(timestamp || value);
+        return formatInsightsTrendMonth(date, months[0].date.getFullYear() !== months[months.length - 1].date.getFullYear());
+      }},
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+      tooltip: { enabled: false }
+    },
+    yaxis: {
+      tickAmount: 4,
+      labels: {
+        style: { colors: 'rgba(255,255,255,.48)', fontSize: '9px', fontFamily: 'Inter' },
+        formatter: value => metric === 'savingsRate'
+          ? Number(value).toFixed(0) + '%'
+          : '฿' + Number(value).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+      }
+    },
+    tooltip: {
+      theme: 'dark',
+      x: { formatter: value => formatInsightsTrendMonth(new Date(value), true) },
+      y: { formatter: value => formatInsightsTrendValue(value, metric) },
+      marker: { show: true }
+    },
+    noData: { text: 'No data available', style: { color: 'rgba(255,255,255,.55)' } }
+  };
+  stateElement.hidden = true;
+  if (!months.length) {
+    stateElement.hidden = false;
+    stateElement.textContent = 'No supported months available';
+    return;
+  }
+  if (typeof ApexCharts === 'undefined') {
+    stateElement.hidden = false;
+    stateElement.textContent = 'Chart library unavailable';
+    return;
+  }
+  if (insightsTrendChart) {
+    insightsTrendChart.updateOptions(options, false, false);
+  } else {
+    insightsTrendChart = new ApexCharts(chartElement, options);
+    insightsTrendChart.render();
+  }
+  renderInsightsTrendStats(months, completed, isMonthToDate);
+}
+function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
+  const metric = insightsTrendMetric;
+  const statsMonths = chartMonths.filter(month => {
+    const now = new Date();
+    const lastCompleted = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return month.date <= lastCompleted;
+  });
+  const values = statsMonths
+    .map(month => getInsightsTrendMetricValue(month, metric))
+    .filter(value => value !== null && Number.isFinite(Number(value)));
+  const average = values.length
+    ? values.reduce((sum, value) => sum + Number(value), 0) / values.length
+    : null;
+  const highestMonth = values.length
+    ? statsMonths.reduce((best, month) => {
+        const value = getInsightsTrendMetricValue(month, metric);
+        if (value === null || !Number.isFinite(Number(value))) return best;
+        return !best || Number(value) > Number(getInsightsTrendMetricValue(best, metric))
+          ? month : best;
+      }, null)
+    : null;
+  document.getElementById('insightsTrendAverage').textContent =
+    average === null ? '—' : formatInsightsTrendValue(average, metric);
+  document.getElementById('insightsTrendAverageCaption').textContent =
+    values.length ? 'Average · ' + values.length + ' completed month' + (values.length === 1 ? '' : 's') : 'No completed months';
+  document.getElementById('insightsTrendHighest').textContent =
+    highestMonth ? formatInsightsTrendValue(getInsightsTrendMetricValue(highestMonth, metric), metric) : '—';
+  document.getElementById('insightsTrendHighestCaption').textContent =
+    highestMonth ? formatInsightsTrendMonth(highestMonth.date, true) : 'No completed months';
+  const direction = document.getElementById('insightsTrendDirection');
+  const title = document.getElementById('insightsTrendDirectionTitle');
+  const caption = document.getElementById('insightsTrendDirectionCaption');
+  const valueElement = document.getElementById('insightsTrendDirectionValue');
+  direction.classList.remove('is-favorable', 'is-unfavorable', 'is-neutral');
+  const trendMonths = completedMonths.slice(-6);
+  if (trendMonths.length < 6) {
+    title.textContent = 'Not enough data';
+    caption.textContent = 'Six completed months are needed for comparison';
+    valueElement.textContent = '—';
+    direction.classList.add('is-neutral');
+    return;
+  }
+  const previous = trendMonths.slice(0, 3).map(month => getInsightsTrendMetricValue(month, metric));
+  const latest = trendMonths.slice(3).map(month => getInsightsTrendMetricValue(month, metric));
+  const validPrevious = previous.filter(value => value !== null && Number.isFinite(Number(value)));
+  const validLatest = latest.filter(value => value !== null && Number.isFinite(Number(value)));
+  if (validPrevious.length !== 3 || validLatest.length !== 3) {
+    title.textContent = 'Not enough data';
+    caption.textContent = 'Not enough monthly values to compare';
+    valueElement.textContent = '—';
+    direction.classList.add('is-neutral');
+    return;
+  }
+  const previousAverage = validPrevious.reduce((sum, value) => sum + Number(value), 0) / 3;
+  const latestAverage = validLatest.reduce((sum, value) => sum + Number(value), 0) / 3;
+  const difference = latestAverage - previousAverage;
+  const isFlat = Math.abs(difference) < 0.000001;
+  let favorable = isFlat || metric === 'income' || metric === 'balance' || metric === 'savingsRate'
+    ? difference >= 0
+    : difference <= 0;
+  let changeText;
+  if (metric === 'savingsRate') {
+    changeText = (difference > 0 ? '+' : '') + difference.toFixed(1) + ' pp';
+  } else if (metric === 'balance' && previousAverage <= 0) {
+    changeText = formatInsightsTrendValue(difference, metric, true);
+  } else if (previousAverage === 0) {
+    changeText = formatInsightsTrendValue(difference, metric, true);
+  } else {
+    changeText = (difference > 0 ? '+' : '') +
+      ((difference / Math.abs(previousAverage)) * 100).toFixed(1) + '%';
+  }
+  title.textContent = isFlat ? 'Stable' : difference > 0 ? 'Increasing' : 'Decreasing';
+  const range = trendMonths[0].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) +
+    ' – ' + trendMonths[5].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  caption.textContent = 'Latest 3 vs previous 3 completed months · ' + range;
+  valueElement.textContent = changeText;
+  direction.classList.add(isFlat ? 'is-neutral' : favorable ? 'is-favorable' : 'is-unfavorable');
+}
+function updateInsightsTrendMetricUI() {
+  document.querySelectorAll('[data-trend-metric]').forEach(button => {
+    const active = button.dataset.trendMetric === insightsTrendMetric;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function updateInsightsTrendPeriodUI() {
+  document.querySelectorAll('[data-trend-period]').forEach(button => {
+    const active = Number(button.dataset.trendPeriod) === insightsTrendPeriod;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function renderInsightsTrendPage() {
+  const insightsPage = document.getElementById('insightsPage');
+  if (!insightsTrendMonths.length || !insightsPage || insightsPage.hidden) return;
+  renderInsightsTrendChart();
+}
+async function loadInsightsFinancialTrend() {
+  const requestId = ++insightsTrendRequestId;
+  const state = document.getElementById('insightsTrendChartState');
+  if (!insightsTrendMonths.length && state) {
+    state.hidden = false;
+    state.textContent = 'Loading financial trend...';
+  }
+  const { start, end } = getInsightsTrendRange();
+  const requestedMonth = getInsightsTrendMonthKey(end);
+  const startText = getInsightsTrendMonthKey(start) + '-01';
+  const nextEnd = new Date(end.getFullYear(), end.getMonth() + 1, 1);
+  const endText = getInsightsTrendMonthKey(nextEnd) + '-01';
+  try {
+    const allEntries = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const result = await supabaseClient
+        .from('financial_entries')
+        .select('amount, entry_date, financial_type')
+        .gte('entry_date', startText)
+        .lt('entry_date', endText)
+        .order('entry_date', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (result.error) throw result.error;
+      allEntries.push(...(result.data || []));
+      if (!result.data || result.data.length < pageSize) break;
+    }
+    if (
+      requestId !== insightsTrendRequestId ||
+      requestedMonth !== getInsightsTrendMonthKey(selected)
+    ) return;
+    insightsTrendEntries = allEntries;
+    insightsTrendMonths = buildInsightsTrendMonths(allEntries, start, end);
+    insightsTrendLoadedMonth = getInsightsTrendMonthKey(end);
+    renderInsightsTrendPage();
+  } catch (error) {
+    if (
+      requestId !== insightsTrendRequestId ||
+      requestedMonth !== getInsightsTrendMonthKey(selected)
+    ) return;
+    console.error('Insights financial trend error:', error);
+    if (state) {
+      state.hidden = false;
+      state.textContent = 'Unable to load financial trend. Please try again.';
+    }
+  }
+}
+function initializeInsightsFinancialTrend() {
+  document.querySelectorAll('[data-trend-metric]').forEach(button => {
+    button.addEventListener('click', () => {
+      const metric = button.dataset.trendMetric;
+      if (!['income', 'expense', 'balance', 'savingsRate'].includes(metric) || metric === insightsTrendMetric) return;
+      insightsTrendMetric = metric;
+      updateInsightsTrendMetricUI();
+      renderInsightsTrendPage();
+    });
+  });
+  document.querySelectorAll('[data-trend-period]').forEach(button => {
+    button.addEventListener('click', () => {
+      const period = Number(button.dataset.trendPeriod);
+      if (![6, 12].includes(period) || period === insightsTrendPeriod) return;
+      insightsTrendPeriod = period;
+      updateInsightsTrendPeriodUI();
+      renderInsightsTrendPage();
+    });
+  });
+  const swipe = document.getElementById('insightsSummarySwipe');
+  const tabs = document.querySelectorAll('[data-summary-page].insights-summary-page-tab');
+  if (swipe) {
+    let scrollFrame = 0;
+    swipe.addEventListener('scroll', () => {
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const page = Math.round(swipe.scrollLeft / Math.max(1, swipe.clientWidth));
+        tabs.forEach(tab => {
+          const active = Number(tab.dataset.summaryPage) === page;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      });
+    }, { passive: true });
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const page = Number(tab.dataset.summaryPage);
+        swipe.scrollTo({ left: page * swipe.clientWidth, behavior: 'smooth' });
+      });
+    });
+  }
+  updateInsightsTrendMetricUI();
+  updateInsightsTrendPeriodUI();
+}
+
 function getInsightsMonthlyTotals(entries) {
   const totals = { income: 0, expense: 0, deduction: 0 };
   (entries || []).forEach(item => {
@@ -9870,6 +10536,9 @@ function showPage(page) {
   overviewNav.setAttribute('aria-current', isOverview ? 'page' : 'false');
   entriesNav.setAttribute('aria-current', isEntries ? 'page' : 'false');
   insightsNav.setAttribute('aria-current', isInsights ? 'page' : 'false');
+  if (isInsights) {
+    requestAnimationFrame(() => renderInsightsTrendPage());
+  }
   window.scrollTo(0, 0);
 }
   document.getElementById('overviewNav').addEventListener(
@@ -9886,6 +10555,7 @@ function showPage(page) {
   );
   lucide.createIcons();
   initializeInsightsItemComparison();
+  initializeInsightsFinancialTrend();
   renderPeriod();
   fetchOverviewData();
   renderGreeting();

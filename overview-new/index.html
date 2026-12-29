@@ -5531,6 +5531,33 @@ function renderInsightsTrendChart() {
       toolbar: { show: false },
       zoom: { enabled: false },
       animations: { enabled: false },
+      events: {
+        dataPointMouseEnter: (event, chartContext, config) => {
+          requestAnimationFrame(() => {
+            const chartElement = chartContext.el;
+            const canvas = chartElement.querySelector('.apexcharts-canvas');
+            const tooltip = chartElement.querySelector('.apexcharts-tooltip.apexcharts-active');
+            const marker = Array.from(chartElement.querySelectorAll('.apexcharts-marker'))
+              .find(element => element.getAttribute('j') === String(config.dataPointIndex));
+            if (!canvas || !tooltip || !marker) return;
+            const canvasRect = canvas.getBoundingClientRect();
+            const markerRect = marker.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+            const pointX = markerRect.left + markerRect.width / 2 - canvasRect.left;
+            const pointTop = markerRect.top - canvasRect.top;
+            const pointBottom = markerRect.bottom - canvasRect.top;
+            const placeAbove = pointTop >= tooltipRect.height + 10;
+            const left = Math.max(4, Math.min(
+              pointX - tooltipRect.width / 2,
+              canvasRect.width - tooltipRect.width - 4
+            ));
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = (placeAbove
+              ? pointTop - tooltipRect.height - 9
+              : pointBottom + 9) + 'px';
+          });
+        }
+      },
       foreColor: 'rgba(255,255,255,.55)',
       background: 'transparent',
       parentHeightOffset: 0

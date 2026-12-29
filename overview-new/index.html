@@ -2832,14 +2832,20 @@ body.modal-open{
   backdrop-filter:blur(24px);
   box-shadow:0 9px 26px rgba(0,0,0,.12);
 }
+.insights-summary-page[data-summary-page-panel="0"]{
+  display:flex;
+  flex-direction:column;
+}
 .insights-summary-grid{
   display:flex;
+  flex:1 1 auto;
   flex-direction:column;
   min-width:0;
   padding:0 18px 8px;
 }
 .insights-summary-card{
   display:grid;
+  flex:1 1 0;
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
   gap:14px;

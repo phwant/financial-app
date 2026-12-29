@@ -5427,21 +5427,37 @@ function getInsightsTrendYAxisBounds(values) {
 
   const dataMin = Math.min(...finiteValues);
   const dataMax = Math.max(...finiteValues);
-  const hasNegativeValues = dataMin < 0;
-  const rawStep = hasNegativeValues
-    ? Math.max(Math.abs(dataMin), Math.abs(dataMax)) / 2
-    : dataMax / 4 || 1;
+  const dataRange = dataMax - dataMin;
+  const referenceRange = dataRange ||
+    Math.max(Math.abs(dataMin) * 0.2, 1);
+  const rawStep = referenceRange / 4;
   const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
   const normalizedStep = rawStep / magnitude;
-  const niceStep = (
+  let niceStep = (
     normalizedStep <= 1 ? 1 :
     normalizedStep <= 2 ? 2 :
     normalizedStep <= 2.5 ? 2.5 :
     normalizedStep <= 5 ? 5 : 10
   ) * magnitude;
 
-  const min = hasNegativeValues ? -niceStep * 2 : 0;
-  const max = hasNegativeValues ? niceStep * 2 : niceStep * 4;
+  let min = Math.floor(dataMin / niceStep) * niceStep;
+  let max = min + niceStep * 4;
+  while (max < dataMax) {
+    const nextRawStep = niceStep * 1.01;
+    const nextMagnitude = Math.pow(10, Math.floor(Math.log10(nextRawStep)));
+    const nextNormalizedStep = nextRawStep / nextMagnitude;
+    niceStep = (
+      nextNormalizedStep <= 1 ? 1 :
+      nextNormalizedStep <= 2 ? 2 :
+      nextNormalizedStep <= 2.5 ? 2.5 :
+      nextNormalizedStep <= 5 ? 5 : 10
+    ) * nextMagnitude;
+    min = Math.floor(dataMin / niceStep) * niceStep;
+    max = min + niceStep * 4;
+  }
+
+  if (Math.abs(min) < niceStep * 1e-10) min = 0;
+  if (Math.abs(max) < niceStep * 1e-10) max = 0;
   return {
     min: Number(min.toPrecision(12)),
     max: Number(max.toPrecision(12))
@@ -5521,9 +5537,13 @@ function renderInsightsTrendChart() {
         minWidth: 42,
         maxWidth: 42,
         style: { colors: 'rgba(255,255,255,.48)', fontSize: '9px', fontFamily: 'Inter' },
-        formatter: value => metric === 'savingsRate'
-          ? Number(value).toFixed(0) + '%'
-          : '฿' + Number(value).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })
+        formatter: value => {
+          const numericValue = Number(value);
+          const displayValue = Math.abs(numericValue) < 1e-9 ? 0 : numericValue;
+          return metric === 'savingsRate'
+            ? displayValue.toFixed(0) + '%'
+            : '฿' + displayValue.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+        }
       }
     },
     tooltip: {

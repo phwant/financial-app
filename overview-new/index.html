@@ -5418,18 +5418,19 @@ function getInsightsTrendMetricValue(month, metric) {
 }
 function getInsightsTrendYAxisBounds(values) {
   const finiteValues = (values || [])
+    .filter(value => value !== null && value !== undefined && value !== '')
     .map(Number)
     .filter(Number.isFinite);
   if (!finiteValues.length) {
-    return { min: -2, max: 2 };
+    return { min: 0, max: 4 };
   }
 
   const dataMin = Math.min(...finiteValues);
   const dataMax = Math.max(...finiteValues);
-  const dataRange = dataMax - dataMin;
-  const referenceRange = dataRange ||
-    Math.max(Math.abs(dataMin) * 0.2, 1);
-  const rawStep = referenceRange / 3;
+  const hasNegativeValues = dataMin < 0;
+  const rawStep = hasNegativeValues
+    ? Math.max(Math.abs(dataMin), Math.abs(dataMax)) / 2
+    : dataMax / 4 || 1;
   const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
   const normalizedStep = rawStep / magnitude;
   const niceStep = (
@@ -5439,10 +5440,8 @@ function getInsightsTrendYAxisBounds(values) {
     normalizedStep <= 5 ? 5 : 10
   ) * magnitude;
 
-  const center = (dataMin + dataMax) / 2;
-  const alignedCenter = Math.round(center / niceStep) * niceStep;
-  const min = alignedCenter - niceStep * 2;
-  const max = alignedCenter + niceStep * 2;
+  const min = hasNegativeValues ? -niceStep * 2 : 0;
+  const max = hasNegativeValues ? niceStep * 2 : niceStep * 4;
   return {
     min: Number(min.toPrecision(12)),
     max: Number(max.toPrecision(12))

@@ -5584,6 +5584,7 @@ async function loadInsightsFinancialTrend() {
     state.textContent = 'Loading financial trend...';
   }
   const { start, end } = getInsightsTrendRange();
+  const requestedMonth = getInsightsTrendMonthKey(end);
   const startText = getInsightsTrendMonthKey(start) + '-01';
   const nextEnd = new Date(end.getFullYear(), end.getMonth() + 1, 1);
   const endText = getInsightsTrendMonthKey(nextEnd) + '-01';
@@ -5603,13 +5604,19 @@ async function loadInsightsFinancialTrend() {
       allEntries.push(...(result.data || []));
       if (!result.data || result.data.length < pageSize) break;
     }
-    if (requestId !== insightsTrendRequestId) return;
+    if (
+      requestId !== insightsTrendRequestId ||
+      requestedMonth !== getInsightsTrendMonthKey(selected)
+    ) return;
     insightsTrendEntries = allEntries;
     insightsTrendMonths = buildInsightsTrendMonths(allEntries, start, end);
     insightsTrendLoadedMonth = getInsightsTrendMonthKey(end);
     renderInsightsTrendPage();
   } catch (error) {
-    if (requestId !== insightsTrendRequestId) return;
+    if (
+      requestId !== insightsTrendRequestId ||
+      requestedMonth !== getInsightsTrendMonthKey(selected)
+    ) return;
     console.error('Insights financial trend error:', error);
     if (state) {
       state.hidden = false;

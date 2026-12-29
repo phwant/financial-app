@@ -3087,6 +3087,34 @@ body.modal-open{
   margin:8px -5px 0 -18px;
 }
 .insights-trend-chart{width:100%;min-height:220px}
+.apexcharts-tooltip:has(.insights-trend-tooltip){
+  width:max-content!important;
+  max-width:none!important;
+  padding:0!important;
+  border:1px solid rgba(178,217,106,.22)!important;
+  border-radius:8px!important;
+  background:rgba(25,30,24,.96)!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.2)!important;
+  overflow:visible!important;
+}
+.apexcharts-tooltip:has(.insights-trend-tooltip) .apexcharts-tooltip-arrow{
+  display:none!important;
+}
+.insights-trend-tooltip{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 9px;
+  color:rgba(255,255,255,.82);
+  font:500 11px/1.2 Inter,sans-serif;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.insights-trend-tooltip strong{
+  color:#fff;
+  font-weight:650;
+}
+.insights-trend-tooltip-separator{color:rgba(255,255,255,.42)}
 .insights-trend-chart-state{
   position:absolute;
   inset:0;
@@ -3099,6 +3127,7 @@ body.modal-open{
   text-align:center;
   pointer-events:none;
 }
+.insights-trend-chart-state[hidden]{display:none}
 .insights-trend-stat-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -5505,6 +5534,33 @@ function renderInsightsTrendChart() {
       toolbar: { show: false },
       zoom: { enabled: false },
       animations: { enabled: false },
+      events: {
+        dataPointMouseEnter: (event, chartContext, config) => {
+          requestAnimationFrame(() => {
+            const chartElement = chartContext.el;
+            const canvas = chartElement.querySelector('.apexcharts-canvas');
+            const tooltip = chartElement.querySelector('.apexcharts-tooltip.apexcharts-active');
+            const marker = Array.from(chartElement.querySelectorAll('.apexcharts-marker'))
+              .find(element => element.getAttribute('j') === String(config.dataPointIndex));
+            if (!canvas || !tooltip || !marker) return;
+            const canvasRect = canvas.getBoundingClientRect();
+            const markerRect = marker.getBoundingClientRect();
+            const tooltipRect = tooltip.getBoundingClientRect();
+            const pointX = markerRect.left + markerRect.width / 2 - canvasRect.left;
+            const pointTop = markerRect.top - canvasRect.top;
+            const pointBottom = markerRect.bottom - canvasRect.top;
+            const placeAbove = pointTop >= tooltipRect.height + 10;
+            const left = Math.max(4, Math.min(
+              pointX - tooltipRect.width / 2,
+              canvasRect.width - tooltipRect.width - 4
+            ));
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = (placeAbove
+              ? pointTop - tooltipRect.height - 9
+              : pointBottom + 9) + 'px';
+          });
+        }
+      },
       foreColor: 'rgba(255,255,255,.55)',
       background: 'transparent',
       parentHeightOffset: 0
@@ -5513,7 +5569,7 @@ function renderInsightsTrendChart() {
     colors: [palette[metric]],
     stroke: { curve: 'smooth', width: 2.5 },
     fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: .22, opacityTo: .015, stops: [0, 95, 100] } },
-    markers: { size: 3, strokeWidth: 0, hover: { size: 5 } },
+    markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
     dataLabels: { enabled: false },
     grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 8, top: 2, bottom: 2 } },
     xaxis: {
@@ -5548,9 +5604,16 @@ function renderInsightsTrendChart() {
     },
     tooltip: {
       theme: 'dark',
-      x: { formatter: value => formatInsightsTrendMonth(new Date(value), true) },
-      y: { formatter: value => formatInsightsTrendValue(value, metric) },
-      marker: { show: true }
+      marker: { show: false },
+      custom: ({ series, seriesIndex, dataPointIndex, w }) => {
+        const timestamp = w.globals.seriesX?.[seriesIndex]?.[dataPointIndex];
+        const value = series?.[seriesIndex]?.[dataPointIndex];
+        const dateLabel = formatInsightsTrendMonth(new Date(timestamp), true);
+        const valueLabel = formatInsightsTrendValue(value, metric);
+        return '<div class="insights-trend-tooltip">' +
+          '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
+          '<strong>' + valueLabel + '</strong></div>';
+      }
     },
     noData: { text: 'No data available', style: { color: 'rgba(255,255,255,.55)' } }
   };

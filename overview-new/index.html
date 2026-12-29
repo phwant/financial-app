@@ -3097,14 +3097,6 @@ body.modal-open{
   box-shadow:0 5px 16px rgba(0,0,0,.2)!important;
   overflow:visible!important;
 }
-.apexcharts-tooltip:has(.insights-trend-tooltip:not(.is-below)){
-  transform:translate(-50%,-100%)!important;
-  margin-top:-9px!important;
-}
-.apexcharts-tooltip:has(.insights-trend-tooltip.is-below){
-  transform:translate(-50%,0)!important;
-  margin-top:9px!important;
-}
 .insights-trend-tooltip{
   display:flex;
   align-items:center;
@@ -5585,12 +5577,10 @@ function renderInsightsTrendChart() {
       marker: { show: false },
       custom: ({ series, seriesIndex, dataPointIndex, w }) => {
         const timestamp = w.globals.seriesX?.[seriesIndex]?.[dataPointIndex];
-        const pointY = w.globals.seriesY?.[seriesIndex]?.[dataPointIndex];
         const value = series?.[seriesIndex]?.[dataPointIndex];
-        const placeBelow = Number.isFinite(Number(pointY)) && Number(pointY) < 48;
         const dateLabel = formatInsightsTrendMonth(new Date(timestamp), true);
         const valueLabel = formatInsightsTrendValue(value, metric);
-        return '<div class="insights-trend-tooltip' + (placeBelow ? ' is-below' : '') + '">' +
+        return '<div class="insights-trend-tooltip">' +
           '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
           '<strong>' + valueLabel + '</strong></div>';
       }

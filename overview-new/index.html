@@ -3087,6 +3087,39 @@ body.modal-open{
   margin:8px -5px 0 -18px;
 }
 .insights-trend-chart{width:100%;min-height:220px}
+.apexcharts-tooltip:has(.insights-trend-tooltip){
+  width:max-content!important;
+  max-width:none!important;
+  padding:0!important;
+  border:1px solid rgba(178,217,106,.22)!important;
+  border-radius:8px!important;
+  background:rgba(25,30,24,.96)!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.2)!important;
+  overflow:visible!important;
+}
+.apexcharts-tooltip:has(.insights-trend-tooltip:not(.is-below)){
+  transform:translate(-50%,-100%)!important;
+  margin-top:-9px!important;
+}
+.apexcharts-tooltip:has(.insights-trend-tooltip.is-below){
+  transform:translate(-50%,0)!important;
+  margin-top:9px!important;
+}
+.insights-trend-tooltip{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 9px;
+  color:rgba(255,255,255,.82);
+  font:500 11px/1.2 Inter,sans-serif;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.insights-trend-tooltip strong{
+  color:#fff;
+  font-weight:650;
+}
+.insights-trend-tooltip-separator{color:rgba(255,255,255,.42)}
 .insights-trend-chart-state{
   position:absolute;
   inset:0;
@@ -5549,9 +5582,18 @@ function renderInsightsTrendChart() {
     },
     tooltip: {
       theme: 'dark',
-      x: { formatter: value => formatInsightsTrendMonth(new Date(value), true) },
-      y: { formatter: value => formatInsightsTrendValue(value, metric) },
-      marker: { show: true }
+      marker: { show: false },
+      custom: ({ series, seriesIndex, dataPointIndex, w }) => {
+        const timestamp = w.globals.seriesX?.[seriesIndex]?.[dataPointIndex];
+        const pointY = w.globals.seriesY?.[seriesIndex]?.[dataPointIndex];
+        const value = series?.[seriesIndex]?.[dataPointIndex];
+        const placeBelow = Number.isFinite(Number(pointY)) && Number(pointY) < 48;
+        const dateLabel = formatInsightsTrendMonth(new Date(timestamp), true);
+        const valueLabel = formatInsightsTrendValue(value, metric);
+        return '<div class="insights-trend-tooltip' + (placeBelow ? ' is-below' : '') + '">' +
+          '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
+          '<strong>' + valueLabel + '</strong></div>';
+      }
     },
     noData: { text: 'No data available', style: { color: 'rgba(255,255,255,.55)' } }
   };

@@ -3036,24 +3036,49 @@ body.modal-open{
 .insights-trend-metrics{
   display:flex;
   align-items:center;
-  gap:5px;
+  gap:4px;
   margin-top:16px;
+  padding-inline:2px;
+  margin-inline:-2px;
   overflow-x:auto;
+  scroll-padding-inline:2px;
+  scroll-snap-type:x proximity;
+  overscroll-behavior-inline:contain;
   scrollbar-width:none;
 }
 .insights-trend-metrics::-webkit-scrollbar{display:none}
 .insights-trend-metrics button{
   flex:0 0 auto;
-  min-height:30px;
-  padding:7px 10px;
+  min-height:29px;
+  padding:6px 9px;
   border:1px solid rgba(255,255,255,.12);
   border-radius:16px;
   white-space:nowrap;
+  scroll-snap-align:start;
 }
 .insights-trend-metrics button.active{
   color:#fff;
-  border-color:rgba(178,217,106,.48);
-  background:rgba(155,203,67,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="income"]{
+  color:var(--income);
+  border-color:rgba(82,197,29,.58);
+  background:rgba(82,197,29,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="expense"]{
+  color:var(--expense);
+  border-color:rgba(222,62,82,.58);
+  background:rgba(222,62,82,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="deduction"]{
+  color:var(--deduct);
+  border-color:rgba(235,143,28,.58);
+  background:rgba(235,143,28,.16);
+}
+.insights-trend-metrics button.active[data-trend-metric="balance"],
+.insights-trend-metrics button.active[data-trend-metric="savingsRate"]{
+  color:var(--color-accent-light);
+  border-color:rgba(178,217,106,.58);
+  background:rgba(178,217,106,.16);
 }
 .insights-trend-chart-wrap{
   position:relative;
@@ -3154,8 +3179,8 @@ body.modal-open{
 .insights-trend-direction.is-neutral .insights-trend-direction-value{color:rgba(255,255,255,.72)}
 @media(max-width:380px){
   .insights-trend-card{padding:15px 12px 13px}
-  .insights-trend-metrics{gap:4px}
-  .insights-trend-metrics button{padding:7px 8px;font-size:9px}
+  .insights-trend-metrics{gap:3px}
+  .insights-trend-metrics button{min-height:28px;padding:6px 7px;font-size:8px}
   .insights-trend-stat{padding:10px}
   .insights-trend-stat strong{font-size:14px}
 }
@@ -4024,8 +4049,9 @@ body.modal-open{
               <div class="insights-trend-metrics" role="group" aria-label="Financial trend metric">
                 <button type="button" data-trend-metric="income" class="active" aria-pressed="true">Income</button>
                 <button type="button" data-trend-metric="expense" aria-pressed="false">Expenses</button>
+                <button type="button" data-trend-metric="deduction" aria-pressed="false">Deduction</button>
                 <button type="button" data-trend-metric="balance" aria-pressed="false">Balance</button>
-                <button type="button" data-trend-metric="savingsRate" aria-pressed="false">Savings Rate</button>
+                <button type="button" data-trend-metric="savingsRate" aria-pressed="false">Savings</button>
               </div>
               <div class="insights-trend-chart-wrap">
                 <div id="insightsFinancialTrendChart" class="insights-trend-chart" role="img" aria-label="Financial trend chart"></div>
@@ -5405,6 +5431,7 @@ function renderInsightsTrendChart() {
   const palette = {
     income: '#52c51d',
     expense: '#de3e52',
+    deduction: '#eb8f1c',
     balance: '#B2D96A',
     savingsRate: '#B2D96A'
   };
@@ -5432,7 +5459,7 @@ function renderInsightsTrendChart() {
       background: 'transparent',
       parentHeightOffset: 0
     },
-    series: [{ name: metric === 'savingsRate' ? 'Savings Rate' : metric === 'expense' ? 'Expenses' : metric === 'balance' ? 'Balance' : 'Income', data: series }],
+    series: [{ name: metric === 'savingsRate' ? 'Savings Rate' : metric === 'expense' ? 'Expenses' : metric === 'deduction' ? 'Deduction' : metric === 'balance' ? 'Balance' : 'Income', data: series }],
     colors: [palette[metric]],
     stroke: { curve: 'smooth', width: 2.5 },
     fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: .22, opacityTo: .015, stops: [0, 95, 100] } },
@@ -5563,7 +5590,7 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
     ' – ' + trendMonths[5].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   caption.textContent = 'Latest 3 vs previous 3 completed months · ' + range;
   valueElement.textContent = changeText;
-  direction.classList.add(isFlat ? 'is-neutral' : favorable ? 'is-favorable' : 'is-unfavorable');
+  direction.classList.add(metric === 'deduction' || isFlat ? 'is-neutral' : favorable ? 'is-favorable' : 'is-unfavorable');
 }
 function updateInsightsTrendMetricUI() {
   document.querySelectorAll('[data-trend-metric]').forEach(button => {
@@ -5636,7 +5663,7 @@ function initializeInsightsFinancialTrend() {
   document.querySelectorAll('[data-trend-metric]').forEach(button => {
     button.addEventListener('click', () => {
       const metric = button.dataset.trendMetric;
-      if (!['income', 'expense', 'balance', 'savingsRate'].includes(metric) || metric === insightsTrendMetric) return;
+      if (!['income', 'expense', 'deduction', 'balance', 'savingsRate'].includes(metric) || metric === insightsTrendMetric) return;
       insightsTrendMetric = metric;
       updateInsightsTrendMetricUI();
       renderInsightsTrendPage();

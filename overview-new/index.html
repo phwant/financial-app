@@ -2822,17 +2822,21 @@ body.modal-open{
   line-height:1.4;
   font-weight:600;
 }
-.insights-summary-grid{
-  display:flex;
-  flex-direction:column;
+.insights-summary-shell{
   min-width:0;
-  padding:8px 18px;
+  padding:12px 0 8px;
   border:1px solid rgba(255,255,255,.2);
   border-radius:25px;
   background:rgba(7,45,50,.12);
   -webkit-backdrop-filter:blur(24px);
   backdrop-filter:blur(24px);
   box-shadow:0 9px 26px rgba(0,0,0,.12);
+}
+.insights-summary-grid{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  padding:0 18px 8px;
 }
 .insights-summary-card{
   display:grid;
@@ -2927,7 +2931,7 @@ body.modal-open{
   display:flex;
   align-items:center;
   gap:7px;
-  margin:0 2px 11px;
+  margin:0 18px 11px;
 }
 .insights-summary-page-tab{
   min-height:30px;
@@ -2970,13 +2974,7 @@ body.modal-open{
 .insights-trend-card{
   min-width:0;
   min-height:520px;
-  padding:17px 15px 15px;
-  border:1px solid rgba(255,255,255,.2);
-  border-radius:25px;
-  background:rgba(7,45,50,.12);
-  -webkit-backdrop-filter:blur(24px);
-  backdrop-filter:blur(24px);
-  box-shadow:0 9px 26px rgba(0,0,0,.12);
+  padding:5px 15px 15px;
 }
 .insights-trend-heading{
   display:flex;
@@ -3958,11 +3956,12 @@ body.modal-open{
             <p class="insights-section-description">A snapshot of your monthly cash flow</p>
           </div>
         </div>
-        <div class="insights-summary-page-nav" role="group" aria-label="Monthly Summary pages">
-          <button type="button" class="insights-summary-page-tab active" data-summary-page="0" aria-pressed="true">Summary</button>
-          <button type="button" class="insights-summary-page-tab" data-summary-page="1" aria-pressed="false">Financial Trend</button>
-        </div>
-        <div class="insights-summary-swipe" id="insightsSummarySwipe">
+        <div class="insights-summary-shell">
+          <div class="insights-summary-page-nav" role="group" aria-label="Monthly Summary pages">
+            <button type="button" class="insights-summary-page-tab active" data-summary-page="0" aria-pressed="true">Summary</button>
+            <button type="button" class="insights-summary-page-tab" data-summary-page="1" aria-pressed="false">Financial Trend</button>
+          </div>
+          <div class="insights-summary-swipe" id="insightsSummarySwipe">
           <div class="insights-summary-page" data-summary-page-panel="0">
         <div class="insights-summary-grid" id="insightsMonthlySummaryCard" aria-live="polite">
           <article class="insights-summary-card">
@@ -4045,6 +4044,7 @@ body.modal-open{
                 <strong id="insightsTrendDirectionValue">—</strong>
               </div>
             </div>
+          </div>
           </div>
         </div>
       </section>

@@ -2963,12 +2963,13 @@ body.modal-open{
   flex:0 0 100%;
   width:100%;
   min-width:0;
+  min-height:520px;
   scroll-snap-align:start;
   scroll-snap-stop:always;
 }
 .insights-trend-card{
   min-width:0;
-  min-height:100%;
+  min-height:520px;
   padding:17px 15px 15px;
   border:1px solid rgba(255,255,255,.2);
   border-radius:25px;
@@ -5571,7 +5572,8 @@ function updateInsightsTrendPeriodUI() {
   });
 }
 function renderInsightsTrendPage() {
-  if (!insightsTrendMonths.length) return;
+  const insightsPage = document.getElementById('insightsPage');
+  if (!insightsTrendMonths.length || !insightsPage || insightsPage.hidden) return;
   renderInsightsTrendChart();
 }
 async function loadInsightsFinancialTrend() {
@@ -10520,6 +10522,9 @@ function showPage(page) {
   overviewNav.setAttribute('aria-current', isOverview ? 'page' : 'false');
   entriesNav.setAttribute('aria-current', isEntries ? 'page' : 'false');
   insightsNav.setAttribute('aria-current', isInsights ? 'page' : 'false');
+  if (isInsights) {
+    requestAnimationFrame(() => renderInsightsTrendPage());
+  }
   window.scrollTo(0, 0);
 }
   document.getElementById('overviewNav').addEventListener(

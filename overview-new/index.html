@@ -6477,8 +6477,8 @@ function renderInsightsDriversGroup(container, title, type, items) {
       : 'No items decreased compared with the selected baseline.';
     empty.append(emptyIcon, emptyText);
     group.appendChild(empty);
-    lucide.createIcons();
     container.appendChild(group);
+    if (window.lucide) lucide.createIcons();
     return;
   }
   const expanded = insightsDriversExpanded[type];

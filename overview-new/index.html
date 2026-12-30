@@ -3091,28 +3091,6 @@ body.modal-open{
   min-height:220px;
   touch-action:pan-y;
 }
-.insights-trend-pointer-tooltip{
-  position:absolute;
-  z-index:6;
-  display:flex;
-  align-items:center;
-  gap:5px;
-  width:max-content;
-  max-width:none;
-  padding:6px 9px;
-  border:1px solid rgba(178,217,106,.22);
-  border-radius:8px;
-  background:rgba(25,30,24,.96);
-  box-shadow:0 5px 16px rgba(0,0,0,.2);
-  color:rgba(255,255,255,.82);
-  font:500 11px/1.2 Inter,sans-serif;
-  white-space:nowrap;
-  pointer-events:none;
-}
-.insights-trend-pointer-tooltip[hidden]{display:none}
-.insights-trend-pointer-tooltip strong{color:#fff;font-weight:650}
-.insights-trend-pointer-tooltip .insights-trend-tooltip-separator{color:rgba(255,255,255,.42)}
-.insights-trend-pointer-tooltip .insights-trend-tooltip-status{color:rgba(255,255,255,.48);font-size:9px;font-weight:500}
 .apexcharts-tooltip:has(.insights-trend-tooltip){
   width:max-content!important;
   max-width:none!important;
@@ -5054,7 +5032,39 @@ function setOverviewLoadingState() {
     },
     dataLabels: { enabled: false },
     legend: { show: false },
-    tooltip: { enabled: false },
+    tooltip: {
+      enabled: true,
+      theme: 'dark',
+      shared: false,
+      intersect: false,
+      followCursor: false,
+      marker: { show: false },
+      custom: ({ series, seriesIndex, dataPointIndex }) => {
+        const month = months[dataPointIndex];
+        const seriesValue = series &&
+          series[seriesIndex] &&
+          series[seriesIndex][dataPointIndex];
+        if (
+          !month ||
+          seriesValue === null ||
+          seriesValue === undefined ||
+          !Number.isFinite(Number(seriesValue))
+        ) return '';
+        const value = Number(seriesValue);
+        const dateLabel = formatInsightsTrendMonth(month.date, true);
+        const valueLabel = formatInsightsTrendValue(value, metric);
+        const recordedAhead = seriesIndex === 1 &&
+          month.date > currentMonth &&
+          hasInsightsTrendMetricEntries(month, metric);
+        return '<div class="insights-trend-tooltip">' +
+          '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
+          '<strong>' + valueLabel + '</strong>' +
+          (recordedAhead
+            ? '<span class="insights-trend-tooltip-status">Recorded ahead</span>'
+            : '') +
+          '</div>';
+      }
+    },
     stroke: {
       show: false,
       width: 0
@@ -5656,7 +5666,7 @@ function renderInsightsTrendChart() {
       hover: { size: 6 }
     },
     dataLabels: { enabled: false },
-    grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 8, top: 2, bottom: 2 } },
+    grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 18, top: 2, bottom: 2 } },
     xaxis: {
       type: 'category',
       categories: chartLabels,
@@ -5708,140 +5718,7 @@ function renderInsightsTrendChart() {
     insightsTrendChart = new ApexCharts(chartElement, options);
     insightsTrendChart.render();
   }
-  setupInsightsTrendPointerInteraction(chartElement, {
-    months,
-    metric,
-    currentMonth,
-    actualSeries,
-    futureSeries,
-    yAxisBounds
-  });
   renderInsightsTrendStats(months, completed, isMonthToDate);
-}
-function setupInsightsTrendPointerInteraction(chartElement, config) {
-  if (!chartElement) return;
-  chartElement.__insightsTrendPointerConfig = config;
-  const wrapper = chartElement.parentElement;
-  if (!wrapper) return;
-  let tooltip = wrapper.querySelector('.insights-trend-pointer-tooltip');
-  if (!tooltip) {
-    tooltip = document.createElement('div');
-    tooltip.className = 'insights-trend-pointer-tooltip';
-    tooltip.hidden = true;
-    tooltip.setAttribute('aria-hidden', 'true');
-    wrapper.appendChild(tooltip);
-  }
-  if (chartElement.__insightsTrendPointerBound) return;
-  chartElement.__insightsTrendPointerBound = true;
-
-  const hideTooltip = () => {
-    tooltip.hidden = true;
-  };
-  const updateTooltip = event => {
-    const current = chartElement.__insightsTrendPointerConfig;
-    const grid = chartElement.querySelector('.apexcharts-grid');
-    if (!current || !grid || !current.months.length) {
-      hideTooltip();
-      return;
-    }
-    const gridRect = grid.getBoundingClientRect();
-    const wrapperRect = wrapper.getBoundingClientRect();
-    const pointerX = event.clientX;
-    const pointerY = event.clientY;
-    if (
-      pointerX < gridRect.left - 8 ||
-      pointerX > gridRect.right + 8 ||
-      pointerY < gridRect.top - 18 ||
-      pointerY > gridRect.bottom + 18
-    ) {
-      hideTooltip();
-      return;
-    }
-
-    const pointCount = current.months.length;
-    const step = pointCount > 1 ? gridRect.width / (pointCount - 1) : 0;
-    const relativeX = Math.max(0, Math.min(gridRect.width, pointerX - gridRect.left));
-    const dataPointIndex = pointCount > 1
-      ? Math.max(0, Math.min(pointCount - 1, Math.round(relativeX / step)))
-      : 0;
-    const month = current.months[dataPointIndex];
-    const isRecordedAhead = !!month && month.date > current.currentMonth;
-    const seriesIndex = isRecordedAhead ? 1 : 0;
-    const seriesData = isRecordedAhead
-      ? current.futureSeries
-      : current.actualSeries;
-    const value = seriesData[dataPointIndex];
-    if (
-      value === null ||
-      value === undefined ||
-      !Number.isFinite(Number(value))
-    ) {
-      hideTooltip();
-      return;
-    }
-
-    const marker = chartElement.querySelector(
-      '.apexcharts-series-' + seriesIndex +
-      ' .apexcharts-marker[j="' + dataPointIndex + '"]'
-    );
-    let pointX;
-    let pointY;
-    if (marker) {
-      const markerRect = marker.getBoundingClientRect();
-      pointX = markerRect.left + markerRect.width / 2;
-      pointY = markerRect.top + markerRect.height / 2;
-    } else {
-      pointX = gridRect.left + step * dataPointIndex;
-      const range = current.yAxisBounds.max - current.yAxisBounds.min;
-      const ratio = range > 0
-        ? (current.yAxisBounds.max - Number(value)) / range
-        : 0.5;
-      pointY = gridRect.top + Math.max(0, Math.min(1, ratio)) * gridRect.height;
-    }
-
-    const dateLabel = formatInsightsTrendMonth(month.date, true);
-    const valueLabel = formatInsightsTrendValue(value, current.metric);
-    tooltip.textContent = '';
-    const date = document.createElement('span');
-    date.textContent = dateLabel;
-    const separator = document.createElement('span');
-    separator.className = 'insights-trend-tooltip-separator';
-    separator.textContent = ':';
-    const amount = document.createElement('strong');
-    amount.textContent = valueLabel;
-    tooltip.append(date, separator, amount);
-    if (isRecordedAhead) {
-      const status = document.createElement('span');
-      status.className = 'insights-trend-tooltip-status';
-      status.textContent = 'Recorded ahead';
-      tooltip.appendChild(status);
-    }
-    tooltip.hidden = false;
-
-    const tooltipHeight = tooltip.offsetHeight;
-    const tooltipWidth = tooltip.offsetWidth;
-    const left = Math.max(
-      tooltipWidth / 2 + 4,
-      Math.min(
-        pointX - wrapperRect.left,
-        wrapperRect.width - tooltipWidth / 2 - 4
-      )
-    );
-    const markerTop = pointY - wrapperRect.top;
-    const placeAbove = markerTop >= tooltipHeight + 12;
-    tooltip.style.left = left + 'px';
-    tooltip.style.top = (placeAbove ? markerTop - 9 : markerTop + 9) + 'px';
-    tooltip.style.transform = placeAbove
-      ? 'translate(-50%, -100%)'
-      : 'translate(-50%, 0)';
-  };
-
-  chartElement.addEventListener('pointerdown', updateTooltip, { passive: true });
-  chartElement.addEventListener('pointermove', updateTooltip, { passive: true });
-  chartElement.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse') hideTooltip();
-  }, { passive: true });
-  chartElement.addEventListener('pointercancel', hideTooltip, { passive: true });
 }
 function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const metric = insightsTrendMetric;

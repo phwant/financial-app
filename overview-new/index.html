@@ -5666,14 +5666,31 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
           ? month : best;
       }, null)
     : null;
-  document.getElementById('insightsTrendAverage').textContent =
-    average === null ? '—' : formatInsightsTrendValue(average, metric);
-  document.getElementById('insightsTrendAverageCaption').textContent =
-    values.length ? 'Average · ' + values.length + ' completed month' + (values.length === 1 ? '' : 's') : 'No completed months';
-  document.getElementById('insightsTrendHighest').textContent =
-    highestMonth ? formatInsightsTrendValue(getInsightsTrendMetricValue(highestMonth, metric), metric) : '—';
-  document.getElementById('insightsTrendHighestCaption').textContent =
-    highestMonth ? formatInsightsTrendMonth(highestMonth.date, true) : 'No completed months';
+  const averageElement = document.getElementById('insightsTrendAverage');
+  const averageCaption = document.getElementById('insightsTrendAverageCaption');
+  const highestElement = document.getElementById('insightsTrendHighest');
+  const highestCaption = document.getElementById('insightsTrendHighestCaption');
+  const noSavingsRateMonths = metric === 'savingsRate' && values.length === 0;
+
+  averageElement.textContent = average === null
+    ? 'N/A'
+    : formatInsightsTrendValue(average, metric);
+  averageCaption.textContent = average === null
+    ? (noSavingsRateMonths
+        ? 'No income to calculate savings rate'
+        : 'No completed months available')
+    : metric === 'savingsRate'
+      ? 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's') + ' with income'
+      : 'Average · ' + values.length + ' completed month' + (values.length === 1 ? '' : 's');
+
+  highestElement.textContent = highestMonth
+    ? formatInsightsTrendValue(getInsightsTrendMetricValue(highestMonth, metric), metric)
+    : 'N/A';
+  highestCaption.textContent = highestMonth
+    ? formatInsightsTrendMonth(highestMonth.date, true)
+    : (noSavingsRateMonths
+        ? 'No income to calculate savings rate'
+        : 'No completed months available');
   const direction = document.getElementById('insightsTrendDirection');
   const title = document.getElementById('insightsTrendDirectionTitle');
   const caption = document.getElementById('insightsTrendDirectionCaption');
@@ -5682,8 +5699,8 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const trendMonths = completedMonths.slice(-6);
   if (trendMonths.length < 6) {
     title.textContent = 'Not enough data';
-    caption.textContent = 'Six completed months are needed for comparison';
-    valueElement.textContent = '—';
+    caption.textContent = '6 completed months are needed for comparison';
+    valueElement.textContent = 'N/A';
     direction.classList.add('is-neutral');
     return;
   }
@@ -5692,9 +5709,13 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const validPrevious = previous.filter(value => value !== null && Number.isFinite(Number(value)));
   const validLatest = latest.filter(value => value !== null && Number.isFinite(Number(value)));
   if (validPrevious.length !== 3 || validLatest.length !== 3) {
-    title.textContent = 'Not enough data';
-    caption.textContent = 'Not enough monthly values to compare';
-    valueElement.textContent = '—';
+    const isSavingsRateUnavailable = metric === 'savingsRate' &&
+      (validPrevious.length !== 3 || validLatest.length !== 3);
+    title.textContent = isSavingsRateUnavailable ? 'N/A' : 'Not enough data';
+    caption.textContent = isSavingsRateUnavailable
+      ? 'Income is required in all 6 months'
+      : 'Not enough monthly values to compare';
+    valueElement.textContent = 'N/A';
     direction.classList.add('is-neutral');
     return;
   }

@@ -5032,39 +5032,7 @@ function setOverviewLoadingState() {
     },
     dataLabels: { enabled: false },
     legend: { show: false },
-    tooltip: {
-      enabled: true,
-      theme: 'dark',
-      shared: false,
-      intersect: false,
-      followCursor: false,
-      marker: { show: false },
-      custom: ({ series, seriesIndex, dataPointIndex }) => {
-        const month = months[dataPointIndex];
-        const seriesValue = series &&
-          series[seriesIndex] &&
-          series[seriesIndex][dataPointIndex];
-        if (
-          !month ||
-          seriesValue === null ||
-          seriesValue === undefined ||
-          !Number.isFinite(Number(seriesValue))
-        ) return '';
-        const value = Number(seriesValue);
-        const dateLabel = formatInsightsTrendMonth(month.date, true);
-        const valueLabel = formatInsightsTrendValue(value, metric);
-        const recordedAhead = seriesIndex === 1 &&
-          month.date > currentMonth &&
-          hasInsightsTrendMetricEntries(month, metric);
-        return '<div class="insights-trend-tooltip">' +
-          '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
-          '<strong>' + valueLabel + '</strong>' +
-          (recordedAhead
-            ? '<span class="insights-trend-tooltip-status">Recorded ahead</span>'
-            : '') +
-          '</div>';
-      }
-    },
+    tooltip: { enabled: false },
     stroke: {
       show: false,
       width: 0
@@ -5698,7 +5666,39 @@ function renderInsightsTrendChart() {
         }
       }
     },
-    tooltip: { enabled: false },
+    tooltip: {
+      enabled: true,
+      theme: 'dark',
+      shared: false,
+      intersect: false,
+      followCursor: false,
+      marker: { show: false },
+      custom: ({ series, seriesIndex, dataPointIndex }) => {
+        const month = months[dataPointIndex];
+        const seriesValue = series &&
+          series[seriesIndex] &&
+          series[seriesIndex][dataPointIndex];
+        if (
+          !month ||
+          seriesValue === null ||
+          seriesValue === undefined ||
+          !Number.isFinite(Number(seriesValue))
+        ) return '';
+        const value = Number(seriesValue);
+        const dateLabel = formatInsightsTrendMonth(month.date, true);
+        const valueLabel = formatInsightsTrendValue(value, metric);
+        const recordedAhead = seriesIndex === 1 &&
+          month.date > currentMonth &&
+          hasInsightsTrendMetricEntries(month, metric);
+        return '<div class="insights-trend-tooltip">' +
+          '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
+          '<strong>' + valueLabel + '</strong>' +
+          (recordedAhead
+            ? '<span class="insights-trend-tooltip-status">Recorded ahead</span>'
+            : '') +
+          '</div>';
+      }
+    },
     noData: { text: 'No data available', style: { color: 'rgba(255,255,255,.55)' } }
   };
   stateElement.hidden = true;

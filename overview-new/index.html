@@ -5639,6 +5639,20 @@ function renderInsightsTrendChart() {
       size: 4,
       colors: [palette[metric], dimPalette[metric]],
       strokeWidth: 0,
+      showNullDataPoints: false,
+      discrete: futureSeries.reduce((markers, value, dataPointIndex) => {
+        if (value !== null && value !== undefined) {
+          markers.push({
+            seriesIndex: 1,
+            dataPointIndex,
+            fillColor: dimPalette[metric],
+            strokeColor: dimPalette[metric],
+            size: 4,
+            shape: 'circle'
+          });
+        }
+        return markers;
+      }, []),
       hover: { size: 6 }
     },
     dataLabels: { enabled: false },

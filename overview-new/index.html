@@ -6375,7 +6375,7 @@ async function loadInsightsSpendingDrivers() {
     for (let offset = 0; ; offset += pageSize) {
       const result = await supabaseClient.from('financial_entries')
         .select('id, item_identity_id, title, amount, entry_date, financial_type, expense_type, icon')
-        .eq('financial_type', 'Expense').gte('entry_date', startText).lt('entry_date', endText)
+        .gte('entry_date', startText).lt('entry_date', endText)
         .order('entry_date', { ascending: true }).order('id', { ascending: true })
         .range(offset, offset + pageSize - 1);
       if (result.error) throw result.error;
@@ -6400,11 +6400,14 @@ function buildInsightsSpendingDriversData() {
   const grouped = new Map();
   const totals = new Map();
   const getTotal = key => totals.get(key) || 0;
+  const hasCurrentMonthEntries = insightsDriversEntries.some(
+    entry => String(entry.entry_date || '').slice(0, 7) === selectedKey
+  );
   insightsDriversEntries.forEach(entry => {
-    const amount = Number(entry.amount) || 0;
-    if (String(entry.financial_type || '').toLowerCase() !== 'expense' || amount <= 0) return;
     const monthKey = String(entry.entry_date || '').slice(0, 7);
     if (!/^\d{4}-\d{2}$/.test(monthKey)) return;
+    const amount = Number(entry.amount) || 0;
+    if (String(entry.financial_type || '').toLowerCase() !== 'expense' || amount <= 0) return;
     totals.set(monthKey, getTotal(monthKey) + amount);
     const identity = entry.item_identity_id == null ? null : identityById.get(String(entry.item_identity_id));
     const key = identity ? 'identity:' + identity.id : 'unclassified';
@@ -6421,9 +6424,10 @@ function buildInsightsSpendingDriversData() {
     }
   });
   const baselineDivisor = insightsDriversCompare === 'average' ? 3 : 1;
+  const historyAvailable = !comparison.unavailable;
   const baselineTotal = comparison.months.reduce((sum, key) => sum + getTotal(key), 0) / baselineDivisor;
   const currentTotal = getTotal(selectedKey);
-  const available = !comparison.unavailable;
+  const available = historyAvailable && hasCurrentMonthEntries;
   const items = Array.from(grouped.values()).map(item => {
     const current = item.monthly.get(selectedKey) || 0;
     const baseline = comparison.months.reduce((sum, key) => sum + (item.monthly.get(key) || 0), 0) / baselineDivisor;
@@ -6442,7 +6446,8 @@ function buildInsightsSpendingDriversData() {
   }
   return {
     currentTotal, baselineTotal, difference: available ? currentTotal - baselineTotal : null,
-    available, baselineLabel: comparison.label, increased, decreased,
+    available, historyAvailable, hasCurrentMonthEntries,
+    baselineLabel: comparison.label, increased, decreased,
     isCurrentMonth: selectedKey === insightsDriversMonthKey(new Date())
   };
 }
@@ -6539,9 +6544,19 @@ function renderInsightsDriversOverview(state, data = null) {
     stateMessage.hidden = false;
     return;
   }
-  current.textContent = formatInsightsBaht(data.currentTotal);
-  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : 'N/A';
-  if (!data.available) {
+  current.textContent = data.hasCurrentMonthEntries
+    ? formatInsightsBaht(data.currentTotal)
+    : 'N/A';
+  baseline.textContent = data.historyAvailable
+    ? formatInsightsBaht(data.baselineTotal)
+    : 'N/A';
+  if (!data.hasCurrentMonthEntries) {
+    change.textContent = 'N/A';
+    stateMessage.textContent = 'No entries recorded for this month.';
+    stateMessage.hidden = false;
+    return;
+  }
+  if (!data.historyAvailable) {
     change.textContent = 'N/A';
     stateMessage.textContent = insightsDriversCompare === 'previous'
       ? 'Previous month data unavailable.'
@@ -6572,7 +6587,7 @@ function renderInsightsSpendingDrivers(state = 'ready') {
   const data = buildInsightsSpendingDriversData();
   renderInsightsDriversOverview('ready', data);
   groups.replaceChildren();
-  if (!data.available) {
+  if (!data.hasCurrentMonthEntries || !data.historyAvailable) {
     const message = document.createElement('div');
     message.className = 'insights-drivers-unavailable';
     const messageIcon = document.createElement('i');
@@ -6580,8 +6595,9 @@ function renderInsightsSpendingDrivers(state = 'ready') {
     messageIcon.setAttribute('data-lucide', 'calendar-clock');
     const messageText = document.createElement('span');
     messageText.className = 'insights-drivers-unavailable-text';
-    messageText.textContent =
-      'A comparison will be available when the required history exists.';
+    messageText.textContent = !data.hasCurrentMonthEntries
+      ? 'No entries recorded for this month.'
+      : 'A comparison will be available when the required history exists.';
     message.append(messageIcon, messageText);
     groups.appendChild(message);
     lucide.createIcons();

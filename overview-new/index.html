@@ -5675,11 +5675,22 @@ function renderInsightsTrendChart() {
       marker: { show: false },
       custom: ({ series, seriesIndex, dataPointIndex }) => {
         const month = months[dataPointIndex];
-        const seriesValue = series &&
-          series[seriesIndex] &&
+        if (!month || !series || !series.length) return '';
+        const preferredValue = series[seriesIndex] &&
           series[seriesIndex][dataPointIndex];
+        const alternateSeriesIndex = seriesIndex === 1 ? 0 : 1;
+        const alternateValue = series[alternateSeriesIndex] &&
+          series[alternateSeriesIndex][dataPointIndex];
+        const resolvedSeriesIndex =
+          preferredValue !== null &&
+          preferredValue !== undefined &&
+          Number.isFinite(Number(preferredValue))
+            ? seriesIndex
+            : alternateSeriesIndex;
+        const seriesValue = resolvedSeriesIndex === seriesIndex
+          ? preferredValue
+          : alternateValue;
         if (
-          !month ||
           seriesValue === null ||
           seriesValue === undefined ||
           !Number.isFinite(Number(seriesValue))
@@ -5687,7 +5698,7 @@ function renderInsightsTrendChart() {
         const value = Number(seriesValue);
         const dateLabel = formatInsightsTrendMonth(month.date, true);
         const valueLabel = formatInsightsTrendValue(value, metric);
-        const recordedAhead = seriesIndex === 1 &&
+        const recordedAhead = resolvedSeriesIndex === 1 &&
           month.date > currentMonth &&
           hasInsightsTrendMetricEntries(month, metric);
         return '<div class="insights-trend-tooltip">' +

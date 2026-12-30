@@ -5518,9 +5518,7 @@ function renderInsightsTrendChart() {
   const series = months.map(month =>
     getInsightsTrendMetricValue(month, metric)
   );
-  const yAxisBounds = getInsightsTrendYAxisBounds(
-    series.map(point => point.y)
-  );
+  const yAxisBounds = getInsightsTrendYAxisBounds(series);
   const labels = months.map(month => formatInsightsTrendMonth(
     month.date,
     months.length > 1 && months[0].date.getFullYear() !== months[months.length - 1].date.getFullYear()

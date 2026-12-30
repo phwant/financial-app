@@ -3354,6 +3354,47 @@ body.modal-open{
 }
 
 
+/* Insights Spending Drivers */
+.insights-breakdown-shell{min-width:0;padding:8px 0;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 9px 26px rgba(0,0,0,.12)}
+.insights-breakdown-page-nav{margin-bottom:14px;transform:none}
+.insights-breakdown-page{min-height:0;padding:0 12px 8px}
+.insights-breakdown-page .insights-breakdown-card{border:0;background:transparent;box-shadow:none}
+.insights-drivers-card{min-width:0;min-height:470px;padding:4px 5px 10px}
+.insights-drivers-controls{display:flex;flex-direction:column;gap:9px}
+.insights-drivers-control-label{color:rgba(255,255,255,.78);font-size:12px;font-weight:750}
+.insights-drivers-compare{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.13);border-radius:17px;background:rgba(0,0,0,.10)}
+.insights-drivers-compare button{min-height:32px;padding:7px 8px;border:0;border-radius:14px;background:transparent;color:rgba(255,255,255,.58);font-size:10px;font-weight:750;white-space:nowrap}
+.insights-drivers-compare button.active{background:rgba(155,203,67,.22);color:#fff}
+.insights-drivers-summary{display:flex;flex-direction:column;gap:7px;margin-top:17px;padding:13px 14px;border:1px solid rgba(255,255,255,.11);border-radius:17px;background:rgba(255,255,255,.035)}
+.insights-drivers-summary-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.insights-drivers-summary-label{color:rgba(255,255,255,.84);font-size:12px;font-weight:750}
+.insights-drivers-summary-period{color:rgba(255,255,255,.5);font-size:10px;font-weight:650}
+.insights-drivers-change{color:#fff;font-size:24px;line-height:1.2;font-weight:850;font-variant-numeric:tabular-nums}
+.insights-drivers-change.increased{color:#ff8994}.insights-drivers-change.decreased{color:#8edb75}
+.insights-drivers-summary-caption{color:rgba(255,255,255,.52);font-size:10px;line-height:1.4}
+.insights-drivers-baselines{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.10)}
+.insights-drivers-baselines div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.insights-drivers-baselines span{color:rgba(255,255,255,.5);font-size:10px}
+.insights-drivers-baselines strong{color:#fff;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.insights-drivers-groups{display:flex;flex-direction:column;gap:18px;margin-top:19px}
+.insights-drivers-group{display:flex;flex-direction:column;gap:10px;min-width:0}
+.insights-drivers-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.insights-drivers-group-heading strong{color:#fff;font-size:13px;font-weight:800}
+.insights-drivers-group-heading span{font-size:9px;font-weight:750}
+.insights-drivers-group.increased .insights-drivers-group-heading span{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-group-heading span{color:#8edb75}
+.insights-drivers-list{display:flex;flex-direction:column;gap:0}
+.insights-drivers-item{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 1px;border-bottom:1px solid rgba(255,255,255,.09)}
+.insights-drivers-item:last-child{border-bottom:0}
+.insights-drivers-item-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.insights-drivers-item-name{overflow:hidden;color:rgba(255,255,255,.9);font-size:12px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+.insights-drivers-item-type{color:rgba(255,255,255,.48);font-size:9px;font-weight:650}
+.insights-drivers-item-change{flex:0 0 auto;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.insights-drivers-group.increased .insights-drivers-item-change{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-item-change{color:#8edb75}
+.insights-drivers-view-all{align-self:flex-start;padding:4px 0;border:0;background:transparent;color:rgba(190,220,130,.92);font-size:10px;font-weight:750}
+.insights-drivers-empty,.insights-drivers-state{padding:12px 2px;color:rgba(255,255,255,.48);font-size:10px;line-height:1.5}
+.insights-drivers-card.is-loading{opacity:.72}
+@media(max-width:380px){.insights-drivers-card{padding-inline:2px}.insights-drivers-compare button{font-size:9px;padding-inline:5px}.insights-drivers-change{font-size:22px}.insights-drivers-summary{padding:12px}}
+
 /* Insights Monthly Item Comparison */
 .insights-item-section-heading{
   margin-top:30px;
@@ -4122,54 +4163,90 @@ body.modal-open{
         <div class="insights-section-heading">
           <div class="insights-section-heading-copy">
             <h2 id="insightsExpenseBreakdownTitle">Expense Breakdown</h2>
-            <p class="insights-section-description">Fixed and variable spending for the selected month</p>
+            <p class="insights-section-description">Understand your spending mix and what changed</p>
           </div>
         </div>
-        <div class="insights-breakdown-card" id="insightsExpenseBreakdownCard" aria-live="polite">
-          <div class="insights-breakdown-total">
-            <span class="insights-breakdown-total-label">Total Expenses</span>
-            <span class="insights-breakdown-total-value" id="insightsBreakdownTotal">฿0.00</span>
+        <div class="insights-breakdown-shell">
+          <div class="insights-summary-page-nav insights-breakdown-page-nav" role="group" aria-label="Expense Breakdown pages">
+            <button type="button" class="insights-summary-page-tab active" data-breakdown-page="0" aria-pressed="true">Breakdown</button>
+            <button type="button" class="insights-summary-page-tab" data-breakdown-page="1" aria-pressed="false">Spending Drivers</button>
           </div>
-          <div class="insights-breakdown-row">
-            <div class="insights-breakdown-row-top">
-              <div class="insights-breakdown-label-wrap">
-                <span class="insights-breakdown-dot fixed"></span>
-                <span class="insights-breakdown-label">Fixed</span>
+          <div class="insights-summary-swipe insights-breakdown-swipe" id="insightsExpenseBreakdownSwipe">
+            <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="0">
+                      <div class="insights-breakdown-card" id="insightsExpenseBreakdownCard" aria-live="polite">
+                        <div class="insights-breakdown-total">
+                          <span class="insights-breakdown-total-label">Total Expenses</span>
+                          <span class="insights-breakdown-total-value" id="insightsBreakdownTotal">฿0.00</span>
+                        </div>
+                        <div class="insights-breakdown-row">
+                          <div class="insights-breakdown-row-top">
+                            <div class="insights-breakdown-label-wrap">
+                              <span class="insights-breakdown-dot fixed"></span>
+                              <span class="insights-breakdown-label">Fixed</span>
+                            </div>
+                            <span class="insights-breakdown-amount" id="insightsBreakdownFixed">฿0.00</span>
+                          </div>
+                          <div class="insights-breakdown-track"><div class="insights-breakdown-fill fixed" id="insightsBreakdownFixedBar"></div></div>
+                          <div class="insights-breakdown-meta">
+                            <span class="insights-breakdown-share" id="insightsBreakdownFixedShare">0% of expenses</span>
+                            <span class="insights-breakdown-comparison neutral" id="insightsBreakdownFixedMoM">—</span>
+                          </div>
+                        </div>
+                        <div class="insights-breakdown-row">
+                          <div class="insights-breakdown-row-top">
+                            <div class="insights-breakdown-label-wrap">
+                              <span class="insights-breakdown-dot variable"></span>
+                              <span class="insights-breakdown-label">Variable</span>
+                            </div>
+                            <span class="insights-breakdown-amount" id="insightsBreakdownVariable">฿0.00</span>
+                          </div>
+                          <div class="insights-breakdown-track"><div class="insights-breakdown-fill variable" id="insightsBreakdownVariableBar"></div></div>
+                          <div class="insights-breakdown-meta">
+                            <span class="insights-breakdown-share" id="insightsBreakdownVariableShare">0% of expenses</span>
+                            <span class="insights-breakdown-comparison neutral" id="insightsBreakdownVariableMoM">—</span>
+                          </div>
+                        </div>
+                        <div class="insights-breakdown-row">
+                          <div class="insights-breakdown-row-top">
+                            <div class="insights-breakdown-label-wrap">
+                              <span class="insights-breakdown-dot unclassified"></span>
+                              <span class="insights-breakdown-label">Other / Unclassified</span>
+                            </div>
+                            <span class="insights-breakdown-amount" id="insightsBreakdownOther">฿0.00</span>
+                          </div>
+                          <div class="insights-breakdown-track"><div class="insights-breakdown-fill unclassified" id="insightsBreakdownOtherBar"></div></div>
+                          <div class="insights-breakdown-meta">
+                            <span class="insights-breakdown-share" id="insightsBreakdownOtherShare">0% of expenses</span>
+                            <span class="insights-breakdown-comparison neutral" id="insightsBreakdownOtherMoM">—</span>
+                          </div>
+                        </div>
+                      </div>
+            </div>
+            <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="1">
+              <div class="insights-drivers-card" id="insightsSpendingDriversCard" aria-live="polite">
+                <div class="insights-drivers-controls">
+                  <span class="insights-drivers-control-label">Compare with</span>
+                  <div class="insights-drivers-compare" role="group" aria-label="Spending comparison">
+                    <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
+                    <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
+                  </div>
+                </div>
+                <div class="insights-drivers-summary">
+                  <div class="insights-drivers-summary-top">
+                    <span class="insights-drivers-summary-label">Spending change</span>
+                    <span class="insights-drivers-summary-period" id="insightsDriversPeriodLabel">vs Previous Month</span>
+                  </div>
+                  <strong class="insights-drivers-change" id="insightsDriversChange">Loading...</strong>
+                  <span class="insights-drivers-summary-caption" id="insightsDriversSummaryCaption">Comparing recorded expenses</span>
+                  <div class="insights-drivers-baselines">
+                    <div><span>Selected month</span><strong id="insightsDriversCurrentTotal">—</strong></div>
+                    <div><span id="insightsDriversBaselineLabel">Previous month</span><strong id="insightsDriversBaselineTotal">—</strong></div>
+                  </div>
+                </div>
+                <div class="insights-drivers-groups" id="insightsDriversGroups">
+                  <div class="insights-drivers-state">Loading spending drivers...</div>
+                </div>
               </div>
-              <span class="insights-breakdown-amount" id="insightsBreakdownFixed">฿0.00</span>
-            </div>
-            <div class="insights-breakdown-track"><div class="insights-breakdown-fill fixed" id="insightsBreakdownFixedBar"></div></div>
-            <div class="insights-breakdown-meta">
-              <span class="insights-breakdown-share" id="insightsBreakdownFixedShare">0% of expenses</span>
-              <span class="insights-breakdown-comparison neutral" id="insightsBreakdownFixedMoM">—</span>
-            </div>
-          </div>
-          <div class="insights-breakdown-row">
-            <div class="insights-breakdown-row-top">
-              <div class="insights-breakdown-label-wrap">
-                <span class="insights-breakdown-dot variable"></span>
-                <span class="insights-breakdown-label">Variable</span>
-              </div>
-              <span class="insights-breakdown-amount" id="insightsBreakdownVariable">฿0.00</span>
-            </div>
-            <div class="insights-breakdown-track"><div class="insights-breakdown-fill variable" id="insightsBreakdownVariableBar"></div></div>
-            <div class="insights-breakdown-meta">
-              <span class="insights-breakdown-share" id="insightsBreakdownVariableShare">0% of expenses</span>
-              <span class="insights-breakdown-comparison neutral" id="insightsBreakdownVariableMoM">—</span>
-            </div>
-          </div>
-          <div class="insights-breakdown-row">
-            <div class="insights-breakdown-row-top">
-              <div class="insights-breakdown-label-wrap">
-                <span class="insights-breakdown-dot unclassified"></span>
-                <span class="insights-breakdown-label">Other / Unclassified</span>
-              </div>
-              <span class="insights-breakdown-amount" id="insightsBreakdownOther">฿0.00</span>
-            </div>
-            <div class="insights-breakdown-track"><div class="insights-breakdown-fill unclassified" id="insightsBreakdownOtherBar"></div></div>
-            <div class="insights-breakdown-meta">
-              <span class="insights-breakdown-share" id="insightsBreakdownOtherShare">0% of expenses</span>
-              <span class="insights-breakdown-comparison neutral" id="insightsBreakdownOtherMoM">—</span>
             </div>
           </div>
         </div>
@@ -5120,6 +5197,7 @@ async function fetchOverviewData() {
     renderEntriesSummary(currentEntries, previousEntries);
     renderInsightsMonthlySummary();
     renderInsightsExpenseBreakdown();
+    loadInsightsSpendingDrivers();
     loadInsightsFinancialTrend();
     renderHighlights(currentEntries, previousEntries);
     renderEntries(currentEntries);
@@ -5132,6 +5210,7 @@ async function fetchOverviewData() {
     renderHighlightsState('error');
     renderInsightsMonthlySummary('error');
     renderInsightsExpenseBreakdown('error');
+    renderInsightsSpendingDrivers('error');
     const trendState = document.getElementById('insightsTrendChartState');
     if (trendState && !insightsTrendMonths.length) {
       trendState.hidden = false;
@@ -6149,6 +6228,269 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
   if (window.lucide) lucide.createIcons();
 }
 
+
+
+let insightsDriversCompare = 'previous';
+let insightsDriversEntries = [];
+let insightsDriversRequestId = 0;
+let insightsDriversExpanded = { increased: false, decreased: false };
+let insightsBreakdownPageIndex = 0;
+
+function setInsightsBreakdownPage(page, smooth = true) {
+  const swipe = document.getElementById('insightsExpenseBreakdownSwipe');
+  const tabs = document.querySelectorAll('[data-breakdown-page].insights-summary-page-tab');
+  if (!swipe || !tabs.length) return;
+  insightsBreakdownPageIndex = Math.max(0, Math.min(1, Number(page) || 0));
+  swipe.scrollTo({ left: insightsBreakdownPageIndex * swipe.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  tabs.forEach(tab => {
+    const active = Number(tab.dataset.breakdownPage) === insightsBreakdownPageIndex;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function initializeInsightsExpenseBreakdownPages() {
+  const swipe = document.getElementById('insightsExpenseBreakdownSwipe');
+  const tabs = document.querySelectorAll('[data-breakdown-page].insights-summary-page-tab');
+  if (!swipe) return;
+  let frame = 0;
+  swipe.addEventListener('scroll', () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      insightsBreakdownPageIndex = Math.max(0, Math.min(1, Math.round(swipe.scrollLeft / Math.max(1, swipe.clientWidth))));
+      tabs.forEach(tab => {
+        const active = Number(tab.dataset.breakdownPage) === insightsBreakdownPageIndex;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  }, { passive: true });
+  tabs.forEach(tab => tab.addEventListener('click', () => setInsightsBreakdownPage(Number(tab.dataset.breakdownPage))));
+  document.querySelectorAll('[data-drivers-compare]').forEach(button => {
+    button.addEventListener('click', () => {
+      const next = button.dataset.driversCompare;
+      if (!['previous', 'average'].includes(next) || next === insightsDriversCompare) return;
+      insightsDriversCompare = next;
+      insightsDriversExpanded = { increased: false, decreased: false };
+      document.querySelectorAll('[data-drivers-compare]').forEach(option => {
+        const active = option.dataset.driversCompare === next;
+        option.classList.toggle('active', active);
+        option.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      renderInsightsSpendingDrivers();
+    });
+  });
+}
+
+function insightsDriversMonthKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+
+function getInsightsDriversComparisonMonths(month) {
+  if (insightsDriversCompare === 'previous') {
+    const previous = new Date(month.getFullYear(), month.getMonth() - 1, 1);
+    return { months: [insightsDriversMonthKey(previous)], label: 'Previous month', unavailable: insightsDriversMonthKey(previous) < '2025-01' };
+  }
+  if (month < new Date(2025, 3, 1)) {
+    return { months: [], label: '3-month average', unavailable: true };
+  }
+  return {
+    months: [1, 2, 3].map(offset => insightsDriversMonthKey(new Date(month.getFullYear(), month.getMonth() - offset, 1))),
+    label: '3-month average',
+    unavailable: false
+  };
+}
+
+async function loadInsightsSpendingDrivers() {
+  const requestId = ++insightsDriversRequestId;
+  const month = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const selectedKey = insightsDriversMonthKey(month);
+  const requestedStart = new Date(month.getFullYear(), month.getMonth() - 3, 1);
+  const earliest = new Date(2025, 0, 1);
+  const start = requestedStart < earliest ? earliest : requestedStart;
+  const startText = insightsDriversMonthKey(start) + '-01';
+  const endText = insightsDriversMonthKey(new Date(month.getFullYear(), month.getMonth() + 1, 1)) + '-01';
+  renderInsightsSpendingDrivers('loading');
+  try {
+    await loadEntryItemSources();
+    const entries = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const result = await supabaseClient.from('financial_entries')
+        .select('id, item_identity_id, title, amount, entry_date, financial_type, expense_type, icon')
+        .eq('financial_type', 'Expense').gte('entry_date', startText).lt('entry_date', endText)
+        .order('entry_date', { ascending: true }).order('id', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (result.error) throw result.error;
+      entries.push(...(result.data || []));
+      if (!result.data || result.data.length < pageSize) break;
+    }
+    if (requestId !== insightsDriversRequestId || selectedKey !== insightsDriversMonthKey(selected)) return;
+    insightsDriversEntries = entries;
+    renderInsightsSpendingDrivers();
+  } catch (error) {
+    if (requestId !== insightsDriversRequestId) return;
+    console.error('Insights spending drivers error:', error);
+    renderInsightsSpendingDrivers('error');
+  }
+}
+
+function buildInsightsSpendingDriversData() {
+  const month = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const selectedKey = insightsDriversMonthKey(month);
+  const comparison = getInsightsDriversComparisonMonths(month);
+  const identityById = new Map(entryItemIdentityRecords.map(identity => [String(identity.id), identity]));
+  const grouped = new Map();
+  const totals = new Map();
+  const getTotal = key => totals.get(key) || 0;
+  insightsDriversEntries.forEach(entry => {
+    const amount = Number(entry.amount) || 0;
+    if (String(entry.financial_type || '').toLowerCase() !== 'expense' || amount <= 0) return;
+    const monthKey = String(entry.entry_date || '').slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(monthKey)) return;
+    totals.set(monthKey, getTotal(monthKey) + amount);
+    const identity = entry.item_identity_id == null ? null : identityById.get(String(entry.item_identity_id));
+    const key = identity ? 'identity:' + identity.id : 'unclassified';
+    if (!grouped.has(key)) grouped.set(key, {
+      name: identity ? (identity.current_name || entry.title || 'Unnamed item') : 'Unclassified / Other',
+      expenseType: '', latestMonth: '', monthly: new Map()
+    });
+    const item = grouped.get(key);
+    item.monthly.set(monthKey, (item.monthly.get(monthKey) || 0) + amount);
+    if (monthKey >= item.latestMonth) {
+      item.latestMonth = monthKey;
+      const type = identity ? getIdentityExpenseTypeForMonth(identity, entry.entry_date) : String(entry.expense_type || '').toUpperCase();
+      item.expenseType = type === 'FIXED' ? 'Fixed' : type === 'VARIABLE' ? 'Variable' : 'Other / Unclassified';
+    }
+  });
+  const baselineDivisor = insightsDriversCompare === 'average' ? 3 : 1;
+  const baselineTotal = comparison.months.reduce((sum, key) => sum + getTotal(key), 0) / baselineDivisor;
+  const currentTotal = getTotal(selectedKey);
+  const available = !comparison.unavailable;
+  const items = Array.from(grouped.values()).map(item => {
+    const current = item.monthly.get(selectedKey) || 0;
+    const baseline = comparison.months.reduce((sum, key) => sum + (item.monthly.get(key) || 0), 0) / baselineDivisor;
+    return { ...item, difference: available ? current - baseline : null };
+  });
+  const increased = items.filter(item => item.difference > 0.004).sort((a,b) => b.difference-a.difference || a.name.localeCompare(b.name,'th'));
+  const decreased = items.filter(item => item.difference < -0.004).sort((a,b) => Math.abs(b.difference)-Math.abs(a.difference) || a.name.localeCompare(b.name,'th'));
+  return {
+    currentTotal, baselineTotal, difference: available ? currentTotal - baselineTotal : null,
+    available, baselineLabel: comparison.label, increased, decreased,
+    isCurrentMonth: selectedKey === insightsDriversMonthKey(new Date())
+  };
+}
+
+function renderInsightsDriversGroup(container, title, type, items) {
+  const group = document.createElement('section');
+  group.className = 'insights-drivers-group ' + type;
+  const heading = document.createElement('div');
+  heading.className = 'insights-drivers-group-heading';
+  const label = document.createElement('strong');
+  label.textContent = title;
+  const hint = document.createElement('span');
+  hint.textContent = type === 'increased' ? 'MORE SPENDING' : 'LESS SPENDING';
+  heading.append(label, hint);
+  group.appendChild(heading);
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'insights-drivers-empty';
+    empty.textContent = type === 'increased' ? 'No items increased compared with the selected baseline.' : 'No items decreased compared with the selected baseline.';
+    group.appendChild(empty);
+    container.appendChild(group);
+    return;
+  }
+  const expanded = insightsDriversExpanded[type];
+  const list = document.createElement('div');
+  list.className = 'insights-drivers-list';
+  (expanded ? items : items.slice(0, 5)).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'insights-drivers-item';
+    const copy = document.createElement('div');
+    copy.className = 'insights-drivers-item-copy';
+    const name = document.createElement('span');
+    name.className = 'insights-drivers-item-name';
+    name.textContent = item.name;
+    const itemType = document.createElement('span');
+    itemType.className = 'insights-drivers-item-type';
+    itemType.textContent = item.expenseType || 'Other / Unclassified';
+    copy.append(name, itemType);
+    const value = document.createElement('strong');
+    value.className = 'insights-drivers-item-change';
+    value.textContent = formatInsightsBaht(item.difference, true);
+    row.append(copy, value);
+    list.appendChild(row);
+  });
+  group.appendChild(list);
+  if (items.length > 5) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'insights-drivers-view-all';
+    button.textContent = expanded ? 'Show less' : 'View all ' + items.length + ' items';
+    button.addEventListener('click', () => {
+      insightsDriversExpanded[type] = !insightsDriversExpanded[type];
+      renderInsightsSpendingDrivers();
+    });
+    group.appendChild(button);
+  }
+  container.appendChild(group);
+}
+
+function renderInsightsSpendingDrivers(state = 'ready') {
+  const card = document.getElementById('insightsSpendingDriversCard');
+  if (!card) return;
+  const change = document.getElementById('insightsDriversChange');
+  const caption = document.getElementById('insightsDriversSummaryCaption');
+  const current = document.getElementById('insightsDriversCurrentTotal');
+  const baseline = document.getElementById('insightsDriversBaselineTotal');
+  const baselineLabel = document.getElementById('insightsDriversBaselineLabel');
+  const periodLabel = document.getElementById('insightsDriversPeriodLabel');
+  const groups = document.getElementById('insightsDriversGroups');
+  card.classList.toggle('is-loading', state === 'loading');
+  periodLabel.textContent = insightsDriversCompare === 'previous' ? 'vs Previous Month' : 'vs 3-Month Average';
+  baselineLabel.textContent = insightsDriversCompare === 'previous' ? 'Previous month' : '3-month average';
+  if (state !== 'ready') {
+    change.textContent = state === 'loading' ? 'Loading...' : 'Unable to load';
+    change.className = 'insights-drivers-change';
+    caption.textContent = state === 'loading' ? 'Loading recorded expenses...' : 'Unable to load spending drivers. Please try again.';
+    current.textContent = baseline.textContent = '—';
+    groups.replaceChildren();
+    const stateText = document.createElement('div');
+    stateText.className = 'insights-drivers-state';
+    stateText.textContent = state === 'loading' ? 'Loading spending drivers...' : 'Spending drivers could not be loaded.';
+    groups.appendChild(stateText);
+    return;
+  }
+  const data = buildInsightsSpendingDriversData();
+  current.textContent = formatInsightsBaht(data.currentTotal);
+  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : '—';
+  change.className = 'insights-drivers-change';
+  if (!data.available) {
+    change.textContent = '—';
+    caption.textContent = insightsDriversCompare === 'previous'
+      ? 'No Previous Month Data · January 2025 is the first supported month.'
+      : 'Not enough history · Three full supported months are required.';
+    groups.replaceChildren();
+    const message = document.createElement('div');
+    message.className = 'insights-drivers-state';
+    message.textContent = 'A comparison will be available when the required history exists.';
+    groups.appendChild(message);
+    return;
+  }
+  const percent = data.baselineTotal > 0 ? data.difference / data.baselineTotal * 100 : null;
+  change.textContent = formatInsightsBaht(data.difference, true) + ' (' + (percent === null ? '—' : (percent > 0 ? '+' : '') + percent.toFixed(1) + '%') + ')';
+  if (data.difference > 0.004) change.classList.add('increased');
+  else if (data.difference < -0.004) change.classList.add('decreased');
+  caption.textContent = data.isCurrentMonth
+    ? 'Current month · Recorded so far'
+    : data.baselineTotal === 0 && data.currentTotal > 0
+      ? 'No spending in the comparison period; percentage change is unavailable.'
+      : 'Compared with ' + (insightsDriversCompare === 'previous' ? 'the previous month.' : 'the average of the three preceding full months.');
+  groups.replaceChildren();
+  renderInsightsDriversGroup(groups, 'Increased expenses', 'increased', data.increased);
+  renderInsightsDriversGroup(groups, 'Decreased expenses', 'decreased', data.decreased);
+}
 
 let insightsItemPeriod = { start: null, end: null, preset: 3 };
 let insightsItemType = 'Expense';
@@ -10716,6 +11058,7 @@ function showPage(page) {
   entriesNav.setAttribute('aria-current', isEntries ? 'page' : 'false');
   insightsNav.setAttribute('aria-current', isInsights ? 'page' : 'false');
   if (isInsights) {
+    setInsightsBreakdownPage(0, false);
     requestAnimationFrame(() => renderInsightsTrendPage());
   }
   window.scrollTo(0, 0);
@@ -10735,6 +11078,7 @@ function showPage(page) {
   lucide.createIcons();
   initializeInsightsItemComparison();
   initializeInsightsFinancialTrend();
+  initializeInsightsExpenseBreakdownPages();
   renderPeriod();
   fetchOverviewData();
   renderGreeting();

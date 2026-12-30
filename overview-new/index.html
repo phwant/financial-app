@@ -6294,15 +6294,9 @@ let insightsBreakdownPageIndex = 0;
 
 function setInsightsBreakdownPage(page, smooth = true) {
   const swipe = document.getElementById('insightsExpenseBreakdownSwipe');
-  const tabs = document.querySelectorAll('[data-breakdown-page].insights-summary-page-tab');
-  if (!swipe || !tabs.length) return;
+  if (!swipe) return;
   insightsBreakdownPageIndex = Math.max(0, Math.min(1, Number(page) || 0));
   swipe.scrollTo({ left: insightsBreakdownPageIndex * swipe.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
-  tabs.forEach(tab => {
-    const active = Number(tab.dataset.breakdownPage) === insightsBreakdownPageIndex;
-    tab.classList.toggle('active', active);
-    tab.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
 }
 
 function initializeInsightsExpenseBreakdownPages() {

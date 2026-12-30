@@ -3376,6 +3376,17 @@ body.modal-open{
 .insights-drivers-overview-baselines div{display:flex;flex-direction:column;gap:5px;min-width:0}
 .insights-drivers-overview-baselines span{font-size:10px;color:rgba(255,255,255,.52);font-weight:650}
 .insights-drivers-overview-baselines strong{font-size:14px;color:rgba(255,255,255,.9);font-weight:800;font-variant-numeric:tabular-nums}
+.insights-drivers-overview-summary{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.insights-drivers-overview-description{margin:7px 0 0;color:rgba(255,255,255,.54);font-size:10px;line-height:1.45;font-weight:600}
+.insights-drivers-overview-divider{height:1px;margin-top:13px;background:rgba(255,255,255,.1)}
+.insights-drivers-overview-baselines{margin-top:13px}
+.insights-breakdown-page .insights-breakdown-card{background:rgba(255,255,255,.035)}
+.insights-breakdown-page .insights-drivers-overview{background:rgba(255,255,255,.035)}
+.insights-breakdown-page[data-breakdown-page-panel="0"] .insights-breakdown-swipe-hint{margin-top:13px}
+.insights-drivers-controls .insights-drivers-control-label{font-size:13px}
+.insights-drivers-controls .insights-drivers-compare button{min-height:36px}
+.insights-drivers-card>.insights-breakdown-swipe-hint{margin:26px 3px 2px}
+
 
 .insights-drivers-overview{margin-top:16px;padding:14px;border:1px solid rgba(255,255,255,.11);border-radius:18px;background:rgba(255,255,255,.035)}
 .insights-drivers-overview-heading{margin-bottom:10px;color:rgba(255,255,255,.9);font-size:13px;font-weight:800}
@@ -4251,17 +4262,14 @@ body.modal-open{
                       </div>
               <section class="insights-drivers-overview" aria-label="Spending Drivers overview">
                 <div class="insights-drivers-overview-heading">Spending Drivers Overview</div>
-                <div class="insights-drivers-control-label">Compare with</div>
-                <div class="insights-drivers-compare" role="group" aria-label="Spending comparison">
-                  <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
-                  <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
-                </div>
                 <div class="insights-drivers-overview-summary">
                   <div class="insights-drivers-overview-summary-heading">
                     <span>Spending change</span>
                     <span class="insights-drivers-overview-caption" id="insightsDriversOverviewCaption">vs Previous Month</span>
                   </div>
                   <strong class="insights-drivers-overview-value" id="insightsDriversOverviewChange">Loading...</strong>
+                  <p class="insights-drivers-overview-description" id="insightsDriversOverviewDescription">Compared with the previous month.</p>
+                  <div class="insights-drivers-overview-divider"></div>
                   <div class="insights-drivers-overview-baselines">
                     <div><span>Selected month</span><strong id="insightsDriversOverviewCurrent">—</strong></div>
                     <div><span id="insightsDriversOverviewBaselineLabel">Previous month</span><strong id="insightsDriversOverviewBaseline">—</strong></div>
@@ -4283,8 +4291,8 @@ body.modal-open{
                 <div class="insights-drivers-groups" id="insightsDriversGroups">
                   <div class="insights-drivers-state">Loading spending drivers...</div>
                 </div>
+                <p class="insights-breakdown-swipe-hint">Swipe right to return to Breakdown</p>
               </div>
-              <p class="insights-breakdown-swipe-hint">Swipe right to return to Breakdown</p>
             </div>
           </div>
         </div>
@@ -6493,6 +6501,12 @@ function renderInsightsDriversOverview(state, data = null) {
   const stateMessage = document.getElementById('insightsDriversOverviewState');
   if (!change || !caption || !current || !baseline || !baselineLabel || !stateMessage) return;
   caption.textContent = insightsDriversCompare === 'previous' ? 'vs Previous Month' : 'vs 3-Month Average';
+  const description = document.getElementById('insightsDriversOverviewDescription');
+  if (description) {
+    description.textContent = insightsDriversCompare === 'previous'
+      ? 'Compared with the previous month.'
+      : 'Compared with the average of the three preceding full months.';
+  }
   baselineLabel.textContent = insightsDriversCompare === 'previous' ? 'Previous month' : '3-month average';
   change.className = 'insights-drivers-overview-value';
   stateMessage.hidden = true;

@@ -3434,6 +3434,12 @@ body.modal-open{
 .insights-drivers-group.increased .insights-drivers-item-change{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-item-change{color:#8edb75}
 .insights-drivers-view-all{align-self:flex-start;padding:4px 0;border:0;background:transparent;color:rgba(190,220,130,.92);font-size:10px;font-weight:750}
 .insights-drivers-empty,.insights-drivers-state{padding:12px 2px;color:rgba(255,255,255,.48);font-size:10px;line-height:1.5}
+.insights-drivers-empty,.insights-drivers-unavailable{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:19px 12px;text-align:center}
+.insights-drivers-empty-icon,.insights-drivers-unavailable-icon{display:block;width:35px;height:35px;flex:0 0 35px;stroke-width:1.9}
+.insights-drivers-empty.increased .insights-drivers-empty-icon{color:#8edb75}
+.insights-drivers-empty.decreased .insights-drivers-empty-icon{color:#ff8994}
+.insights-drivers-unavailable-icon{color:#bddc82}
+.insights-drivers-empty-text,.insights-drivers-unavailable-text{max-width:100%;color:rgba(255,255,255,.62);font-size:11px;line-height:1.5;font-weight:550}
 .insights-drivers-card.is-loading{opacity:.72}
 @media(max-width:380px){.insights-drivers-card{padding-inline:2px}.insights-drivers-compare button{font-size:9px;padding-inline:5px}.insights-drivers-change{font-size:22px}.insights-drivers-summary{padding:12px}}
 
@@ -6457,9 +6463,21 @@ function renderInsightsDriversGroup(container, title, type, items) {
   group.appendChild(heading);
   if (!items.length) {
     const empty = document.createElement('div');
-    empty.className = 'insights-drivers-empty';
-    empty.textContent = type === 'increased' ? 'No items increased compared with the selected baseline.' : 'No items decreased compared with the selected baseline.';
+    empty.className = 'insights-drivers-empty ' + type;
+    const emptyIcon = document.createElement('i');
+    emptyIcon.className = 'insights-drivers-empty-icon';
+    emptyIcon.setAttribute(
+      'data-lucide',
+      type === 'increased' ? 'trending-down' : 'trending-up'
+    );
+    const emptyText = document.createElement('span');
+    emptyText.className = 'insights-drivers-empty-text';
+    emptyText.textContent = type === 'increased'
+      ? 'No items increased compared with the selected baseline.'
+      : 'No items decreased compared with the selected baseline.';
+    empty.append(emptyIcon, emptyText);
     group.appendChild(empty);
+    lucide.createIcons();
     container.appendChild(group);
     return;
   }
@@ -6559,9 +6577,17 @@ function renderInsightsSpendingDrivers(state = 'ready') {
   groups.replaceChildren();
   if (!data.available) {
     const message = document.createElement('div');
-    message.className = 'insights-drivers-state';
-    message.textContent = 'A comparison will be available when the required history exists.';
+    message.className = 'insights-drivers-unavailable';
+    const messageIcon = document.createElement('i');
+    messageIcon.className = 'insights-drivers-unavailable-icon';
+    messageIcon.setAttribute('data-lucide', 'calendar-clock');
+    const messageText = document.createElement('span');
+    messageText.className = 'insights-drivers-unavailable-text';
+    messageText.textContent =
+      'A comparison will be available when the required history exists.';
+    message.append(messageIcon, messageText);
     groups.appendChild(message);
+    lucide.createIcons();
     return;
   }
   renderInsightsDriversGroup(groups, 'Increased expenses', 'increased', data.increased);

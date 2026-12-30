@@ -5669,27 +5669,20 @@ function renderInsightsTrendChart() {
     tooltip: {
       enabled: true,
       theme: 'dark',
-      shared: false,
+      shared: true,
       intersect: false,
       followCursor: false,
       marker: { show: false },
-      custom: ({ series, seriesIndex, dataPointIndex }) => {
+      custom: ({ series, dataPointIndex }) => {
         const month = months[dataPointIndex];
         if (!month || !series || !series.length) return '';
-        const preferredValue = series[seriesIndex] &&
-          series[seriesIndex][dataPointIndex];
-        const alternateSeriesIndex = seriesIndex === 1 ? 0 : 1;
-        const alternateValue = series[alternateSeriesIndex] &&
-          series[alternateSeriesIndex][dataPointIndex];
-        const resolvedSeriesIndex =
-          preferredValue !== null &&
-          preferredValue !== undefined &&
-          Number.isFinite(Number(preferredValue))
-            ? seriesIndex
-            : alternateSeriesIndex;
-        const seriesValue = resolvedSeriesIndex === seriesIndex
-          ? preferredValue
-          : alternateValue;
+        const actualValue = series[0] && series[0][dataPointIndex];
+        const futureValue = series[1] && series[1][dataPointIndex];
+        const hasActualValue = actualValue !== null &&
+          actualValue !== undefined &&
+          Number.isFinite(Number(actualValue));
+        const resolvedSeriesIndex = hasActualValue ? 0 : 1;
+        const seriesValue = hasActualValue ? actualValue : futureValue;
         if (
           seriesValue === null ||
           seriesValue === undefined ||

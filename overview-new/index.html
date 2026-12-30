@@ -5568,6 +5568,9 @@ function renderInsightsTrendChart() {
       ? getInsightsTrendMetricValue(month, metric)
       : null
   );
+  // Reserve one empty category after the final month so its marker is not clipped at the plot edge.
+  actualSeries.push(null);
+  futureSeries.push(null);
   const yAxisBounds = getInsightsTrendYAxisBounds([
     ...actualSeries,
     ...futureSeries
@@ -5579,6 +5582,7 @@ function renderInsightsTrendChart() {
   const chartLabels = labels.map((label, index) =>
     insightsTrendPeriod === 12 && index % 2 === 1 ? '' : label
   );
+  chartLabels.push('');
   const subtitle = isMonthToDate
     ? 'Month to date · ' + labels[0] + ' – ' + labels[labels.length - 1]
     : labels[0] + ' – ' + labels[labels.length - 1];
@@ -5634,7 +5638,7 @@ function renderInsightsTrendChart() {
       hover: { size: 6 }
     },
     dataLabels: { enabled: false },
-    grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 18, top: 2, bottom: 2 } },
+    grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 8, top: 2, bottom: 2 } },
     xaxis: {
       type: 'category',
       categories: chartLabels,

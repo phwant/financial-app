@@ -6375,6 +6375,15 @@ function buildInsightsSpendingDriversData() {
   });
   const increased = items.filter(item => item.difference > 0.004).sort((a,b) => b.difference-a.difference || a.name.localeCompare(b.name,'th'));
   const decreased = items.filter(item => item.difference < -0.004).sort((a,b) => Math.abs(b.difference)-Math.abs(a.difference) || a.name.localeCompare(b.name,'th'));
+  const itemDifferenceTotal = available
+    ? items.reduce((sum, item) => sum + item.difference, 0)
+    : null;
+  if (available && Math.abs(itemDifferenceTotal - (currentTotal - baselineTotal)) > 0.01) {
+    console.error('Insights spending drivers reconciliation mismatch:', {
+      itemDifferenceTotal,
+      totalExpenseDifference: currentTotal - baselineTotal
+    });
+  }
   return {
     currentTotal, baselineTotal, difference: available ? currentTotal - baselineTotal : null,
     available, baselineLabel: comparison.label, increased, decreased,

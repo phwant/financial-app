@@ -4293,6 +4293,10 @@ body.modal-open{
               <div class="insights-drivers-card" id="insightsSpendingDriversCard" aria-live="polite">
                 <div class="insights-drivers-controls">
                   <div class="insights-drivers-control-label">Compare with</div>
+                  <div class="insights-drivers-compare" role="group" aria-label="Spending comparison">
+                    <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
+                    <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
+                  </div>
                 </div>
                 <div class="insights-drivers-groups" id="insightsDriversGroups">
                   <div class="insights-drivers-state">Loading spending drivers...</div>

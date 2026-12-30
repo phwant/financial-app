@@ -5523,6 +5523,9 @@ function renderInsightsTrendChart() {
     month.date,
     months.length > 1 && months[0].date.getFullYear() !== months[months.length - 1].date.getFullYear()
   ));
+  const chartLabels = labels.map((label, index) =>
+    insightsTrendPeriod === 12 && index % 2 === 1 ? '' : label
+  );
   const subtitle = isMonthToDate
     ? 'Month to date · ' + labels[0] + ' – ' + labels[labels.length - 1]
     : labels[0] + ' – ' + labels[labels.length - 1];
@@ -5575,8 +5578,11 @@ function renderInsightsTrendChart() {
     grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 8, top: 2, bottom: 2 } },
     xaxis: {
       type: 'category',
-      categories: labels,
+      categories: chartLabels,
       labels: {
+        rotate: 0,
+        rotateAlways: false,
+        hideOverlappingLabels: false,
         style: { colors: 'rgba(255,255,255,.48)', fontSize: '9px', fontFamily: 'Inter' }
       },
       axisBorder: { show: false },

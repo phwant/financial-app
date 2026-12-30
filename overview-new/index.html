@@ -3434,6 +3434,9 @@ body.modal-open{
 .insights-drivers-group.increased .insights-drivers-item-change{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-item-change{color:#8edb75}
 .insights-drivers-view-all{align-self:flex-start;padding:4px 0;border:0;background:transparent;color:rgba(190,220,130,.92);font-size:10px;font-weight:750}
 .insights-drivers-empty,.insights-drivers-state{padding:12px 2px;color:rgba(255,255,255,.48);font-size:10px;line-height:1.5}
+.insights-drivers-empty,.insights-drivers-unavailable{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:19px 12px;text-align:center}
+.insights-drivers-empty-icon,.insights-drivers-unavailable-icon{display:block;width:35px;height:35px;flex:0 0 35px;stroke-width:1.9;color:#fff;opacity:.78}
+.insights-drivers-empty-text,.insights-drivers-unavailable-text{max-width:none;color:rgba(255,255,255,.62);font-size:clamp(8px,2.5vw,10px);line-height:1.5;font-weight:550;white-space:nowrap}
 .insights-drivers-card.is-loading{opacity:.72}
 @media(max-width:380px){.insights-drivers-card{padding-inline:2px}.insights-drivers-compare button{font-size:9px;padding-inline:5px}.insights-drivers-change{font-size:22px}.insights-drivers-summary{padding:12px}}
 
@@ -4298,8 +4301,8 @@ body.modal-open{
                 <div class="insights-drivers-groups" id="insightsDriversGroups">
                   <div class="insights-drivers-state">Loading spending drivers...</div>
                 </div>
-                <p class="insights-breakdown-swipe-hint">Swipe right to return to Breakdown</p>
               </div>
+              <p class="insights-breakdown-swipe-hint">Swipe right to return to Breakdown</p>
             </div>
           </div>
         </div>
@@ -6457,10 +6460,22 @@ function renderInsightsDriversGroup(container, title, type, items) {
   group.appendChild(heading);
   if (!items.length) {
     const empty = document.createElement('div');
-    empty.className = 'insights-drivers-empty';
-    empty.textContent = type === 'increased' ? 'No items increased compared with the selected baseline.' : 'No items decreased compared with the selected baseline.';
+    empty.className = 'insights-drivers-empty ' + type;
+    const emptyIcon = document.createElement('i');
+    emptyIcon.className = 'insights-drivers-empty-icon';
+    emptyIcon.setAttribute(
+      'data-lucide',
+      type === 'increased' ? 'trending-down' : 'trending-up'
+    );
+    const emptyText = document.createElement('span');
+    emptyText.className = 'insights-drivers-empty-text';
+    emptyText.textContent = type === 'increased'
+      ? 'No items increased compared with the selected baseline.'
+      : 'No items decreased compared with the selected baseline.';
+    empty.append(emptyIcon, emptyText);
     group.appendChild(empty);
     container.appendChild(group);
+    if (window.lucide) lucide.createIcons();
     return;
   }
   const expanded = insightsDriversExpanded[type];
@@ -6519,23 +6534,23 @@ function renderInsightsDriversOverview(state, data = null) {
   stateMessage.hidden = true;
   if (state !== 'ready') {
     change.textContent = state === 'loading' ? 'Loading...' : 'Unavailable';
-    current.textContent = baseline.textContent = '—';
+    current.textContent = baseline.textContent = 'N/A';
     stateMessage.textContent = state === 'loading' ? 'Updating recorded expenses...' : 'Spending overview could not be loaded.';
     stateMessage.hidden = false;
     return;
   }
   current.textContent = formatInsightsBaht(data.currentTotal);
-  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : '—';
+  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : 'N/A';
   if (!data.available) {
-    change.textContent = '—';
+    change.textContent = 'N/A';
     stateMessage.textContent = insightsDriversCompare === 'previous'
-      ? 'No previous-month comparison is available for this month.'
-      : 'Three full preceding months are required for this comparison.';
+      ? 'Previous month data unavailable.'
+      : 'Requires 3 full prior months.';
     stateMessage.hidden = false;
     return;
   }
   const percent = data.baselineTotal > 0 ? data.difference / data.baselineTotal * 100 : null;
-  change.textContent = formatInsightsBaht(data.difference, true) + ' (' + (percent === null ? '—' : (percent > 0 ? '+' : '') + percent.toFixed(1) + '%') + ')';
+  change.textContent = formatInsightsBaht(data.difference, true) + ' (' + (percent === null ? 'N/A' : (percent > 0 ? '+' : '') + percent.toFixed(1) + '%') + ')';
   if (data.difference > 0.004) change.classList.add('increased');
   else if (data.difference < -0.004) change.classList.add('decreased');
 }
@@ -6559,9 +6574,17 @@ function renderInsightsSpendingDrivers(state = 'ready') {
   groups.replaceChildren();
   if (!data.available) {
     const message = document.createElement('div');
-    message.className = 'insights-drivers-state';
-    message.textContent = 'A comparison will be available when the required history exists.';
+    message.className = 'insights-drivers-unavailable';
+    const messageIcon = document.createElement('i');
+    messageIcon.className = 'insights-drivers-unavailable-icon';
+    messageIcon.setAttribute('data-lucide', 'calendar-clock');
+    const messageText = document.createElement('span');
+    messageText.className = 'insights-drivers-unavailable-text';
+    messageText.textContent =
+      'A comparison will be available when the required history exists.';
+    message.append(messageIcon, messageText);
     groups.appendChild(message);
+    lucide.createIcons();
     return;
   }
   renderInsightsDriversGroup(groups, 'Increased expenses', 'increased', data.increased);

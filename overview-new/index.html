@@ -3355,11 +3355,26 @@ body.modal-open{
 
 
 /* Insights Spending Drivers */
-.insights-breakdown-shell{min-width:0;padding:8px 0;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 9px 26px rgba(0,0,0,.12)}
-.insights-breakdown-page-nav{margin-bottom:14px;transform:none}
-.insights-breakdown-page{min-height:0;padding:0 12px 8px}
-.insights-breakdown-page .insights-breakdown-card{border:0;background:transparent;box-shadow:none}
-.insights-drivers-card{min-width:0;min-height:470px;padding:4px 5px 10px}
+.insights-breakdown-page-nav{margin:0 0 14px;transform:none}
+.insights-breakdown-shell{min-width:0;padding:17px 0 12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 9px 26px rgba(0,0,0,.12)}
+.insights-breakdown-page{min-height:0;padding:0 17px 8px}
+.insights-breakdown-page .insights-breakdown-card{border:0;background:transparent;box-shadow:none;padding:0}
+.insights-breakdown-page .insights-breakdown-card{gap:18px}
+.insights-drivers-card{min-width:0;min-height:0;padding:4px 5px 10px}
+.insights-drivers-controls{margin-bottom:22px}
+.insights-drivers-controls .insights-drivers-compare{width:100%;max-width:none}
+.insights-drivers-overview{margin-top:20px;padding:16px;border:1px solid rgba(255,255,255,.11);border-radius:19px;background:rgba(255,255,255,.035)}
+.insights-drivers-overview-summary{padding:2px 0 15px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px}
+.insights-drivers-overview-summary-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:rgba(255,255,255,.68);font-size:12px;font-weight:700}
+.insights-drivers-overview-value{display:block;font-size:25px;font-weight:850;letter-spacing:-.5px;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums}
+.insights-drivers-overview-value.increased{color:#ff8994}
+.insights-drivers-overview-value.decreased{color:#8edb75}
+.insights-drivers-overview-caption{color:rgba(255,255,255,.52);font-size:10px;font-weight:650;text-align:right}
+.insights-drivers-overview-baselines{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.insights-drivers-overview-baselines div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.insights-drivers-overview-baselines span{font-size:10px;color:rgba(255,255,255,.52);font-weight:650}
+.insights-drivers-overview-baselines strong{font-size:14px;color:rgba(255,255,255,.9);font-weight:800;font-variant-numeric:tabular-nums}
+
 .insights-drivers-overview{margin-top:16px;padding:14px;border:1px solid rgba(255,255,255,.11);border-radius:18px;background:rgba(255,255,255,.035)}
 .insights-drivers-overview-heading{margin-bottom:10px;color:rgba(255,255,255,.9);font-size:13px;font-weight:800}
 .insights-drivers-overview .insights-drivers-compare{margin-bottom:12px}
@@ -4182,11 +4197,11 @@ body.modal-open{
             <p class="insights-section-description">Understand your spending mix and what changed</p>
           </div>
         </div>
+        <div class="insights-summary-page-nav insights-breakdown-page-nav" role="group" aria-label="Expense Breakdown pages">
+          <button type="button" class="insights-summary-page-tab active" data-breakdown-page="0" aria-pressed="true">Breakdown</button>
+          <button type="button" class="insights-summary-page-tab" data-breakdown-page="1" aria-pressed="false">Spending Drivers</button>
+        </div>
         <div class="insights-breakdown-shell">
-          <div class="insights-summary-page-nav insights-breakdown-page-nav" role="group" aria-label="Expense Breakdown pages">
-            <button type="button" class="insights-summary-page-tab active" data-breakdown-page="0" aria-pressed="true">Breakdown</button>
-            <button type="button" class="insights-summary-page-tab" data-breakdown-page="1" aria-pressed="false">Spending Drivers</button>
-          </div>
           <div class="insights-summary-swipe insights-breakdown-swipe" id="insightsExpenseBreakdownSwipe">
             <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="0">
                       <div class="insights-breakdown-card" id="insightsExpenseBreakdownCard" aria-live="polite">
@@ -4243,9 +4258,16 @@ body.modal-open{
                   <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
                   <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
                 </div>
-                <div class="insights-drivers-overview-change">
+                <div class="insights-drivers-overview-summary">
+                  <div class="insights-drivers-overview-summary-heading">
+                    <span>Spending change</span>
+                    <span class="insights-drivers-overview-caption" id="insightsDriversOverviewCaption">vs Previous Month</span>
+                  </div>
                   <strong class="insights-drivers-overview-value" id="insightsDriversOverviewChange">Loading...</strong>
-                  <span class="insights-drivers-overview-caption" id="insightsDriversOverviewCaption">vs Previous Month</span>
+                  <div class="insights-drivers-overview-baselines">
+                    <div><span>Selected month</span><strong id="insightsDriversOverviewCurrent">—</strong></div>
+                    <div><span id="insightsDriversOverviewBaselineLabel">Previous month</span><strong id="insightsDriversOverviewBaseline">—</strong></div>
+                  </div>
                 </div>
                 <div class="insights-drivers-overview-counts">
                   <div class="insights-drivers-overview-count increased"><span>Increased Items</span><strong id="insightsDriversOverviewIncreased">—</strong></div>
@@ -4257,22 +4279,9 @@ body.modal-open{
             <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="1">
               <div class="insights-drivers-card" id="insightsSpendingDriversCard" aria-live="polite">
                 <div class="insights-drivers-controls">
-                  <span class="insights-drivers-control-label">Compare with</span>
                   <div class="insights-drivers-compare" role="group" aria-label="Spending comparison">
                     <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
                     <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
-                  </div>
-                </div>
-                <div class="insights-drivers-summary">
-                  <div class="insights-drivers-summary-top">
-                    <span class="insights-drivers-summary-label">Spending change</span>
-                    <span class="insights-drivers-summary-period" id="insightsDriversPeriodLabel">vs Previous Month</span>
-                  </div>
-                  <strong class="insights-drivers-change" id="insightsDriversChange">Loading...</strong>
-                  <span class="insights-drivers-summary-caption" id="insightsDriversSummaryCaption">Comparing recorded expenses</span>
-                  <div class="insights-drivers-baselines">
-                    <div><span>Selected month</span><strong id="insightsDriversCurrentTotal">—</strong></div>
-                    <div><span id="insightsDriversBaselineLabel">Previous month</span><strong id="insightsDriversBaselineTotal">—</strong></div>
                   </div>
                 </div>
                 <div class="insights-drivers-groups" id="insightsDriversGroups">
@@ -4282,6 +4291,7 @@ body.modal-open{
             </div>
           </div>
         </div>
+      </div>
       </section>
 
       <div class="insights-section-heading insights-item-section-heading">
@@ -6481,21 +6491,27 @@ function renderInsightsDriversGroup(container, title, type, items) {
 function renderInsightsDriversOverview(state, data = null) {
   const change = document.getElementById('insightsDriversOverviewChange');
   const caption = document.getElementById('insightsDriversOverviewCaption');
+  const current = document.getElementById('insightsDriversOverviewCurrent');
+  const baseline = document.getElementById('insightsDriversOverviewBaseline');
+  const baselineLabel = document.getElementById('insightsDriversOverviewBaselineLabel');
   const increased = document.getElementById('insightsDriversOverviewIncreased');
   const decreased = document.getElementById('insightsDriversOverviewDecreased');
   const stateMessage = document.getElementById('insightsDriversOverviewState');
-  if (!change || !caption || !increased || !decreased || !stateMessage) return;
+  if (!change || !caption || !current || !baseline || !baselineLabel || !increased || !decreased || !stateMessage) return;
   caption.textContent = insightsDriversCompare === 'previous' ? 'vs Previous Month' : 'vs 3-Month Average';
+  baselineLabel.textContent = insightsDriversCompare === 'previous' ? 'Previous month' : '3-month average';
   change.className = 'insights-drivers-overview-value';
   stateMessage.hidden = true;
   if (state !== 'ready') {
     change.textContent = state === 'loading' ? 'Loading...' : 'Unavailable';
-    increased.textContent = decreased.textContent = '—';
+    current.textContent = baseline.textContent = increased.textContent = decreased.textContent = '—';
     stateMessage.textContent = state === 'loading' ? 'Updating recorded expenses...' : 'Spending overview could not be loaded.';
     stateMessage.hidden = false;
     return;
   }
-  if (!data || !data.available) {
+  current.textContent = formatInsightsBaht(data.currentTotal);
+  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : '—';
+  if (!data.available) {
     change.textContent = '—';
     increased.textContent = decreased.textContent = '—';
     stateMessage.textContent = insightsDriversCompare === 'previous'
@@ -6515,22 +6531,10 @@ function renderInsightsDriversOverview(state, data = null) {
 function renderInsightsSpendingDrivers(state = 'ready') {
   const card = document.getElementById('insightsSpendingDriversCard');
   if (!card) return;
-  const change = document.getElementById('insightsDriversChange');
-  const caption = document.getElementById('insightsDriversSummaryCaption');
-  const current = document.getElementById('insightsDriversCurrentTotal');
-  const baseline = document.getElementById('insightsDriversBaselineTotal');
-  const baselineLabel = document.getElementById('insightsDriversBaselineLabel');
-  const periodLabel = document.getElementById('insightsDriversPeriodLabel');
   const groups = document.getElementById('insightsDriversGroups');
   card.classList.toggle('is-loading', state === 'loading');
-  periodLabel.textContent = insightsDriversCompare === 'previous' ? 'vs Previous Month' : 'vs 3-Month Average';
-  baselineLabel.textContent = insightsDriversCompare === 'previous' ? 'Previous month' : '3-month average';
   if (state !== 'ready') {
     renderInsightsDriversOverview(state);
-    change.textContent = state === 'loading' ? 'Loading...' : 'Unable to load';
-    change.className = 'insights-drivers-change';
-    caption.textContent = state === 'loading' ? 'Loading recorded expenses...' : 'Unable to load spending drivers. Please try again.';
-    current.textContent = baseline.textContent = '—';
     groups.replaceChildren();
     const stateText = document.createElement('div');
     stateText.className = 'insights-drivers-state';
@@ -6540,31 +6544,14 @@ function renderInsightsSpendingDrivers(state = 'ready') {
   }
   const data = buildInsightsSpendingDriversData();
   renderInsightsDriversOverview('ready', data);
-  current.textContent = formatInsightsBaht(data.currentTotal);
-  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : '—';
-  change.className = 'insights-drivers-change';
+  groups.replaceChildren();
   if (!data.available) {
-    change.textContent = '—';
-    caption.textContent = insightsDriversCompare === 'previous'
-      ? 'No Previous Month Data · January 2025 is the first supported month.'
-      : 'Not enough history · Three full supported months are required.';
-    groups.replaceChildren();
     const message = document.createElement('div');
     message.className = 'insights-drivers-state';
     message.textContent = 'A comparison will be available when the required history exists.';
     groups.appendChild(message);
     return;
   }
-  const percent = data.baselineTotal > 0 ? data.difference / data.baselineTotal * 100 : null;
-  change.textContent = formatInsightsBaht(data.difference, true) + ' (' + (percent === null ? '—' : (percent > 0 ? '+' : '') + percent.toFixed(1) + '%') + ')';
-  if (data.difference > 0.004) change.classList.add('increased');
-  else if (data.difference < -0.004) change.classList.add('decreased');
-  caption.textContent = data.isCurrentMonth
-    ? 'Current month · Recorded so far'
-    : data.baselineTotal === 0 && data.currentTotal > 0
-      ? 'No spending in the comparison period; percentage change is unavailable.'
-      : 'Compared with ' + (insightsDriversCompare === 'previous' ? 'the previous month.' : 'the average of the three preceding full months.');
-  groups.replaceChildren();
   renderInsightsDriversGroup(groups, 'Increased expenses', 'increased', data.increased);
   renderInsightsDriversGroup(groups, 'Decreased expenses', 'decreased', data.decreased);
 }

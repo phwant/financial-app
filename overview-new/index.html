@@ -6519,23 +6519,23 @@ function renderInsightsDriversOverview(state, data = null) {
   stateMessage.hidden = true;
   if (state !== 'ready') {
     change.textContent = state === 'loading' ? 'Loading...' : 'Unavailable';
-    current.textContent = baseline.textContent = '—';
+    current.textContent = baseline.textContent = 'N/A';
     stateMessage.textContent = state === 'loading' ? 'Updating recorded expenses...' : 'Spending overview could not be loaded.';
     stateMessage.hidden = false;
     return;
   }
   current.textContent = formatInsightsBaht(data.currentTotal);
-  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : '—';
+  baseline.textContent = data.available ? formatInsightsBaht(data.baselineTotal) : 'N/A';
   if (!data.available) {
-    change.textContent = '—';
+    change.textContent = 'N/A';
     stateMessage.textContent = insightsDriversCompare === 'previous'
-      ? 'No previous-month comparison is available for this month.'
-      : 'Three full preceding months are required for this comparison.';
+      ? 'Previous month data unavailable.'
+      : 'Requires 3 full prior months.';
     stateMessage.hidden = false;
     return;
   }
   const percent = data.baselineTotal > 0 ? data.difference / data.baselineTotal * 100 : null;
-  change.textContent = formatInsightsBaht(data.difference, true) + ' (' + (percent === null ? '—' : (percent > 0 ? '+' : '') + percent.toFixed(1) + '%') + ')';
+  change.textContent = formatInsightsBaht(data.difference, true) + ' (' + (percent === null ? 'N/A' : (percent > 0 ? '+' : '') + percent.toFixed(1) + '%') + ')';
   if (data.difference > 0.004) change.classList.add('increased');
   else if (data.difference < -0.004) change.classList.add('decreased');
 }

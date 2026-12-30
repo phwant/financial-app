@@ -6515,7 +6515,7 @@ function renderInsightsDriversOverview(state, data = null) {
   if (description) {
     description.textContent = insightsDriversCompare === 'previous'
       ? 'Compared with the previous month.'
-      : 'Compared with the average of the three preceding full months.';
+      : 'Vs. prior 3-month average.';
   }
   baselineLabel.textContent = insightsDriversCompare === 'previous' ? 'Previous month' : '3-month average';
   change.className = 'insights-drivers-overview-value';

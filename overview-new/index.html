@@ -5597,8 +5597,10 @@ function renderInsightsTrendChart() {
             const chartElement = chartContext.el;
             const canvas = chartElement.querySelector('.apexcharts-canvas');
             const tooltip = chartElement.querySelector('.apexcharts-tooltip.apexcharts-active');
-            const marker = Array.from(chartElement.querySelectorAll('.apexcharts-marker'))
-              .find(element => element.getAttribute('j') === String(config.dataPointIndex));
+            const marker = chartElement.querySelector(
+              '.apexcharts-series-' + config.seriesIndex +
+              ' .apexcharts-marker[j="' + config.dataPointIndex + '"]'
+            );
             if (!canvas || !tooltip || !marker) return;
             const canvasRect = canvas.getBoundingClientRect();
             const markerRect = marker.getBoundingClientRect();
@@ -5632,6 +5634,7 @@ function renderInsightsTrendChart() {
         data: futureSeries
       }
     ],
+    legend: { show: false },
     colors: [palette[metric], dimPalette[metric]],
     stroke: { curve: 'smooth', width: [2.5, 2.5] },
     fill: {
@@ -5680,15 +5683,22 @@ function renderInsightsTrendChart() {
     },
     tooltip: {
       theme: 'dark',
+      shared: false,
+      intersect: true,
+      followCursor: false,
       marker: { show: false },
-      custom: ({ series, seriesIndex, dataPointIndex }) => {
+      custom: ({ dataPointIndex }) => {
         const month = months[dataPointIndex];
-        const value = series?.[seriesIndex]?.[dataPointIndex];
+        const value = month
+          ? getInsightsTrendMetricValue(month, metric)
+          : null;
         const dateLabel = month
           ? formatInsightsTrendMonth(month.date, true)
           : '';
         const valueLabel = formatInsightsTrendValue(value, metric);
-        const recordedAhead = month && month.date > currentMonth;
+        const recordedAhead = month &&
+          month.date > currentMonth &&
+          hasInsightsTrendMetricEntries(month, metric);
         return '<div class="insights-trend-tooltip">' +
           '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
           '<strong>' + valueLabel + '</strong>' +

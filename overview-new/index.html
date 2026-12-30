@@ -5670,15 +5670,19 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const averageCaption = document.getElementById('insightsTrendAverageCaption');
   const highestElement = document.getElementById('insightsTrendHighest');
   const highestCaption = document.getElementById('insightsTrendHighestCaption');
-  const noSavingsRateMonths = metric === 'savingsRate' && values.length === 0;
+  const noCompletedMonths = statsMonths.length === 0;
+  const noSavingsRateMonths = metric === 'savingsRate' &&
+    statsMonths.length > 0 && values.length === 0;
 
   averageElement.textContent = average === null
     ? 'N/A'
     : formatInsightsTrendValue(average, metric);
   averageCaption.textContent = average === null
-    ? (noSavingsRateMonths
-        ? 'No income to calculate savings rate'
-        : 'No completed months available')
+    ? (noCompletedMonths
+        ? 'No completed months available'
+        : noSavingsRateMonths
+          ? 'No income to calculate savings rate'
+          : 'No valid monthly values available')
     : metric === 'savingsRate'
       ? 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's') + ' with income'
       : 'Average · ' + values.length + ' completed month' + (values.length === 1 ? '' : 's');
@@ -5688,9 +5692,11 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
     : 'N/A';
   highestCaption.textContent = highestMonth
     ? formatInsightsTrendMonth(highestMonth.date, true)
-    : (noSavingsRateMonths
-        ? 'No income to calculate savings rate'
-        : 'No completed months available');
+    : (noCompletedMonths
+        ? 'No completed months available'
+        : noSavingsRateMonths
+          ? 'No income to calculate savings rate'
+          : 'No valid monthly values available');
   const direction = document.getElementById('insightsTrendDirection');
   const title = document.getElementById('insightsTrendDirectionTitle');
   const caption = document.getElementById('insightsTrendDirectionCaption');

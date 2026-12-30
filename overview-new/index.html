@@ -4108,8 +4108,8 @@ body.modal-open{
               <div class="insights-trend-direction" id="insightsTrendDirection">
                 <div class="insights-trend-direction-copy">
                   <strong id="insightsTrendDirectionTitle">—</strong>
-                  <span>Latest 3 vs previous 3 completed months</span>
-                  <small id="insightsTrendDirectionCaption">Comparing completed months</small>
+                  <span>Latest 3 vs previous 3 months</span>
+                  <small id="insightsTrendDirectionCaption">Comparing the latest 6 months</small>
                 </div>
                 <strong class="insights-trend-direction-value" id="insightsTrendDirectionValue">—</strong>
               </div>
@@ -5440,15 +5440,6 @@ function buildInsightsTrendMonths(entries, start, end) {
   }
   return months;
 }
-function getInsightsTrendCompletedMonths() {
-  const now = new Date();
-  const lastCompleted = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
-  return insightsTrendMonths.filter(month =>
-    month.date <= lastCompleted &&
-    (!earliest || month.date >= earliest)
-  );
-}
 function getInsightsTrendMetricValue(month, metric) {
   return month.totals[metric];
 }
@@ -5506,7 +5497,6 @@ function renderInsightsTrendChart() {
   const count = Math.min(insightsTrendPeriod, insightsTrendMonths.length);
   const months = insightsTrendMonths.slice(-count);
   const metric = insightsTrendMetric;
-  const completed = getInsightsTrendCompletedMonths();
   const now = new Date();
   const selectedMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
   const isMonthToDate = selectedMonth.getFullYear() === now.getFullYear() &&
@@ -5644,15 +5634,13 @@ function renderInsightsTrendChart() {
     insightsTrendChart = new ApexCharts(chartElement, options);
     insightsTrendChart.render();
   }
-  renderInsightsTrendStats(months, completed, isMonthToDate);
+  renderInsightsTrendStats(months);
 }
-function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
+function renderInsightsTrendStats(chartMonths) {
   const metric = insightsTrendMetric;
-  const statsMonths = chartMonths.filter(month => {
-    const now = new Date();
-    const lastCompleted = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    return month.date <= lastCompleted;
-  });
+  // Analyze every month in the selected chart range, including the selected month
+  // when it is still in progress. Values reflect entries actually saved so far.
+  const statsMonths = chartMonths;
   const values = statsMonths
     .map(month => getInsightsTrendMetricValue(month, metric))
     .filter(value => value !== null && Number.isFinite(Number(value)));
@@ -5671,7 +5659,7 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const averageCaption = document.getElementById('insightsTrendAverageCaption');
   const highestElement = document.getElementById('insightsTrendHighest');
   const highestCaption = document.getElementById('insightsTrendHighestCaption');
-  const noCompletedMonths = statsMonths.length === 0;
+  const noMonths = statsMonths.length === 0;
   const noSavingsRateMonths = metric === 'savingsRate' &&
     statsMonths.length > 0 && values.length === 0;
 
@@ -5679,22 +5667,22 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
     ? 'N/A'
     : formatInsightsTrendValue(average, metric);
   averageCaption.textContent = average === null
-    ? (noCompletedMonths
-        ? 'No completed months available'
+    ? (noMonths
+        ? 'No months available'
         : noSavingsRateMonths
           ? 'No income to calculate savings rate'
           : 'No valid monthly values available')
     : metric === 'savingsRate'
       ? 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's') + ' with income'
-      : 'Average · ' + values.length + ' completed month' + (values.length === 1 ? '' : 's');
+      : 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's');
 
   highestElement.textContent = highestMonth
     ? formatInsightsTrendValue(getInsightsTrendMetricValue(highestMonth, metric), metric)
     : 'N/A';
   highestCaption.textContent = highestMonth
     ? formatInsightsTrendMonth(highestMonth.date, true)
-    : (noCompletedMonths
-        ? 'No completed months available'
+    : (noMonths
+        ? 'No months available'
         : noSavingsRateMonths
           ? 'No income to calculate savings rate'
           : 'No valid monthly values available');
@@ -5703,10 +5691,10 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const caption = document.getElementById('insightsTrendDirectionCaption');
   const valueElement = document.getElementById('insightsTrendDirectionValue');
   direction.classList.remove('is-income', 'is-expense', 'is-deduction', 'is-accent', 'is-neutral');
-  const trendMonths = completedMonths.slice(-6);
+  const trendMonths = chartMonths.slice(-6);
   if (trendMonths.length < 6) {
     title.textContent = 'Not enough data';
-    caption.textContent = '6 completed months are needed for comparison';
+    caption.textContent = '6 months are needed for comparison';
     valueElement.textContent = 'N/A';
     direction.classList.add('is-neutral');
     return;

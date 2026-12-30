@@ -3207,8 +3207,10 @@ body.modal-open{
   font-variant-numeric:tabular-nums;
   text-align:right;
 }
-.insights-trend-direction.is-favorable .insights-trend-direction-value{color:#8edb75}
-.insights-trend-direction.is-unfavorable .insights-trend-direction-value{color:#ff8994}
+.insights-trend-direction.is-income .insights-trend-direction-value{color:var(--income)}
+.insights-trend-direction.is-expense .insights-trend-direction-value{color:var(--expense)}
+.insights-trend-direction.is-deduction .insights-trend-direction-value{color:var(--deduct)}
+.insights-trend-direction.is-accent .insights-trend-direction-value{color:var(--color-accent-light)}
 .insights-trend-direction.is-neutral .insights-trend-direction-value{color:rgba(255,255,255,.72)}
 @media(max-width:380px){
   .insights-trend-card{padding:15px 9px 13px}
@@ -4104,8 +4106,8 @@ body.modal-open{
               </div>
               <div class="insights-trend-direction" id="insightsTrendDirection">
                 <div class="insights-trend-direction-copy">
-                  <span>Trend · Latest 3 vs Previous 3 months</span>
                   <strong id="insightsTrendDirectionTitle">—</strong>
+                  <span>Latest 3 vs previous 3 completed months</span>
                   <small id="insightsTrendDirectionCaption">Comparing completed months</small>
                 </div>
                 <strong id="insightsTrendDirectionValue">—</strong>
@@ -5676,7 +5678,7 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const title = document.getElementById('insightsTrendDirectionTitle');
   const caption = document.getElementById('insightsTrendDirectionCaption');
   const valueElement = document.getElementById('insightsTrendDirectionValue');
-  direction.classList.remove('is-favorable', 'is-unfavorable', 'is-neutral');
+  direction.classList.remove('is-income', 'is-expense', 'is-deduction', 'is-accent', 'is-neutral');
   const trendMonths = completedMonths.slice(-6);
   if (trendMonths.length < 6) {
     title.textContent = 'Not enough data';
@@ -5700,9 +5702,6 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   const latestAverage = validLatest.reduce((sum, value) => sum + Number(value), 0) / 3;
   const difference = latestAverage - previousAverage;
   const isFlat = Math.abs(difference) < 0.000001;
-  let favorable = isFlat || metric === 'income' || metric === 'balance' || metric === 'savingsRate'
-    ? difference >= 0
-    : difference <= 0;
   let changeText;
   if (metric === 'savingsRate') {
     changeText = (difference > 0 ? '+' : '') + difference.toFixed(1) + ' pp';
@@ -5717,9 +5716,16 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   title.textContent = isFlat ? 'Stable' : difference > 0 ? 'Increasing' : 'Decreasing';
   const range = trendMonths[0].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) +
     ' – ' + trendMonths[5].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  caption.textContent = 'Latest 3 vs previous 3 completed months · ' + range;
+  caption.textContent = range;
   valueElement.textContent = changeText;
-  direction.classList.add(metric === 'deduction' || isFlat ? 'is-neutral' : favorable ? 'is-favorable' : 'is-unfavorable');
+  const metricColorClass = {
+    income: 'is-income',
+    expense: 'is-expense',
+    deduction: 'is-deduction',
+    balance: 'is-accent',
+    savingsRate: 'is-accent'
+  }[metric] || 'is-neutral';
+  direction.classList.add(metricColorClass);
 }
 function updateInsightsTrendMetricUI() {
   document.querySelectorAll('[data-trend-metric]').forEach(button => {

@@ -5515,10 +5515,9 @@ function renderInsightsTrendChart() {
     balance: '#B2D96A',
     savingsRate: '#B2D96A'
   };
-  const series = months.map(month => ({
-    x: month.date.getTime(),
-    y: getInsightsTrendMetricValue(month, metric)
-  }));
+  const series = months.map(month =>
+    getInsightsTrendMetricValue(month, metric)
+  );
   const yAxisBounds = getInsightsTrendYAxisBounds(
     series.map(point => point.y)
   );
@@ -5577,13 +5576,11 @@ function renderInsightsTrendChart() {
     dataLabels: { enabled: false },
     grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 8, top: 2, bottom: 2 } },
     xaxis: {
-      type: 'datetime',
-      categories: months.map(month => month.date.getTime()),
-      tickAmount: Math.min(months.length, 6),
-      labels: { datetimeUTC: false, style: { colors: 'rgba(255,255,255,.48)', fontSize: '9px', fontFamily: 'Inter' }, formatter: (value, timestamp) => {
-        const date = new Date(timestamp || value);
-        return formatInsightsTrendMonth(date, months[0].date.getFullYear() !== months[months.length - 1].date.getFullYear());
-      }},
+      type: 'category',
+      categories: labels,
+      labels: {
+        style: { colors: 'rgba(255,255,255,.48)', fontSize: '9px', fontFamily: 'Inter' }
+      },
       axisBorder: { show: false },
       axisTicks: { show: false },
       tooltip: { enabled: false }
@@ -5609,10 +5606,12 @@ function renderInsightsTrendChart() {
     tooltip: {
       theme: 'dark',
       marker: { show: false },
-      custom: ({ series, seriesIndex, dataPointIndex, w }) => {
-        const timestamp = w.globals.seriesX?.[seriesIndex]?.[dataPointIndex];
+      custom: ({ series, seriesIndex, dataPointIndex }) => {
+        const month = months[dataPointIndex];
         const value = series?.[seriesIndex]?.[dataPointIndex];
-        const dateLabel = formatInsightsTrendMonth(new Date(timestamp), true);
+        const dateLabel = month
+          ? formatInsightsTrendMonth(month.date, true)
+          : '';
         const valueLabel = formatInsightsTrendValue(value, metric);
         return '<div class="insights-trend-tooltip">' +
           '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +

@@ -3419,23 +3419,12 @@ body.modal-open{
 .insights-drivers-baselines span{color:rgba(255,255,255,.5);font-size:10px}
 .insights-drivers-baselines strong{color:#fff;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .insights-drivers-groups{display:flex;flex-direction:column;gap:18px;margin-top:19px}
-.insights-drivers-totals{display:flex;flex-direction:column;gap:11px;padding:12px 13px;border:1px solid rgba(255,255,255,.11);border-radius:16px;background:rgba(255,255,255,.035)}
-.insights-drivers-totals-net{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.09)}
-.insights-drivers-totals-label{color:rgba(255,255,255,.58);font-size:10px;font-weight:700;letter-spacing:.25px}
-.insights-drivers-totals-net strong{font-size:17px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
-.insights-drivers-totals-net strong.increased{color:#ff8994}
-.insights-drivers-totals-net strong.decreased{color:#8edb75}
-.insights-drivers-totals-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.insights-drivers-totals-group{display:flex;flex-direction:column;gap:4px;min-width:0}
-.insights-drivers-totals-group span{color:rgba(255,255,255,.52);font-size:9px;font-weight:650}
-.insights-drivers-totals-group strong{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.insights-drivers-totals-group.increased strong{color:#ff8994}
-.insights-drivers-totals-group.decreased strong{color:#8edb75}
+
 .insights-drivers-group{display:flex;flex-direction:column;gap:10px;min-width:0}
 .insights-drivers-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .insights-drivers-group-heading strong{color:#fff;font-size:13px;font-weight:800}
-.insights-drivers-group-heading span{font-size:9px;font-weight:750}
-.insights-drivers-group.increased .insights-drivers-group-heading span{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-group-heading span{color:#8edb75}
+.insights-drivers-group-heading .insights-drivers-group-total{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.insights-drivers-group.increased .insights-drivers-group-total{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-group-total{color:#8edb75}
 .insights-drivers-list{display:flex;flex-direction:column;gap:0}
 .insights-drivers-item{display:flex;align-items:center;gap:10px;min-width:0;min-height:50px;padding:10px 1px;border-bottom:1px solid rgba(255,255,255,.09)}
 .insights-drivers-item:last-child{border-bottom:0}
@@ -6471,9 +6460,11 @@ function renderInsightsDriversGroup(container, title, type, items) {
   heading.className = 'insights-drivers-group-heading';
   const label = document.createElement('strong');
   label.textContent = title;
-  const hint = document.createElement('span');
-  hint.textContent = type === 'increased' ? 'MORE SPENDING' : 'LESS SPENDING';
-  heading.append(label, hint);
+  const total = document.createElement('strong');
+  total.className = 'insights-drivers-group-total';
+  const totalDifference = items.reduce((sum, item) => sum + item.difference, 0);
+  total.textContent = formatInsightsBaht(totalDifference, true);
+  heading.append(label, total);
   group.appendChild(heading);
   if (!items.length) {
     const empty = document.createElement('div');
@@ -6615,41 +6606,6 @@ function renderInsightsSpendingDrivers(state = 'ready') {
     lucide.createIcons();
     return;
   }
-  const totals = document.createElement('section');
-  totals.className = 'insights-drivers-totals';
-  totals.setAttribute('aria-label', 'Spending drivers totals');
-
-  const net = document.createElement('div');
-  net.className = 'insights-drivers-totals-net';
-  const netLabel = document.createElement('span');
-  netLabel.className = 'insights-drivers-totals-label';
-  netLabel.textContent = 'NET CHANGE';
-  const netValue = document.createElement('strong');
-  netValue.textContent = formatInsightsBaht(data.difference, true);
-  if (data.difference > 0.004) netValue.classList.add('increased');
-  else if (data.difference < -0.004) netValue.classList.add('decreased');
-  net.append(netLabel, netValue);
-
-  const groupTotals = document.createElement('div');
-  groupTotals.className = 'insights-drivers-totals-groups';
-  const increasedTotal = data.increased.reduce((sum, item) => sum + item.difference, 0);
-  const decreasedTotal = data.decreased.reduce((sum, item) => sum + item.difference, 0);
-  [
-    { type: 'increased', label: 'INCREASED TOTAL', value: increasedTotal },
-    { type: 'decreased', label: 'DECREASED TOTAL', value: decreasedTotal }
-  ].forEach(total => {
-    const item = document.createElement('div');
-    item.className = 'insights-drivers-totals-group ' + total.type;
-    const label = document.createElement('span');
-    label.textContent = total.label;
-    const value = document.createElement('strong');
-    value.textContent = formatInsightsBaht(total.value, true);
-    item.append(label, value);
-    groupTotals.appendChild(item);
-  });
-  totals.append(net, groupTotals);
-  groups.appendChild(totals);
-
   renderInsightsDriversGroup(groups, 'Increased expenses', 'increased', data.increased);
   renderInsightsDriversGroup(groups, 'Decreased expenses', 'decreased', data.decreased);
 }

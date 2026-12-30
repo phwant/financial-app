@@ -3119,6 +3119,11 @@ body.modal-open{
   font-weight:650;
 }
 .insights-trend-tooltip-separator{color:rgba(255,255,255,.42)}
+.insights-trend-tooltip-status{
+  color:rgba(255,255,255,.48);
+  font-size:9px;
+  font-weight:500;
+}
 .insights-trend-chart-state{
   position:absolute;
   inset:0;
@@ -5397,13 +5402,27 @@ function getInsightsTrendMonthKey(date) {
   return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
 }
 function getInsightsTrendMonthlyTotals(entries) {
-  const totals = { income: 0, expense: 0, deduction: 0 };
+  const totals = {
+    income: 0,
+    expense: 0,
+    deduction: 0,
+    incomeEntries: 0,
+    expenseEntries: 0,
+    deductionEntries: 0
+  };
   (entries || []).forEach(entry => {
     const amount = Number(entry.amount) || 0;
     const type = String(entry.financial_type || '').toLowerCase();
-    if (type === 'income') totals.income += amount;
-    else if (type === 'expense') totals.expense += amount;
-    else if (type === 'deduction') totals.deduction += amount;
+    if (type === 'income') {
+      totals.income += amount;
+      totals.incomeEntries += 1;
+    } else if (type === 'expense') {
+      totals.expense += amount;
+      totals.expenseEntries += 1;
+    } else if (type === 'deduction') {
+      totals.deduction += amount;
+      totals.deductionEntries += 1;
+    }
   });
   totals.balance = totals.income - totals.expense;
   totals.savingsRate = totals.income > 0
@@ -5450,6 +5469,20 @@ function getInsightsTrendCompletedMonths() {
 }
 function getInsightsTrendMetricValue(month, metric) {
   return month.totals[metric];
+}
+function hasInsightsTrendMetricEntries(month, metric) {
+  const totals = month?.totals;
+  if (!totals) return false;
+  if (metric === 'income') return totals.incomeEntries > 0;
+  if (metric === 'expense') return totals.expenseEntries > 0;
+  if (metric === 'deduction') return totals.deductionEntries > 0;
+  if (metric === 'balance') {
+    return totals.incomeEntries + totals.expenseEntries > 0;
+  }
+  if (metric === 'savingsRate') {
+    return totals.incomeEntries > 0 && totals.savingsRate !== null;
+  }
+  return false;
 }
 function getInsightsTrendYAxisBounds(values) {
   const finiteValues = (values || [])
@@ -5517,10 +5550,28 @@ function renderInsightsTrendChart() {
     balance: '#B2D96A',
     savingsRate: '#B2D96A'
   };
-  const series = months.map(month =>
-    getInsightsTrendMetricValue(month, metric)
+  const dimPalette = {
+    income: 'rgba(82,197,29,.48)',
+    expense: 'rgba(222,62,82,.48)',
+    deduction: 'rgba(235,143,28,.48)',
+    balance: 'rgba(178,217,106,.48)',
+    savingsRate: 'rgba(178,217,106,.48)'
+  };
+  const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const actualSeries = months.map(month =>
+    month.date > currentMonth
+      ? null
+      : getInsightsTrendMetricValue(month, metric)
   );
-  const yAxisBounds = getInsightsTrendYAxisBounds(series);
+  const futureSeries = months.map(month =>
+    month.date > currentMonth && hasInsightsTrendMetricEntries(month, metric)
+      ? getInsightsTrendMetricValue(month, metric)
+      : null
+  );
+  const yAxisBounds = getInsightsTrendYAxisBounds([
+    ...actualSeries,
+    ...futureSeries
+  ]);
   const labels = months.map(month => formatInsightsTrendMonth(
     month.date,
     months.length > 1 && months[0].date.getFullYear() !== months[months.length - 1].date.getFullYear()
@@ -5571,11 +5622,29 @@ function renderInsightsTrendChart() {
       background: 'transparent',
       parentHeightOffset: 0
     },
-    series: [{ name: metric === 'savingsRate' ? 'Savings Rate' : metric === 'expense' ? 'Expenses' : metric === 'deduction' ? 'Deduction' : metric === 'balance' ? 'Balance' : 'Income', data: series }],
-    colors: [palette[metric]],
-    stroke: { curve: 'smooth', width: 2.5 },
-    fill: { type: 'gradient', gradient: { shadeIntensity: 0, opacityFrom: .22, opacityTo: .015, stops: [0, 95, 100] } },
-    markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
+    series: [
+      {
+        name: metric === 'savingsRate' ? 'Savings Rate' : metric === 'expense' ? 'Expenses' : metric === 'deduction' ? 'Deduction' : metric === 'balance' ? 'Balance' : 'Income',
+        data: actualSeries
+      },
+      {
+        name: 'Recorded ahead',
+        data: futureSeries
+      }
+    ],
+    colors: [palette[metric], dimPalette[metric]],
+    stroke: { curve: 'smooth', width: [2.5, 2.5] },
+    fill: {
+      type: 'gradient',
+      colors: [palette[metric], dimPalette[metric]],
+      gradient: { shadeIntensity: 0, opacityFrom: .22, opacityTo: .015, stops: [0, 95, 100] }
+    },
+    markers: {
+      size: 4,
+      colors: [palette[metric], dimPalette[metric]],
+      strokeWidth: 0,
+      hover: { size: 6 }
+    },
     dataLabels: { enabled: false },
     grid: { borderColor: 'rgba(255,255,255,.09)', strokeDashArray: 4, padding: { left: 10, right: 8, top: 2, bottom: 2 } },
     xaxis: {
@@ -5619,9 +5688,14 @@ function renderInsightsTrendChart() {
           ? formatInsightsTrendMonth(month.date, true)
           : '';
         const valueLabel = formatInsightsTrendValue(value, metric);
+        const recordedAhead = month && month.date > currentMonth;
         return '<div class="insights-trend-tooltip">' +
           '<span>' + dateLabel + '</span><span class="insights-trend-tooltip-separator">:</span>' +
-          '<strong>' + valueLabel + '</strong></div>';
+          '<strong>' + valueLabel + '</strong>' +
+          (recordedAhead
+            ? '<span class="insights-trend-tooltip-status">Recorded ahead</span>'
+            : '') +
+          '</div>';
       }
     },
     noData: { text: 'No data available', style: { color: 'rgba(255,255,255,.55)' } }
@@ -5667,13 +5741,19 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
       }, null)
     : null;
   document.getElementById('insightsTrendAverage').textContent =
-    average === null ? '—' : formatInsightsTrendValue(average, metric);
+    average === null ? 'N/A' : formatInsightsTrendValue(average, metric);
   document.getElementById('insightsTrendAverageCaption').textContent =
-    values.length ? 'Average · ' + values.length + ' completed month' + (values.length === 1 ? '' : 's') : 'No completed months';
+    values.length
+      ? 'Average · ' + values.length + ' completed month' + (values.length === 1 ? '' : 's')
+      : 'No completed months in this period';
   document.getElementById('insightsTrendHighest').textContent =
-    highestMonth ? formatInsightsTrendValue(getInsightsTrendMetricValue(highestMonth, metric), metric) : '—';
+    highestMonth
+      ? formatInsightsTrendValue(getInsightsTrendMetricValue(highestMonth, metric), metric)
+      : 'N/A';
   document.getElementById('insightsTrendHighestCaption').textContent =
-    highestMonth ? formatInsightsTrendMonth(highestMonth.date, true) : 'No completed months';
+    highestMonth
+      ? formatInsightsTrendMonth(highestMonth.date, true)
+      : 'No completed months in this period';
   const direction = document.getElementById('insightsTrendDirection');
   const title = document.getElementById('insightsTrendDirectionTitle');
   const caption = document.getElementById('insightsTrendDirectionCaption');
@@ -5683,7 +5763,7 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   if (trendMonths.length < 6) {
     title.textContent = 'Not enough data';
     caption.textContent = 'Six completed months are needed for comparison';
-    valueElement.textContent = '—';
+    valueElement.textContent = 'N/A';
     direction.classList.add('is-neutral');
     return;
   }
@@ -5694,7 +5774,7 @@ function renderInsightsTrendStats(chartMonths, completedMonths, isMonthToDate) {
   if (validPrevious.length !== 3 || validLatest.length !== 3) {
     title.textContent = 'Not enough data';
     caption.textContent = 'Not enough monthly values to compare';
-    valueElement.textContent = '—';
+    valueElement.textContent = 'N/A';
     direction.classList.add('is-neutral');
     return;
   }

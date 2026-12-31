@@ -6944,16 +6944,20 @@ function renderInsightsRecurringExpense() {
     if (!row) return;
     const label = row.querySelector('strong');
     const detail = row.querySelector('small');
-    const groupReady = index === 0 ? previousWindowReady : index === 1 ? priorWindowReady : insightsBehaviorMonthIsCompleted(selectedKey, 'Expense');
+    const groupReady = index === 0
+      ? previousWindowReady
+      : index === 1
+        ? previousWindowReady && priorWindowReady
+        : insightsBehaviorMonthIsCompleted(selectedKey, 'Expense');
     if (label) label.textContent = title + (groupReady ? ' · ' + ids.length : '');
     if (index === 0 && !previousWindowReady) {
       detail.textContent = previousWindowSupported
         ? 'N/A · Complete the previous 6 months'
         : 'N/A · Not enough supported history';
-    } else if (index === 1 && !priorWindowReady) {
-      detail.textContent = priorWindowSupported
-        ? 'N/A · Complete the earlier 6-month comparison window'
-        : 'N/A · Not enough supported history';
+    } else if (index === 1 && (!previousWindowReady || !priorWindowReady)) {
+      detail.textContent = !previousWindowReady
+        ? (previousWindowSupported ? 'N/A · Complete the previous 6 months first' : 'N/A · Not enough supported history')
+        : (priorWindowSupported ? 'N/A · Complete the earlier 6-month comparison window' : 'N/A · Not enough supported history');
     } else if (index === 2 && !insightsBehaviorMonthIsCompleted(selectedKey, 'Expense')) {
       detail.textContent = 'Available after the selected month is Expense Completed';
     } else {

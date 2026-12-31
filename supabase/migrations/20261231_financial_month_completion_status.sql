@@ -55,7 +55,7 @@ BEGIN
     RAISE EXCEPTION 'Month is earlier than the supported period';
   END IF;
 
-  IF p_entry_month > date_trunc('month', CURRENT_DATE)::date THEN
+  IF p_entry_month > date_trunc('month', pg_catalog.timezone('Asia/Bangkok', CURRENT_TIMESTAMP))::date THEN
     RAISE EXCEPTION 'Future months cannot be marked completed';
   END IF;
 

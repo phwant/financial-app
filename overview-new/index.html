@@ -6588,10 +6588,10 @@ function renderInsightsBehaviorCharts() {
     const options = {
       ...common,
       chart:{...common.chart,type:'line',height:190},
-      series:[{name:'Expenses',type:'column',data:expense},{name:'Average',type:'line',data:expense.map(()=>average)}],
-      colors:['#de3e52','#B2D96A'],
-      stroke:{width:[0,2],curve:'straight',dashArray:[0,5]},
-      plotOptions:{bar:{columnWidth:'42%',borderRadius:3}},
+      series:[{name:'Expenses',type:'column',data:expense}],
+      colors:['#de3e52'],
+      annotations:{yaxis:[{y:average,borderColor:'#B2D96A',borderWidth:2,strokeDashArray:5,label:{show:false}}]},
+      plotOptions:{bar:{columnWidth:'42%',borderRadius:5,borderRadiusApplication:'end'}},
       markers:{size:0,hover:{size:0}}
     };
     if (insightsBehaviorStabilityChart) insightsBehaviorStabilityChart.updateOptions({...options,xaxis:{...common.xaxis,categories:stabilityLabels}},false,false);

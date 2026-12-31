@@ -3902,10 +3902,17 @@ body.modal-open{
   background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
   box-shadow:0 9px 26px rgba(0,0,0,.12)
 }
-.insights-behavior-swipe{min-width:0;max-height:820px;overflow-y:auto;overscroll-behavior-y:contain}
-.insights-behavior-page{min-height:520px;padding:14px 15px 12px;display:flex;flex-direction:column;gap:12px}
+.insights-behavior-swipe{min-width:0;overflow-y:hidden;overscroll-behavior-y:contain}
+.insights-behavior-page{height:520px;min-height:520px;padding:14px 15px 12px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.insights-behavior-card-stack{
+  flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;gap:12px;
+  overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none
+}
+.insights-behavior-card-stack::-webkit-scrollbar{display:none}
 .insights-behavior-card{
-  min-width:0;padding:15px;border:1px solid rgba(255,255,255,.11);border-radius:19px;
+  flex:0 0 auto;min-height:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;
+  padding:15px;border:1px solid rgba(255,255,255,.11);border-radius:19px;
   background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)
 }
 .insights-behavior-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;min-width:0}
@@ -4398,7 +4405,8 @@ body.modal-open{
         <div class="insights-behavior-shell">
           <div class="insights-summary-swipe insights-behavior-swipe" id="insightsFinancialBehaviorSwipe">
             <div class="insights-summary-page insights-behavior-page" data-behavior-page-panel="0">
-              <section class="insights-behavior-card" aria-labelledby="insightsFixedVariableTitle">
+              <div class="insights-behavior-card-stack" id="insightsBehaviorCardStack">
+                <section class="insights-behavior-card" aria-labelledby="insightsFixedVariableTitle">
                 <div class="insights-behavior-card-heading">
                   <div>
                     <h3 id="insightsFixedVariableTitle">Fixed / Variable Trend</h3>
@@ -4416,9 +4424,9 @@ body.modal-open{
                 </div>
                 <p class="insights-behavior-preview-note">Illustrative chart preview · Financial data is not connected yet</p>
                 <div class="insights-behavior-data-note"><i data-lucide="info"></i><span>Months without completed Expense data will show N/A and break the trend line.</span></div>
-              </section>
+                </section>
 
-              <section class="insights-behavior-card" aria-labelledby="insightsSpendingStabilityTitle">
+                <section class="insights-behavior-card" aria-labelledby="insightsSpendingStabilityTitle">
                 <div class="insights-behavior-card-heading">
                   <div>
                     <h3 id="insightsSpendingStabilityTitle">Spending Stability</h3>
@@ -4432,9 +4440,9 @@ body.modal-open{
                 <div id="insightsBehaviorStabilityChart" class="insights-behavior-chart" role="img" aria-label="Illustrative monthly expense trend with average reference line"></div>
                 <p class="insights-behavior-preview-note">Illustrative chart preview · Average reference line</p>
                 <div class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only completed months are used for the historical average. The current month shows recorded data so far.</span></div>
-              </section>
+                </section>
 
-              <section class="insights-behavior-card insights-behavior-recurring" aria-labelledby="insightsRecurringExpenseTitle">
+                <section class="insights-behavior-card insights-behavior-recurring" aria-labelledby="insightsRecurringExpenseTitle">
                 <div class="insights-behavior-card-heading">
                   <div>
                     <h3 id="insightsRecurringExpenseTitle">Recurring Expense Behavior</h3>
@@ -4455,8 +4463,9 @@ body.modal-open{
                   <div><span class="insights-behavior-status absent"></span><span><strong>Not recorded this month</strong><small>Only shown when the selected month is Expense Completed</small></span></div>
                 </div>
                 <p class="insights-behavior-preview-note">Recurring item list will be connected after the UI review.</p>
-              </section>
-              <p class="insights-behavior-swipe-hint">Swipe left to explore Income &amp; Balance</p>
+                </section>
+              </div>
+              <p class="insights-behavior-swipe-hint" id="insightsBehaviorCardHint" aria-live="polite">Swipe up for next card · 1 of 3</p>
             </div>
             <div class="insights-summary-page insights-behavior-page insights-behavior-placeholder" data-behavior-page-panel="1">
               <div class="insights-behavior-placeholder-content">
@@ -6488,6 +6497,34 @@ function initializeInsightsFinancialBehaviorPages() {
     });
   }, { passive: true });
   tabs.forEach(tab => tab.addEventListener('click', () => setInsightsBehaviorPage(Number(tab.dataset.behaviorPage))));
+  const cardStack = document.getElementById('insightsBehaviorCardStack');
+  const cardHint = document.getElementById('insightsBehaviorCardHint');
+  if (cardStack && cardHint) {
+    let cardFrame = 0;
+    const updateCardHint = () => {
+      const cards = Array.from(cardStack.querySelectorAll('.insights-behavior-card'));
+      if (!cards.length) return;
+      const currentIndex = cards.reduce((closestIndex, card, index) => {
+        const distance = Math.abs(card.offsetTop - cardStack.scrollTop);
+        const closestDistance = Math.abs(cards[closestIndex].offsetTop - cardStack.scrollTop);
+        return distance < closestDistance ? index : closestIndex;
+      }, 0);
+      const position = `${currentIndex + 1} of ${cards.length}`;
+      cardHint.textContent = currentIndex === 0
+        ? `Swipe up for next card · ${position}`
+        : currentIndex === cards.length - 1
+          ? `Swipe down for previous card · ${position}`
+          : `Swipe up or down to navigate · ${position}`;
+    };
+    cardStack.addEventListener('scroll', () => {
+      if (cardFrame) cancelAnimationFrame(cardFrame);
+      cardFrame = requestAnimationFrame(() => {
+        cardFrame = 0;
+        updateCardHint();
+      });
+    }, { passive: true });
+    updateCardHint();
+  }
   document.querySelectorAll('[data-behavior-trend-period]').forEach(button => {
     button.addEventListener('click', () => {
       insightsBehaviorTrendPeriod = Number(button.dataset.behaviorTrendPeriod) === 12 ? 12 : 6;

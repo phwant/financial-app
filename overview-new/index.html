@@ -3987,6 +3987,45 @@ body.modal-open{
 .insights-income-recurring-note span{color:rgba(255,255,255,.5);font-size:9px;line-height:1.55}
 @media(max-width:380px){.insights-income-stat-grid>div{padding:10px}.insights-income-stat-grid strong{font-size:14px}}
 
+/* Income & Balance live data */
+.insights-income-source-list,.insights-income-reliability-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.insights-income-source-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px}
+.insights-income-source-main{display:flex;align-items:center;gap:8px;min-width:0}
+.insights-income-source-icon{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:rgba(155,203,67,.1);color:#D5FF9A}
+.insights-income-source-icon svg{width:15px;height:15px}
+.insights-income-source-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.86);font-size:10px;font-weight:750}
+.insights-income-source-value{text-align:right;color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.insights-income-source-share{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding-left:38px;color:rgba(255,255,255,.48);font-size:9px}
+.insights-income-share-track{height:4px;flex:1;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.08)}
+.insights-income-share-fill{height:100%;border-radius:9px;background:#72B84A}
+.insights-income-view-all{align-self:flex-start;margin:13px 0 0 38px;padding:5px 0;border:0;background:none;color:#D5FF9A;font-size:10px;font-weight:800}
+.insights-income-distribution{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:13px 0}
+.insights-income-month-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+.insights-income-month-label{color:rgba(255,255,255,.55);font-size:9px;font-weight:700}
+.insights-income-month-track{height:8px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.07)}
+.insights-income-month-fill{height:100%;min-width:0;border-radius:10px;background:#72B84A}
+.insights-income-month-value{min-width:66px;text-align:right;color:rgba(255,255,255,.84);font-size:9px;font-weight:750;font-variant-numeric:tabular-nums}
+.insights-income-reliability-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.insights-income-reliability-row:last-child{border-bottom:0}
+.insights-income-reliability-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.86);font-size:10px;font-weight:750}
+.insights-income-reliability-count{color:#fff;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.insights-income-reliability-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;color:rgba(255,255,255,.48);font-size:9px}
+.insights-income-reliability-status{font-weight:800;color:rgba(255,255,255,.62)}
+.insights-income-reliability-status.recurring{color:#D5FF9A}
+.insights-income-source-empty{width:100%}
+.insights-income-modal[hidden]{display:none}
+.insights-income-modal{position:fixed;z-index:1200;inset:0;display:flex;align-items:center;justify-content:center;padding:22px}
+.insights-income-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.insights-income-modal-panel{position:relative;display:flex;flex-direction:column;width:min(100%,420px);max-height:min(76dvh,620px);overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:#20251e;box-shadow:0 18px 60px rgba(0,0,0,.42)}
+.insights-income-modal-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border-bottom:1px solid rgba(255,255,255,.09)}
+.insights-income-modal-panel h3{margin:0;color:#fff;font-size:14px;font-weight:800}
+.insights-income-modal-panel header p{margin:4px 0 0;color:rgba(255,255,255,.48);font-size:9px}
+.insights-income-modal-panel header button{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#fff}
+.insights-income-modal-list{overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 18px;scrollbar-width:none}
+.insights-income-modal-list::-webkit-scrollbar{display:none}
+.insights-income-modal-list .insights-income-source-row{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+@media(max-width:380px){.insights-income-month-row{grid-template-columns:42px minmax(0,1fr) auto;gap:6px}.insights-income-month-value{min-width:60px;font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -4495,19 +4534,19 @@ body.modal-open{
               <div class="insights-behavior-card-stack insights-income-card-stack" id="insightsIncomeCardStack">
                 <section class="insights-behavior-card insights-income-card" aria-labelledby="insightsIncomeSourcesTitle">
                   <div class="insights-behavior-card-heading"><div><h3 id="insightsIncomeSourcesTitle">Income Sources</h3><p>Where your income comes from this month</p></div><span class="insights-income-period-label">Selected month</span></div>
-                  <div class="insights-income-source-empty"><i data-lucide="wallet"></i><strong>Income sources will appear here</strong><span>Sources will be ranked by monthly income, with each source's share of total income.</span></div>
+                  <div class="insights-income-source-content" id="insightsIncomeSourceContent"><div class="insights-income-source-empty"><i data-lucide="wallet"></i><strong>Loading income sources…</strong><span>Reading completed Income data for this month.</span></div></div>
                   <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only sources with positive income are shown. Total Income is already available in Monthly Summary.</span></p>
                 </section>
                 <section class="insights-behavior-card insights-income-card" aria-labelledby="insightsIncomeStabilityTitle">
                   <div class="insights-behavior-card-heading"><div><h3 id="insightsIncomeStabilityTitle">Income Stability</h3><p>How much your monthly income varies</p></div><div class="insights-trend-period insights-behavior-period" role="group" aria-label="Income stability period"><button type="button" class="active" data-income-stability-period="6" aria-pressed="true">6M</button><button type="button" data-income-stability-period="12" aria-pressed="false">12M</button></div></div>
-                  <div class="insights-income-stat-grid"><div><span>Average Income</span><strong>—</strong></div><div><span>Monthly Range</span><strong>—</strong></div></div>
-                  <div class="insights-income-month-count">— of 6 completed months</div>
-                  <div class="insights-income-distribution"><div class="insights-income-empty-state">Monthly income distribution will appear when completion data is connected.</div></div>
+                  <div class="insights-income-stat-grid"><div><span>Average Income</span><strong id="insightsIncomeAverage">N/A</strong></div><div><span>Monthly Range</span><strong id="insightsIncomeRange">N/A</strong></div></div>
+                  <div class="insights-income-month-count" id="insightsIncomeMonthCount">0 of 6 completed months</div>
+                  <div class="insights-income-distribution" id="insightsIncomeDistribution"><div class="insights-income-empty-state">Waiting for completed Income months.</div></div>
                   <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only completed Income months are included in the average and range. An incomplete month is N/A, not zero.</span></p>
                 </section>
                 <section class="insights-behavior-card insights-income-card" aria-labelledby="insightsIncomeReliabilityTitle">
                   <div class="insights-behavior-card-heading"><div><h3 id="insightsIncomeReliabilityTitle">Income Reliability</h3><p>How consistently each source contributes</p></div><div class="insights-trend-period insights-behavior-period" role="group" aria-label="Income reliability period"><button type="button" class="active" data-income-reliability-period="6" aria-pressed="true">6M</button><button type="button" data-income-reliability-period="12" aria-pressed="false">12M</button></div></div>
-                  <div class="insights-income-reliability-empty"><i data-lucide="calendar-check"></i><strong>Income continuity will appear here</strong><span>Each source will show completed months with positive income, grouped by identity.</span></div>
+                  <div class="insights-income-reliability-content" id="insightsIncomeReliabilityContent"><div class="insights-income-reliability-empty"><i data-lucide="calendar-check"></i><strong>Loading income continuity…</strong><span>Checking completed months and source identities.</span></div></div>
                   <div class="insights-income-recurring-note"><strong>Recurring criteria</strong><span>6M: income in at least 5 of 6 completed months. 12M: income in at least 10 of 12 completed months. A recurring label requires the full period to be complete.</span></div>
                   <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Incomplete months are excluded. Deleted sources with historical income remain in the history.</span></p>
                 </section>
@@ -5219,7 +5258,14 @@ body.modal-open{
     </button>
   </nav>
 </div>
- <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+ <div class="insights-income-modal" id="insightsIncomeAllModal" hidden>
+  <div class="insights-income-modal-backdrop" data-income-modal-close></div>
+  <section class="insights-income-modal-panel" role="dialog" aria-modal="true" aria-labelledby="insightsIncomeModalTitle">
+    <header><div><h3 id="insightsIncomeModalTitle">All Income Sources</h3><p id="insightsIncomeModalSubtitle">Selected month</p></div><button type="button" id="insightsIncomeModalClose" aria-label="Close"><i data-lucide="x"></i></button></header>
+    <div class="insights-income-modal-list" id="insightsIncomeModalList"></div>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
 const SUPABASE_URL = "https://hsxgbjrizttwyxyvugbz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YsDE61OC-0fTymC27TRtXw_-m_SKqtw";
@@ -5473,6 +5519,7 @@ async function fetchOverviewData() {
     renderInsightsExpenseBreakdown();
     loadInsightsSpendingDrivers();
     loadInsightsFinancialTrend();
+    loadInsightsIncomeBehavior();
     renderHighlights(currentEntries, previousEntries);
     renderEntries(currentEntries);
     document.querySelector('.balance').classList.remove('is-loading');
@@ -6209,6 +6256,215 @@ function initializeInsightsFinancialTrend() {
   updateInsightsTrendPeriodUI();
 }
 
+
+let insightsIncomeStabilityPeriod = 6;
+let insightsIncomeReliabilityPeriod = 6;
+let insightsIncomeData = { entries: [], completion: [], identities: [], loadedMonth: null };
+let insightsIncomeRequestId = 0;
+function getIncomeMonthKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+function getIncomePeriodMonths(period) {
+  const end = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const start = new Date(end.getFullYear(), end.getMonth() - period + 1, 1);
+  const earliest = parseInsightsMonthKey(EARLIEST_AVAILABLE_MONTH);
+  if (earliest && start < earliest) start.setTime(earliest.getTime());
+  const months = [];
+  const cursor = new Date(start);
+  while (cursor <= end) {
+    months.push({ key: getIncomeMonthKey(cursor), date: new Date(cursor) });
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return months;
+}
+function getIncomeCompletionMap(records) {
+  const map = new Map();
+  (records || []).forEach(record => {
+    if (String(record.financial_type || '').toLowerCase() !== 'income') return;
+    map.set(String(record.entry_month || '').slice(0, 7), record.is_completed === true);
+  });
+  return map;
+}
+function getIncomeIdentityName(identityId, fallbackTitle) {
+  const identity = insightsIncomeData.identities.find(item => String(item.id) === String(identityId));
+  return identity?.current_name || fallbackTitle || 'Unnamed source';
+}
+function getIncomeIdentityKey(entry) {
+  return entry.item_identity_id != null
+    ? 'identity:' + String(entry.item_identity_id)
+    : 'legacy:' + String(entry.title || '').trim().toLocaleLowerCase();
+}
+function formatIncomeAmount(value) {
+  return '฿' + (Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function getIncomeMonthlyTotals(entries, months) {
+  const totals = new Map(months.map(month => [month.key, 0]));
+  (entries || []).forEach(entry => {
+    const key = String(entry.entry_date || '').slice(0, 7);
+    if (totals.has(key)) totals.set(key, totals.get(key) + (Number(entry.amount) || 0));
+  });
+  return totals;
+}
+function renderIncomeSources() {
+  const host = document.getElementById('insightsIncomeSourceContent');
+  if (!host) return;
+  const monthKey = getIncomeMonthKey(selected);
+  const completion = getIncomeCompletionMap(insightsIncomeData.completion);
+  const now = new Date();
+  const currentKey = getIncomeMonthKey(now);
+  const selectedIsFuture = monthKey > currentKey;
+  const isCompleted = completion.get(monthKey) === true;
+  const isCurrentIncomplete = monthKey === currentKey && !isCompleted;
+  const monthEntries = insightsIncomeData.entries.filter(entry => String(entry.entry_date || '').slice(0, 7) === monthKey && String(entry.financial_type || '').toLowerCase() === 'income');
+  if (selectedIsFuture || (!isCompleted && !isCurrentIncomplete)) {
+    host.innerHTML = '<div class="insights-income-source-empty"><i data-lucide="calendar-clock"></i><strong>Income data is not complete</strong><span>Source shares are unavailable until this month is marked Income Completed.</span></div>';
+    lucide.createIcons();
+    return;
+  }
+  const totals = new Map();
+  monthEntries.forEach(entry => {
+    const key = getIncomeIdentityKey(entry);
+    const current = totals.get(key) || { key, identityId: entry.item_identity_id, title: getIncomeIdentityName(entry.item_identity_id, entry.title), amount: 0, icon: insightsIncomeData.identities.find(item => String(item.id) === String(entry.item_identity_id))?.current_icon || entry.icon || 'wallet' };
+    current.amount += Number(entry.amount) || 0;
+    totals.set(key, current);
+  });
+  const all = [...totals.values()].filter(item => item.amount > 0).sort((a,b) => b.amount-a.amount);
+  const totalIncome = all.reduce((sum,item)=>sum+item.amount,0);
+  if (!all.length || totalIncome <= 0) {
+    host.innerHTML = '<div class="insights-income-source-empty"><i data-lucide="wallet"></i><strong>No positive income recorded</strong><span>' + (isCurrentIncomplete ? 'No income has been recorded so far this month.' : 'This completed month has ฿0 income.') + '</span></div>';
+    lucide.createIcons();
+    return;
+  }
+  const rowHtml = item => {
+    const share = totalIncome > 0 ? item.amount / totalIncome * 100 : null;
+    const icon = /^[a-z0-9-]+$/i.test(String(item.icon || '')) ? item.icon : 'wallet';
+    return '<div class="insights-income-source-row"><div class="insights-income-source-main"><span class="insights-income-source-icon"><i data-lucide="' + icon + '"></i></span><span class="insights-income-source-name">' + escapeIncomeHtml(item.title) + '</span></div><strong class="insights-income-source-value">' + formatIncomeAmount(item.amount) + '</strong><div class="insights-income-source-share"><span>' + share.toFixed(1) + '%</span><span class="insights-income-share-track"><span class="insights-income-share-fill" style="display:block;width:' + share.toFixed(2) + '%"></span></span></div></div>';
+  };
+  host.innerHTML = '<div class="insights-income-source-list">' + all.slice(0,3).map(rowHtml).join('') + '</div>' + (all.length > 3 ? '<button type="button" class="insights-income-view-all" id="insightsIncomeViewAll">View all ' + all.length + ' sources</button>' : '');
+  const modal = document.getElementById('insightsIncomeAllModal');
+  const openButton = document.getElementById('insightsIncomeViewAll');
+  if (openButton) openButton.addEventListener('click', () => {
+    document.getElementById('insightsIncomeModalSubtitle').textContent = selected.toLocaleDateString('en-US',{month:'long',year:'numeric'}) + (isCurrentIncomplete ? ' · Recorded so far' : '');
+    document.getElementById('insightsIncomeModalList').innerHTML = all.map(rowHtml).join('');
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    lucide.createIcons();
+  });
+  lucide.createIcons();
+}
+function escapeIncomeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function renderIncomeStability() {
+  const months = getIncomePeriodMonths(insightsIncomeStabilityPeriod);
+  const completion = getIncomeCompletionMap(insightsIncomeData.completion);
+  const entries = insightsIncomeData.entries.filter(entry => String(entry.financial_type || '').toLowerCase() === 'income');
+  const totals = getIncomeMonthlyTotals(entries, months);
+  const completed = months.filter(month => completion.get(month.key) === true);
+  const values = completed.map(month => totals.get(month.key) || 0);
+  const average = values.length ? values.reduce((sum,value)=>sum+value,0)/values.length : null;
+  const min = values.length ? Math.min(...values) : null;
+  const max = values.length ? Math.max(...values) : null;
+  document.getElementById('insightsIncomeAverage').textContent = average === null ? 'N/A' : formatIncomeAmount(average);
+  document.getElementById('insightsIncomeRange').textContent = min === null ? 'N/A' : formatIncomeAmount(min) + ' – ' + formatIncomeAmount(max);
+  document.getElementById('insightsIncomeMonthCount').textContent = completed.length + ' of ' + insightsIncomeStabilityPeriod + ' completed months';
+  const host = document.getElementById('insightsIncomeDistribution');
+  if (!completed.length) {
+    host.innerHTML = '<div class="insights-income-empty-state">No completed Income months in this period. Monthly distribution, average and range are N/A.</div>';
+    return;
+  }
+  const maxValue = Math.max(...values);
+  host.innerHTML = completed.map(month => {
+    const value = totals.get(month.key) || 0;
+    const width = maxValue > 0 ? value / maxValue * 100 : 0;
+    const label = month.date.toLocaleDateString('en-US',{month:'short',year:'2-digit'});
+    return '<div class="insights-income-month-row"><span class="insights-income-month-label">' + label + '</span><span class="insights-income-month-track"><span class="insights-income-month-fill" style="display:block;width:' + width.toFixed(2) + '%"></span></span><strong class="insights-income-month-value">' + formatIncomeAmount(value) + '</strong></div>';
+  }).join('');
+}
+function renderIncomeReliability() {
+  const months = getIncomePeriodMonths(insightsIncomeReliabilityPeriod);
+  const completion = getIncomeCompletionMap(insightsIncomeData.completion);
+  const completed = months.filter(month => completion.get(month.key) === true);
+  const periodComplete = completed.length === insightsIncomeReliabilityPeriod;
+  const entries = insightsIncomeData.entries.filter(entry => String(entry.financial_type || '').toLowerCase() === 'income');
+  const bySource = new Map();
+  entries.forEach(entry => {
+    const month = String(entry.entry_date || '').slice(0,7);
+    if (!months.some(item => item.key === month) || (Number(entry.amount) || 0) <= 0) return;
+    const key = getIncomeIdentityKey(entry);
+    if (!bySource.has(key)) bySource.set(key,{key,title:getIncomeIdentityName(entry.item_identity_id,entry.title),months:new Set()});
+    bySource.get(key).months.add(month);
+  });
+  const rows = [...bySource.values()].map(source => {
+    const count = completed.filter(month => source.months.has(month.key)).length;
+    const recurring = periodComplete && count >= (insightsIncomeReliabilityPeriod === 6 ? 5 : 10);
+    const status = !periodComplete ? 'Insufficient completed months' : recurring ? 'Recurring' : 'Not recurring';
+    return {...source,count,recurring,status};
+  }).sort((a,b)=>b.count-a.count || a.title.localeCompare(b.title));
+  const host = document.getElementById('insightsIncomeReliabilityContent');
+  if (!rows.length) {
+    host.innerHTML = '<div class="insights-income-reliability-empty"><i data-lucide="calendar-check"></i><strong>No income sources in this period</strong><span>Sources appear here when they have positive income in at least one selected month.</span></div>';
+    lucide.createIcons();
+    return;
+  }
+  host.innerHTML = '<div class="insights-income-reliability-list">' + rows.map(row => '<div class="insights-income-reliability-row"><strong class="insights-income-reliability-name">' + escapeIncomeHtml(row.title) + '</strong><strong class="insights-income-reliability-count">' + row.count + ' / ' + completed.length + '</strong><div class="insights-income-reliability-meta"><span>' + row.count + ' of ' + completed.length + ' completed months</span><span class="insights-income-reliability-status ' + (row.recurring ? 'recurring' : '') + '">' + row.status + '</span></div></div>').join('') + '</div>';
+}
+function renderInsightsIncomeBehavior() {
+  renderIncomeSources();
+  renderIncomeStability();
+  renderIncomeReliability();
+}
+async function loadInsightsIncomeBehavior() {
+  const requestId = ++insightsIncomeRequestId;
+  const selectedKey = getIncomeMonthKey(selected);
+  const months = getIncomePeriodMonths(12);
+  const firstKey = months[0]?.key || selectedKey;
+  const startText = firstKey + '-01';
+  const endDate = new Date(selected.getFullYear(), selected.getMonth()+1, 1);
+  const endText = getIncomeMonthKey(endDate) + '-01';
+  try {
+    const [entryResult, completionResult] = await Promise.all([
+      supabaseClient.from('financial_entries').select('amount,entry_date,financial_type,title,item_identity_id,icon').eq('financial_type','Income').gte('entry_date',startText).lt('entry_date',endText).order('entry_date',{ascending:true}).order('id',{ascending:true}),
+      supabaseClient.from('financial_month_completion').select('entry_month,financial_type,is_completed').eq('financial_type','Income').gte('entry_month',startText).lt('entry_month',endText)
+    ]);
+    if (entryResult.error) throw entryResult.error;
+    if (completionResult.error) throw completionResult.error;
+    if (requestId !== insightsIncomeRequestId || selectedKey !== getIncomeMonthKey(selected)) return;
+    insightsIncomeData = { entries: entryResult.data || [], completion: completionResult.data || [], identities: entryItemIdentityRecords.filter(item => item.type === 'Income'), loadedMonth: selectedKey };
+    renderInsightsIncomeBehavior();
+  } catch (error) {
+    if (requestId !== insightsIncomeRequestId || selectedKey !== getIncomeMonthKey(selected)) return;
+    console.error('Income & Balance data error:', error);
+    const sources = document.getElementById('insightsIncomeSourceContent');
+    const distribution = document.getElementById('insightsIncomeDistribution');
+    const reliability = document.getElementById('insightsIncomeReliabilityContent');
+    if (sources) sources.innerHTML = '<div class="insights-income-source-empty"><strong>Unable to load Income data</strong><span>Please try again later.</span></div>';
+    if (distribution) distribution.innerHTML = '<div class="insights-income-empty-state">Unable to load completed Income months.</div>';
+    if (reliability) reliability.innerHTML = '<div class="insights-income-reliability-empty"><strong>Unable to load Income data</strong><span>Please try again later.</span></div>';
+  }
+}
+function initializeInsightsIncomeBehavior() {
+  document.querySelectorAll('[data-income-stability-period]').forEach(button => button.addEventListener('click', () => {
+    insightsIncomeStabilityPeriod = Number(button.dataset.incomeStabilityPeriod) === 12 ? 12 : 6;
+    document.querySelectorAll('[data-income-stability-period]').forEach(option => {
+      const active = option === button; option.classList.toggle('active',active); option.setAttribute('aria-pressed',active?'true':'false');
+    });
+    renderIncomeStability();
+  }));
+  document.querySelectorAll('[data-income-reliability-period]').forEach(button => button.addEventListener('click', () => {
+    insightsIncomeReliabilityPeriod = Number(button.dataset.incomeReliabilityPeriod) === 12 ? 12 : 6;
+    document.querySelectorAll('[data-income-reliability-period]').forEach(option => {
+      const active = option === button; option.classList.toggle('active',active); option.setAttribute('aria-pressed',active?'true':'false');
+    });
+    renderIncomeReliability();
+  }));
+  const modal = document.getElementById('insightsIncomeAllModal');
+  const close = () => { modal.hidden = true; document.body.classList.remove('modal-open'); };
+  document.getElementById('insightsIncomeModalClose')?.addEventListener('click',close);
+  modal?.querySelectorAll('[data-income-modal-close]').forEach(el=>el.addEventListener('click',close));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape' && modal && !modal.hidden) close();});
+}
+
 function getInsightsMonthlyTotals(entries) {
   const totals = { income: 0, expense: 0, deduction: 0 };
   (entries || []).forEach(item => {
@@ -6573,19 +6829,6 @@ function initializeInsightsFinancialBehaviorPages() {
         option.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       renderInsightsBehaviorCharts();
-    });
-  });
-  document.querySelectorAll('[data-income-stability-period], [data-income-reliability-period]').forEach(button => {
-    button.addEventListener('click', () => {
-      const selector = button.hasAttribute('data-income-stability-period') ? '[data-income-stability-period]' : '[data-income-reliability-period]';
-      document.querySelectorAll(selector).forEach(option => {
-        const active = option === button;
-        option.classList.toggle('active', active);
-        option.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      const period = Number(button.dataset.incomeStabilityPeriod || button.dataset.incomeReliabilityPeriod) === 12 ? 12 : 6;
-      const count = button.hasAttribute('data-income-stability-period') ? document.querySelector('.insights-income-month-count') : null;
-      if (count) count.textContent = '— of ' + period + ' completed months';
     });
   });
   const incomeStack = document.getElementById('insightsIncomeCardStack');
@@ -11635,6 +11878,7 @@ function showPage(page) {
   initializeInsightsFinancialTrend();
   initializeInsightsExpenseBreakdownPages();
   initializeInsightsFinancialBehaviorPages();
+  initializeInsightsIncomeBehavior();
   renderInsightsBehaviorCharts();
   renderPeriod();
   fetchOverviewData();

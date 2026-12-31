@@ -6585,22 +6585,52 @@ function renderInsightsBehaviorCharts() {
     : [10400,11000,10800,11800,11500,11700];
   const average = expense.reduce((sum,value)=>sum+value,0)/expense.length;
   if (stabilityEl) {
-    const plotWidth = Math.max(0, stabilityEl.clientWidth - 20);
-    const categoryGap = plotWidth * (1 - 0.42) / expense.length;
-    const averageLineWidth = Math.max(0, plotWidth - categoryGap);
-    const options = {
-      ...common,
-      chart:{...common.chart,type:'bar',height:190},
-      series:[{name:'Expenses',data:expense}],
-      colors:['#de3e52'],
-      fill:{type:'solid',opacity:1},
-      stroke:{show:false,width:0},
-      annotations:{yaxis:[{y:average,borderColor:'#B2D96A',borderWidth:2,strokeDashArray:5,strokeLineCap:'butt',offsetX:categoryGap/2,width:averageLineWidth,label:{show:false}}]},
-      plotOptions:{bar:{horizontal:false,columnWidth:'42%',borderRadius:5,borderRadiusApplication:'end'}},
-      markers:{size:0,hover:{size:0}}
-    };
-    if (insightsBehaviorStabilityChart) insightsBehaviorStabilityChart.updateOptions({...options,xaxis:{...common.xaxis,categories:stabilityLabels}},false,false);
-    else { insightsBehaviorStabilityChart = new ApexCharts(stabilityEl,{...options,xaxis:{...common.xaxis,categories:stabilityLabels}}); insightsBehaviorStabilityChart.render(); }
+    if (insightsBehaviorStabilityChart) {
+      insightsBehaviorStabilityChart.destroy();
+      insightsBehaviorStabilityChart = null;
+    }
+    const chartWidth = 360;
+    const left = 20;
+    const right = 340;
+    const top = 12;
+    const baseline = 150;
+    const plotWidth = right - left;
+    const step = plotWidth / expense.length;
+    const barWidth = step * 0.42;
+    const maxValue = Math.ceil(Math.max(...expense) / 1000) * 1000 + 1000;
+    const yFor = value => baseline - (value / maxValue) * (baseline - top);
+    const bars = expense.map((value,index) => {
+      const x = left + step * index + (step - barWidth) / 2;
+      const y = yFor(value);
+      const radius = Math.min(5, barWidth / 2, (baseline - y) / 2);
+      const path = [
+        `M ${x} ${baseline}`,
+        `L ${x} ${y + radius}`,
+        `Q ${x} ${y} ${x + radius} ${y}`,
+        `L ${x + barWidth - radius} ${y}`,
+        `Q ${x + barWidth} ${y} ${x + barWidth} ${y + radius}`,
+        `L ${x + barWidth} ${baseline} Z`
+      ].join(' ');
+      return `<path d="${path}" fill="#de3e52"/>`;
+    }).join('');
+    const averageY = yFor(average);
+    const firstBarLeft = left + (step - barWidth) / 2;
+    const lastBarRight = left + step * (expense.length - 1) + (step + barWidth) / 2;
+    const gridLines = [0.25,0.5,0.75,1].map(fraction => {
+      const y = top + (baseline - top) * fraction;
+      return `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>`;
+    }).join('');
+    const monthLabels = stabilityLabels.map((label,index) => {
+      const x = left + step * (index + 0.5);
+      return `<text x="${x}" y="174" text-anchor="middle" fill="rgba(255,255,255,.48)" font-size="10" font-family="inherit">${label}</text>`;
+    }).join('');
+    stabilityEl.innerHTML = `
+      <svg viewBox="0 0 ${chartWidth} 190" width="100%" height="190" role="img" aria-label="Monthly expenses with average reference line" preserveAspectRatio="none">
+        ${gridLines}
+        ${bars}
+        <line x1="${firstBarLeft}" y1="${averageY}" x2="${lastBarRight}" y2="${averageY}" stroke="#B2D96A" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="butt"/>
+        ${monthLabels}
+      </svg>`;
   }
 }
 

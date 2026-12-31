@@ -6513,6 +6513,7 @@ function renderEntriesCompletionStatus(){
   const status=document.getElementById(id),button=card.querySelector('[data-mark-completed="'+type+'"]');if(!status||!button)return;
   const done=getInsightsBehaviorMonthStatus(monthKey,type);status.classList.toggle('is-completed',done);status.classList.toggle('is-future',future);
   if(future){status.textContent='Future month · Not started';button.textContent='Unavailable';button.disabled=true}
+  else if(insightsBehaviorDataState==='loading'){status.textContent='Loading...';button.textContent='Loading';button.disabled=true}
   else if(done){status.textContent='Completed';button.textContent='Completed';button.disabled=true}
   else if(insightsBehaviorDataState==='error'){status.textContent='Unable to load status';button.textContent='Retry';button.disabled=false}
   else{status.textContent='Not completed';button.textContent='Mark completed';button.disabled=false}

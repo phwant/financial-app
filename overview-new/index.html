@@ -6198,7 +6198,7 @@ function renderInsightsBreakdownComparison(elementId, currentValue, previousValu
     (difference / Math.abs(previousValue)) * 100
   );
   element.appendChild(document.createTextNode(
-    Math.abs(percent) + '% vs Prev. Month ('
+    Math.abs(percent) + '% vs Prev. Month (' +
     formatInsightsBaht(difference, true) + ')'
   ));
   if (difference > 0) element.classList.add('up');

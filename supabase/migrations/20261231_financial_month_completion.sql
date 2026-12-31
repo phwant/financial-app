@@ -208,10 +208,19 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   v_effective_month date;
+  v_old_identity_id public.item_identity_expense_type_history.item_identity_id%TYPE;
+  v_new_identity_id public.item_identity_expense_type_history.item_identity_id%TYPE;
 BEGIN
+  IF TG_OP <> 'INSERT' THEN
+    v_old_identity_id := OLD.item_identity_id;
+  END IF;
+  IF TG_OP <> 'DELETE' THEN
+    v_new_identity_id := NEW.item_identity_id;
+  END IF;
+
   IF TG_OP = 'UPDATE' THEN
     v_effective_month := LEAST(
       date_trunc('month', OLD.effective_month)::date,
@@ -225,14 +234,21 @@ BEGIN
 
   IF v_effective_month IS NOT NULL
      AND v_effective_month >= DATE '2025-01-01' THEN
-    UPDATE public.financial_month_completion
+    UPDATE public.financial_month_completion AS completion
     SET
       is_completed = false,
       completed_at = NULL,
       updated_at = now()
-    WHERE financial_type = 'Expense'
-      AND entry_month >= v_effective_month
-      AND is_completed = true;
+    WHERE completion.financial_type = 'Expense'
+      AND completion.entry_month >= v_effective_month
+      AND completion.is_completed = true
+      AND EXISTS (
+        SELECT 1
+        FROM public.financial_entries AS entry
+        WHERE entry.financial_type = 'Expense'
+          AND entry.item_identity_id IN (v_old_identity_id, v_new_identity_id)
+          AND date_trunc('month', entry.entry_date)::date = completion.entry_month
+      );
   END IF;
 
   IF TG_OP = 'DELETE' THEN
@@ -240,7 +256,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 DROP TRIGGER IF EXISTS item_identity_expense_type_history_invalidate_completion
 ON public.item_identity_expense_type_history;

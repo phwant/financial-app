@@ -5425,6 +5425,7 @@ async function fetchOverviewData() {
     if (currentResult.error) throw currentResult.error;
     if (previousResult.error) throw previousResult.error;
     await loadInsightsFinancialBehaviorData(requestId);
+    if (requestId !== fetchRequestId) return;
     const identityById = new Map(
       entryItemIdentityRecords.map(item => [
         String(item.id),
@@ -6670,7 +6671,7 @@ function renderInsightsBehaviorCharts(){
   if(insightsBehaviorFixedVariableChart){insightsBehaviorFixedVariableChart.updateOptions(options,false,false);insightsBehaviorFixedVariableChart.updateSeries(options.series,false)}
   else{insightsBehaviorFixedVariableChart=new ApexCharts(fixedEl,options);insightsBehaviorFixedVariableChart.render()}
  }
- if(fixedCaption){const count=trendMonths.filter(d=>getInsightsBehaviorMonthStatus(getInsightsBehaviorMonthKey(d),'Expense')).length;fixedCaption.textContent=count?'Completed months show actual Fixed and Variable totals. Incomplete months without entries show N/A.':'No completed Expense months in this period yet.'}
+ if(fixedCaption){const count=trendMonths.filter(d=>getInsightsBehaviorMonthStatus(getInsightsBehaviorMonthKey(d),'Expense')).length;fixedCaption.textContent=count?'Completed months show actual Fixed and Variable totals. Uncategorized expenses are excluded. Incomplete months without records show N/A.':'No completed Expense months in this period yet.'}
  const stability=stabilityMonths.map(date=>{const key=getInsightsBehaviorMonthKey(date),data=summaryFor(key);return chartValue(key,data.total)});
  const completed=stabilityMonths.filter(d=>getInsightsBehaviorMonthStatus(getInsightsBehaviorMonthKey(d),'Expense')).map(d=>summaryFor(getInsightsBehaviorMonthKey(d)).total);
  const average=completed.length?completed.reduce((a,b)=>a+b,0)/completed.length:null;

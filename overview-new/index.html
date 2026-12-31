@@ -6596,7 +6596,7 @@ function renderInsightsBehaviorCharts() {
     const baseline = 151;
     const plotWidth = right - left;
     const step = plotWidth / expense.length;
-    const barWidth = step * 0.56;
+    const barWidth = step * 0.42;
     const maxValue = Math.ceil(Math.max(...expense) / 1000) * 1000 + 1000;
     const yFor = value => baseline - (value / maxValue) * (baseline - top);
     const bars = expense.map((value,index) => {

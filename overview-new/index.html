@@ -6472,7 +6472,7 @@ function setInsightsBehaviorPage(page, smooth = true) {
 
 function initializeInsightsFinancialBehaviorPages() {
   const swipe = document.getElementById('insightsFinancialBehaviorSwipe');
-  const tabs = document.querySelectorAll('[data-behavior-page].entry-type-option');
+  const tabs = document.querySelectorAll('[data-behavior-page].insights-item-type-option');
   if (!swipe || !tabs.length) return;
   let frame = 0;
   swipe.addEventListener('scroll', () => {

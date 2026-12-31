@@ -3323,13 +3323,15 @@ body.modal-open{
   font-weight:650;
   font-variant-numeric:tabular-nums;
 }
-.insights-breakdown-share{white-space:nowrap}
+.insights-breakdown-share{white-space:nowrap;flex-shrink:0}
 .insights-breakdown-comparison{
   display:inline-flex;
   align-items:center;
   gap:4px;
   min-width:0;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .insights-breakdown-comparison svg{
   width:11px;
@@ -6196,7 +6198,7 @@ function renderInsightsBreakdownComparison(elementId, currentValue, previousValu
     (difference / Math.abs(previousValue)) * 100
   );
   element.appendChild(document.createTextNode(
-    Math.abs(percent) + '% vs Previous Month (' +
+    Math.abs(percent) + '% vs Prev. Month (' +
     formatInsightsBaht(difference, true) + ')'
   ));
   if (difference > 0) element.classList.add('up');
@@ -6269,7 +6271,7 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
     ).style.width = Math.min(100, Math.max(0, share)) + '%';
     document.getElementById(
       'insightsBreakdown' + label + 'Share'
-    ).textContent = share.toFixed(1) + '% of expenses';
+    ).textContent = share.toFixed(1) + '%';
     renderInsightsBreakdownComparison(
       comparisonIds[key],
       amount,

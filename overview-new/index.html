@@ -3922,7 +3922,7 @@ body.modal-open{
 .insights-behavior-card-heading p{margin:4px 0 0;color:rgba(255,255,255,.52);font-size:10px;line-height:1.4;font-weight:600}
 .insights-behavior-period{gap:2px;padding:2px}
 .insights-behavior-period button{min-width:31px;min-height:24px;padding:5px 7px;font-size:9px}
-.insights-behavior-chart{width:100%;min-height:185px;margin:9px -2px 0}
+.insights-behavior-chart{width:100%;min-height:205px;margin:9px -2px 0}
 .insights-behavior-legend{display:flex;align-items:center;gap:16px;margin-top:4px;padding:0 4px;color:rgba(255,255,255,.72);font-size:10px;font-weight:700}
 .insights-behavior-legend span{display:inline-flex;align-items:center;gap:6px}
 .insights-behavior-legend i{width:8px;height:8px;border-radius:50%}
@@ -6589,10 +6589,11 @@ function renderInsightsBehaviorCharts() {
       insightsBehaviorStabilityChart = null;
     }
     const chartWidth = 360;
+    const chartHeight = 210;
     const left = 20;
     const right = 340;
-    const top = 12;
-    const baseline = 150;
+    const top = 14;
+    const baseline = 174;
     const plotWidth = right - left;
     const step = plotWidth / expense.length;
     const barWidth = step * 0.42;
@@ -6601,7 +6602,7 @@ function renderInsightsBehaviorCharts() {
     const bars = expense.map((value,index) => {
       const x = left + step * index + (step - barWidth) / 2;
       const y = yFor(value);
-      const radius = Math.min(5, barWidth / 2, (baseline - y) / 2);
+      const radius = Math.min(7, barWidth / 2, (baseline - y) / 2);
       const path = [
         `M ${x} ${baseline}`,
         `L ${x} ${y + radius}`,
@@ -6621,10 +6622,10 @@ function renderInsightsBehaviorCharts() {
     }).join('');
     const monthLabels = stabilityLabels.map((label,index) => {
       const x = left + step * (index + 0.5);
-      return `<text x="${x}" y="174" text-anchor="middle" fill="rgba(255,255,255,.48)" font-size="10" font-family="inherit">${label}</text>`;
+      return `<text x="${x}" y="198" text-anchor="middle" fill="rgba(255,255,255,.48)" font-size="10" font-family="inherit">${label}</text>`;
     }).join('');
     stabilityEl.innerHTML = `
-      <svg viewBox="0 0 ${chartWidth} 190" width="100%" height="190" role="img" aria-label="Monthly expenses with average reference line" preserveAspectRatio="none">
+      <svg viewBox="0 0 ${chartWidth} ${chartHeight}" width="100%" height="${chartHeight}" role="img" aria-label="Monthly expenses with average reference line" preserveAspectRatio="none">
         ${gridLines}
         ${bars}
         <line x1="${firstBarLeft}" y1="${averageY}" x2="${lastBarRight}" y2="${averageY}" stroke="#B2D96A" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="butt"/>

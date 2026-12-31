@@ -6671,7 +6671,9 @@ function updateInsightsBehaviorCompletionUI() {
       button.textContent = 'Reopen';
       button.disabled = insightsBehaviorCompletionBusy;
     } else if (isFuture) {
-      status.querySelector('span').textContent = 'Future month · Not started';
+      status.querySelector('span').textContent = insightsBehaviorMonthHasEntries(monthKey, type)
+        ? 'Future month · Recorded, not completed'
+        : 'Future month · Not started';
       button.textContent = 'Not available';
       button.disabled = true;
     } else {

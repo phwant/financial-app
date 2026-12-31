@@ -4462,7 +4462,7 @@ body.modal-open{
                   <span><i class="fixed"></i>Fixed</span>
                   <span><i class="variable"></i>Variable</span>
                 </div>
-                <p class="insights-behavior-preview-note">Illustrative chart preview · Financial data is not connected yet</p>
+                <p class="insights-behavior-preview-note">Loading saved Expense data…</p>
                 <div class="insights-behavior-data-note"><i data-lucide="info"></i><span>Months without completed Expense data will show N/A and break the trend line.</span></div>
                 </section>
 
@@ -4478,7 +4478,7 @@ body.modal-open{
                   </div>
                 </div>
                 <div id="insightsBehaviorStabilityChart" class="insights-behavior-chart" role="img" aria-label="Monthly saved expenses with average reference line"></div>
-                <p class="insights-behavior-preview-note">Illustrative chart preview · Average reference line</p>
+                <p class="insights-behavior-preview-note">Loading saved Expense data…</p>
                 <div class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only completed months are used for the historical average. The current month shows recorded data so far.</span></div>
                 </section>
 
@@ -4502,7 +4502,7 @@ body.modal-open{
                   <div><span class="insights-behavior-status new"></span><span><strong>New recurring</strong><small>Has newly met the recurring criteria</small></span></div>
                   <div><span class="insights-behavior-status absent"></span><span><strong>Not recorded this month</strong><small>Only shown when the selected month is Expense Completed</small></span></div>
                 </div>
-                <p class="insights-behavior-preview-note">Recurring item list will be connected after the UI review.</p>
+                <p class="insights-behavior-preview-note">Loading recurring Expense data…</p>
                 </section>
               </div>
               <p class="insights-behavior-swipe-hint" id="insightsBehaviorCardHint" aria-live="polite">Swipe up for next card · 1 of 3</p>
@@ -6511,6 +6511,7 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
 let insightsBehaviorEntries = [];
 let insightsBehaviorCompletion = new Map();
 let insightsBehaviorDataError = null;
+let insightsBehaviorDataLoading = true;
 let insightsBehaviorDataRequestId = 0;
 let insightsBehaviorCompletionBusy = false;
 let insightsBehaviorPageIndex = 0;
@@ -6651,6 +6652,12 @@ function updateInsightsBehaviorCompletionUI() {
     const button = document.querySelector('[data-completion-action="' + type + '"]');
     if (!status || !button) return;
     status.classList.remove('is-complete');
+    if (insightsBehaviorDataLoading) {
+      status.querySelector('span').textContent = 'Loading';
+      button.textContent = 'Loading';
+      button.disabled = true;
+      return;
+    }
     if (insightsBehaviorDataError) {
       status.querySelector('span').textContent = 'Unavailable';
       button.textContent = 'Unavailable';
@@ -6677,6 +6684,8 @@ function updateInsightsBehaviorCompletionUI() {
 
 async function loadInsightsBehaviorData() {
   const requestId = ++insightsBehaviorDataRequestId;
+  insightsBehaviorDataLoading = true;
+  updateInsightsBehaviorCompletionUI();
   const end = new Date(selected.getFullYear(), selected.getMonth() + 1, 1);
   const start = new Date(selected.getFullYear(), selected.getMonth() - 12, 1);
   const formatDate = date => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-01';
@@ -6710,6 +6719,7 @@ async function loadInsightsBehaviorData() {
     insightsBehaviorCompletion = new Map();
     insightsBehaviorDataError = error;
   }
+  insightsBehaviorDataLoading = false;
   updateInsightsBehaviorCompletionUI();
   renderInsightsBehaviorCharts();
   renderInsightsRecurringExpense();
@@ -6798,9 +6808,11 @@ function renderInsightsBehaviorCharts() {
   const fixedNote = document.querySelector('#insightsBehaviorFixedVariableChart + .insights-behavior-legend + .insights-behavior-preview-note');
   if (fixedNote) {
     fixedNote.classList.toggle('is-error', !!insightsBehaviorDataError);
-    fixedNote.textContent = insightsBehaviorDataError
-      ? 'Unable to load real Expense data · Check the completion migration'
-      : 'Actual saved Expense data · Incomplete past months are shown as N/A';
+    fixedNote.textContent = insightsBehaviorDataLoading
+      ? 'Loading saved Expense data…'
+      : insightsBehaviorDataError
+        ? 'Unable to load real Expense data · Check the completion migration'
+        : 'Actual saved Expense data · Incomplete past months are shown as N/A';
   }
   if (fixedEl && typeof ApexCharts !== 'undefined') {
     const options = {
@@ -6828,11 +6840,13 @@ function renderInsightsBehaviorCharts() {
   const stabilityNote = document.querySelector('#insightsBehaviorStabilityChart + .insights-behavior-preview-note');
   if (stabilityNote) {
     stabilityNote.classList.toggle('is-error', !!insightsBehaviorDataError);
-    stabilityNote.textContent = insightsBehaviorDataError
-      ? 'Unable to load real Expense data · Check the completion migration'
-      : average === null
-        ? 'Actual saved Expense data · Average unavailable until a month is completed'
-        : 'Actual saved Expense data · Average of completed months only';
+    stabilityNote.textContent = insightsBehaviorDataLoading
+      ? 'Loading saved Expense data…'
+      : insightsBehaviorDataError
+        ? 'Unable to load real Expense data · Check the completion migration'
+        : average === null
+          ? 'Actual saved Expense data · Average unavailable until a month is completed'
+          : 'Actual saved Expense data · Average of completed months only';
   }
   if (stabilityEl) {
     const chartWidth = 360;

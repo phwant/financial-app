@@ -3890,21 +3890,12 @@ body.modal-open{
 
 /* Financial Behavior — first-page UI preview */
 .insights-financial-behavior{margin-top:28px}
-.insights-behavior-page-nav{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px
+.insights-behavior-page-nav{margin:0 0 14px}
+.insights-behavior-page-nav .insights-item-type-option{
+  min-height:42px;padding:6px 3px;font-size:10px;line-height:1.2;white-space:normal
 }
-.insights-behavior-page-nav .entry-type-option{
-  min-width:0;height:auto;min-height:46px;padding:7px 5px;border-radius:13px;
-  font-size:11px;line-height:1.2;font-weight:750;white-space:normal
-}
-.insights-behavior-page-nav .entry-type-option.active[data-entry-type="Income"]{
-  color:#A5F28A;background:rgba(82,197,29,.30);border-color:rgba(82,197,29,.48)
-}
-.insights-behavior-page-nav .entry-type-option.active[data-entry-type="Expense"]{
-  color:#FF9CAB;background:rgba(222,62,82,.30);border-color:rgba(222,62,82,.48)
-}
-.insights-behavior-page-nav .entry-type-option.active[data-entry-type="Deduction"]{
-  color:#FFC078;background:rgba(235,143,28,.30);border-color:rgba(235,143,28,.48)
+.insights-behavior-page-nav .insights-item-type-option.active{
+  color:#D5FF9A;background:rgba(155,203,67,.13);border-color:rgba(178,217,106,.28)
 }
 .insights-behavior-shell{
   min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;
@@ -3958,8 +3949,7 @@ body.modal-open{
 .insights-behavior-placeholder-content h3{margin:0;color:#fff;font-size:15px;font-weight:800}
 .insights-behavior-placeholder-content p{margin:0;color:rgba(255,255,255,.52);font-size:11px;line-height:1.5}
 @media(max-width:380px){
-  .insights-behavior-page-nav{gap:4px}
-  .insights-behavior-page-nav .entry-type-option{padding-inline:3px;font-size:10px}
+  .insights-behavior-page-nav .insights-item-type-option{padding-inline:2px;font-size:9px}
   .insights-behavior-page{padding-inline:11px}
   .insights-behavior-card{padding:13px}
   .insights-behavior-card-heading h3{font-size:13px}
@@ -4393,61 +4383,6 @@ body.modal-open{
         </div>
       </section>
 
-      <div class="insights-section-heading insights-item-section-heading">
-        <div class="insights-section-heading-copy">
-          <h2 id="insightsItemComparisonTitle">Monthly Item Comparison</h2>
-          <p class="insights-section-description">Compare each parent item's expenses across months</p>
-        </div>
-      </div>
-      <section class="insights-item-comparison" aria-labelledby="insightsItemComparisonTitle">
-        <div class="insights-item-period-card">
-          <div class="insights-item-type-title">Transaction Type</div>
-          <div class="insights-item-type-selector" role="group" aria-label="Comparison transaction type">
-            <button type="button" class="insights-item-type-option" data-item-type="Income" aria-pressed="false"><i data-lucide="trending-up" aria-hidden="true"></i><span>Income</span></button>
-            <button type="button" class="insights-item-type-option active" data-item-type="Expense" aria-pressed="true"><i data-lucide="trending-down" aria-hidden="true"></i><span>Expense</span></button>
-            <button type="button" class="insights-item-type-option" data-item-type="Deduction" aria-pressed="false"><i data-lucide="receipt-text" aria-hidden="true"></i><span>Deduction</span></button>
-          </div>
-          <div class="insights-item-period-title">Period</div>
-          <div class="insights-item-presets" role="group" aria-label="Comparison period">
-            <button type="button" class="insights-item-preset active" data-item-period="3" aria-pressed="true">3M</button>
-            <button type="button" class="insights-item-preset" data-item-period="6" aria-pressed="false">6M</button>
-            <button type="button" class="insights-item-preset" data-item-period="12" aria-pressed="false">12M</button>
-            <button type="button" class="insights-item-preset" data-item-period="custom" aria-pressed="false">Custom</button>
-          </div>
-          <div class="insights-item-period-caption" id="insightsItemPeriodCaption" aria-live="polite">Loading period...</div>
-          <div class="insights-item-custom-fields" id="insightsItemCustomFields" hidden>
-            <label class="insights-item-date-field">
-              <span>FROM</span>
-              <span class="insights-item-date-value" id="insightsItemFromLabel">Dec 2026</span>
-              <input id="insightsItemFrom" type="month" aria-label="Start month">
-            </label>
-            <label class="insights-item-date-field">
-              <span>TO</span>
-              <span class="insights-item-date-value" id="insightsItemToLabel">Dec 2026</span>
-              <input id="insightsItemTo" type="month" aria-label="End month">
-            </label>
-            <button type="button" class="insights-item-apply" id="insightsItemApply">Apply</button>
-          </div>
-        </div>
-        <div class="insights-item-table-section">
-          <div class="insights-item-table-heading-row">
-            <div class="insights-item-table-heading" id="insightsItemTableHeading">Monthly expenses by item</div>
-            <span class="insights-item-swipe-hint">Swipe to explore <i data-lucide="arrow-right" aria-hidden="true"></i></span>
-          </div>
-          <div class="insights-item-navigator" id="insightsItemNavigator" hidden>
-            <div class="insights-item-navigator-search-wrap">
-              <i data-lucide="search" aria-hidden="true"></i>
-              <input type="search" id="insightsItemNavigatorSearch" placeholder="Find an item..." autocomplete="off" aria-label="Find a parent item">
-              <div class="insights-item-navigator-results" id="insightsItemNavigatorResults" hidden></div>
-            </div>
-            <div class="insights-item-navigator-count" id="insightsItemNavigatorCount" aria-live="polite">1 / 1</div>
-          </div>
-          <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison cards">
-            <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>
-          </div>
-        </div>
-      </section>
-
       <section class="insights-financial-behavior" aria-labelledby="insightsFinancialBehaviorTitle">
         <div class="insights-section-heading">
           <div class="insights-section-heading-copy">
@@ -4455,10 +4390,10 @@ body.modal-open{
             <p class="insights-section-description">Understand your financial patterns over time</p>
           </div>
         </div>
-        <div class="insights-behavior-page-nav" role="group" aria-label="Financial Behavior pages">
-          <button type="button" class="entry-type-option active" data-entry-type="Income" data-behavior-page="0" aria-pressed="true">Spending Pattern</button>
-          <button type="button" class="entry-type-option" data-entry-type="Expense" data-behavior-page="1" aria-pressed="false">Income &amp; Balance</button>
-          <button type="button" class="entry-type-option" data-entry-type="Deduction" data-behavior-page="2" aria-pressed="false">Work Behavior</button>
+        <div class="insights-behavior-page-nav insights-item-type-selector" role="group" aria-label="Financial Behavior pages">
+          <button type="button" class="insights-item-type-option active" data-behavior-page="0" aria-pressed="true"><span>Spending Pattern</span></button>
+          <button type="button" class="insights-item-type-option" data-behavior-page="1" aria-pressed="false"><span>Income &amp; Balance</span></button>
+          <button type="button" class="insights-item-type-option" data-behavior-page="2" aria-pressed="false"><span>Work Behavior</span></button>
         </div>
         <div class="insights-behavior-shell">
           <div class="insights-summary-swipe insights-behavior-swipe" id="insightsFinancialBehaviorSwipe">
@@ -4543,6 +4478,61 @@ body.modal-open{
         </div>
       </section>
     </section>
+      <div class="insights-section-heading insights-item-section-heading">
+        <div class="insights-section-heading-copy">
+          <h2 id="insightsItemComparisonTitle">Monthly Item Comparison</h2>
+          <p class="insights-section-description">Compare each parent item's expenses across months</p>
+        </div>
+      </div>
+      <section class="insights-item-comparison" aria-labelledby="insightsItemComparisonTitle">
+        <div class="insights-item-period-card">
+          <div class="insights-item-type-title">Transaction Type</div>
+          <div class="insights-item-type-selector" role="group" aria-label="Comparison transaction type">
+            <button type="button" class="insights-item-type-option" data-item-type="Income" aria-pressed="false"><i data-lucide="trending-up" aria-hidden="true"></i><span>Income</span></button>
+            <button type="button" class="insights-item-type-option active" data-item-type="Expense" aria-pressed="true"><i data-lucide="trending-down" aria-hidden="true"></i><span>Expense</span></button>
+            <button type="button" class="insights-item-type-option" data-item-type="Deduction" aria-pressed="false"><i data-lucide="receipt-text" aria-hidden="true"></i><span>Deduction</span></button>
+          </div>
+          <div class="insights-item-period-title">Period</div>
+          <div class="insights-item-presets" role="group" aria-label="Comparison period">
+            <button type="button" class="insights-item-preset active" data-item-period="3" aria-pressed="true">3M</button>
+            <button type="button" class="insights-item-preset" data-item-period="6" aria-pressed="false">6M</button>
+            <button type="button" class="insights-item-preset" data-item-period="12" aria-pressed="false">12M</button>
+            <button type="button" class="insights-item-preset" data-item-period="custom" aria-pressed="false">Custom</button>
+          </div>
+          <div class="insights-item-period-caption" id="insightsItemPeriodCaption" aria-live="polite">Loading period...</div>
+          <div class="insights-item-custom-fields" id="insightsItemCustomFields" hidden>
+            <label class="insights-item-date-field">
+              <span>FROM</span>
+              <span class="insights-item-date-value" id="insightsItemFromLabel">Dec 2026</span>
+              <input id="insightsItemFrom" type="month" aria-label="Start month">
+            </label>
+            <label class="insights-item-date-field">
+              <span>TO</span>
+              <span class="insights-item-date-value" id="insightsItemToLabel">Dec 2026</span>
+              <input id="insightsItemTo" type="month" aria-label="End month">
+            </label>
+            <button type="button" class="insights-item-apply" id="insightsItemApply">Apply</button>
+          </div>
+        </div>
+        <div class="insights-item-table-section">
+          <div class="insights-item-table-heading-row">
+            <div class="insights-item-table-heading" id="insightsItemTableHeading">Monthly expenses by item</div>
+            <span class="insights-item-swipe-hint">Swipe to explore <i data-lucide="arrow-right" aria-hidden="true"></i></span>
+          </div>
+          <div class="insights-item-navigator" id="insightsItemNavigator" hidden>
+            <div class="insights-item-navigator-search-wrap">
+              <i data-lucide="search" aria-hidden="true"></i>
+              <input type="search" id="insightsItemNavigatorSearch" placeholder="Find an item..." autocomplete="off" aria-label="Find a parent item">
+              <div class="insights-item-navigator-results" id="insightsItemNavigatorResults" hidden></div>
+            </div>
+            <div class="insights-item-navigator-count" id="insightsItemNavigatorCount" aria-live="polite">1 / 1</div>
+          </div>
+          <div class="insights-item-table-scroll" id="insightsItemTableScroll" tabindex="0" aria-label="Monthly item comparison cards">
+            <div id="insightsItemTableContent" class="insights-item-table-state">Loading item comparison...</div>
+          </div>
+        </div>
+      </section>
+
       <section class="summary-card" id="overviewSummary" aria-label="Summary">
         <div class="donut-wrap">
           <div id="expenseDonut" class="donut-chart"></div>

@@ -3898,9 +3898,8 @@ body.modal-open{
   color:#D5FF9A;background:rgba(155,203,67,.13);border-color:rgba(178,217,106,.28)
 }
 .insights-behavior-shell{
-  min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;
-  background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
-  box-shadow:0 9px 26px rgba(0,0,0,.12)
+  min-width:0;overflow:visible;border:0;border-radius:0;
+  background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
 }
 .insights-behavior-swipe{min-width:0;overflow-y:hidden;overscroll-behavior-y:contain;overscroll-behavior-x:auto}
 .insights-behavior-swipe .insights-summary-page{scroll-snap-stop:normal}
@@ -3912,9 +3911,10 @@ body.modal-open{
 }
 .insights-behavior-card-stack::-webkit-scrollbar{display:none}
 .insights-behavior-card{
-  flex:0 0 auto;min-height:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;
-  padding:17px;border:1px solid rgba(255,255,255,.11);border-radius:19px;
-  background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)
+  box-sizing:border-box;flex:0 0 100%;min-height:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;
+  padding:22px;border:1px solid rgba(255,255,255,.2);border-radius:25px;
+  background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  box-shadow:0 9px 26px rgba(0,0,0,.12)
 }
 .insights-behavior-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
 .insights-behavior-card-heading>div:first-child{min-width:0}
@@ -3957,10 +3957,34 @@ body.modal-open{
 .insights-behavior-placeholder-content>svg{width:30px;height:30px;color:rgba(255,255,255,.48)}
 .insights-behavior-placeholder-content h3{margin:0;color:#fff;font-size:15px;font-weight:800}
 .insights-behavior-placeholder-content p{margin:0;color:rgba(255,255,255,.52);font-size:11px;line-height:1.5}
+.insights-work-card{display:flex;flex-direction:column;gap:0}
+.insights-work-total,.insights-work-breakdown-total{display:flex;flex-direction:column;gap:7px;margin-top:20px;padding:15px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.035)}
+.insights-work-total span,.insights-work-breakdown-total span{color:rgba(255,255,255,.55);font-size:10px;font-weight:700}
+.insights-work-total strong,.insights-work-breakdown-total strong{color:#fff;font-size:24px;font-weight:850;font-variant-numeric:tabular-nums}
+.insights-work-total small{color:rgba(255,255,255,.42);font-size:9px;line-height:1.45}
+.insights-work-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.insights-work-summary-grid>div{display:flex;flex-direction:column;gap:7px;padding:11px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025)}
+.insights-work-summary-grid span{color:rgba(255,255,255,.5);font-size:9px;font-weight:700}
+.insights-work-summary-grid strong{color:rgba(255,255,255,.85);font-size:14px;font-weight:800}
+.insights-work-highlights,.insights-work-breakdown-section{margin-top:15px;padding:13px;border-radius:13px;background:rgba(255,255,255,.035)}
+.insights-work-highlights>strong,.insights-work-breakdown-section>strong{color:rgba(255,255,255,.85);font-size:10px;font-weight:800}
+.insights-work-highlights p,.insights-work-breakdown-section p{margin:7px 0 0;color:rgba(255,255,255,.48);font-size:9px;line-height:1.5}
+.insights-work-change-groups{display:grid;gap:10px;margin-top:17px}
+.insights-work-change-groups>div{padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.025)}
+.insights-work-change-groups>div>strong{display:block;font-size:10px;font-weight:800}
+.insights-work-change-groups>div>span{display:block;margin-top:4px;color:rgba(255,255,255,.45);font-size:9px}
+.insights-work-change-groups>div>p{margin:9px 0 0;color:rgba(255,255,255,.5);font-size:9px}
+.insights-work-change-groups .decreased{color:#72B84A}
+.insights-work-change-groups .increased{color:#e36a6a}
+.insights-work-change-groups .new{color:#D5FF9A}
+.insights-work-change-groups .absent{color:rgba(255,255,255,.62)}
+.insights-work-breakdown-empty{margin-top:10px;padding:14px;border:1px dashed rgba(255,255,255,.12);border-radius:10px;color:rgba(255,255,255,.4);font-size:9px;line-height:1.5;text-align:center}
+@media(max-width:380px){.insights-work-total,.insights-work-breakdown-total{padding:12px}.insights-work-summary-grid>div{padding:9px}}
+
 @media(max-width:380px){
   .insights-behavior-page-nav .insights-item-type-option{padding-inline:2px;font-size:9px}
   .insights-behavior-page{padding-inline:11px}
-  .insights-behavior-card{padding:15px}
+  .insights-behavior-card{padding:18px}
   .insights-behavior-card-heading h3{font-size:13px}
   .insights-behavior-card-heading p{font-size:9px}
 }
@@ -4553,13 +4577,63 @@ body.modal-open{
               </div>
               <p class="insights-behavior-swipe-hint" id="insightsIncomeCardHint" aria-live="polite">Swipe up for next card · 1 of 3</p>
             </div>
-            <div class="insights-summary-page insights-behavior-page insights-behavior-placeholder" data-behavior-page-panel="2">
-              <div class="insights-behavior-placeholder-content">
-                <i data-lucide="briefcase-business"></i>
-                <h3>Work Behavior</h3>
-                <p>This page will be designed after the first two pages have been reviewed.</p>
+            <div class="insights-summary-page insights-behavior-page" data-behavior-page-panel="2">
+              <div class="insights-behavior-card-stack" id="insightsWorkBehaviorCardStack">
+                <section class="insights-behavior-card insights-work-card" aria-labelledby="insightsWorkOverviewTitle">
+                  <div class="insights-behavior-card-heading">
+                    <div><h3 id="insightsWorkOverviewTitle">Work Deduction Overview</h3><p>Understand work-related deductions this month</p></div>
+                    <span class="insights-behavior-rule">Selected month</span>
+                  </div>
+                  <div class="insights-work-total">
+                    <span>Total Work-related Deduction</span>
+                    <strong>N/A</strong>
+                    <small>Includes attendance and workplace-rule categories only</small>
+                  </div>
+                  <div class="insights-work-summary-grid">
+                    <div><span>Decreased</span><strong>N/A</strong></div>
+                    <div><span>Increased</span><strong>N/A</strong></div>
+                    <div><span>New</span><strong>N/A</strong></div>
+                    <div><span>No longer recorded</span><strong>N/A</strong></div>
+                  </div>
+                  <div class="insights-work-highlights">
+                    <strong>Key Behavior Highlights</strong>
+                    <p>Top changes will appear here after the selected month and comparison baseline are available.</p>
+                  </div>
+                  <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Deduction amount changes are not event counts or a behavior score.</span></p>
+                </section>
+                <section class="insights-behavior-card insights-work-card" aria-labelledby="insightsWorkChangesTitle">
+                  <div class="insights-behavior-card-heading">
+                    <div><h3 id="insightsWorkChangesTitle">Behavior Changes</h3><p>Compare work-related deduction amounts</p></div>
+                    <span class="insights-behavior-rule">MoM</span>
+                  </div>
+                  <div class="insights-work-change-groups">
+                    <div><strong class="decreased">Decreased</strong><span>Top 3 changes · View all</span><p>N/A until comparison data is available.</p></div>
+                    <div><strong class="increased">Increased</strong><span>Top 3 changes · View all</span><p>N/A until comparison data is available.</p></div>
+                    <div><strong class="new">New</strong><span>Top 3 changes · View all</span><p>N/A until comparison data is available.</p></div>
+                    <div><strong class="absent">No longer recorded</strong><span>Top 3 changes · View all</span><p>N/A until comparison data is available.</p></div>
+                  </div>
+                  <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Decreased or increased amounts are shown without assigning an overall positive or negative judgment.</span></p>
+                </section>
+                <section class="insights-behavior-card insights-work-card" aria-labelledby="insightsWorkBreakdownTitle">
+                  <div class="insights-behavior-card-heading">
+                    <div><h3 id="insightsWorkBreakdownTitle">Deduction Breakdown</h3><p>See how all deduction categories are composed</p></div>
+                    <span class="insights-behavior-rule">Selected month</span>
+                  </div>
+                  <div class="insights-work-breakdown-total"><span>Total Deduction</span><strong>N/A</strong></div>
+                  <div class="insights-work-breakdown-section">
+                    <strong>Group Summary</strong>
+                    <p>Work-related · Leave &amp; Health · Financial Commitments &amp; Savings · Other</p>
+                    <div class="insights-work-breakdown-empty">Group composition will appear when Deduction data is available.</div>
+                  </div>
+                  <div class="insights-work-breakdown-section">
+                    <strong>Item Details</strong>
+                    <p>All 11 deduction categories, in the agreed category order.</p>
+                    <div class="insights-work-breakdown-empty">Category amounts and comparison changes are not available yet.</div>
+                  </div>
+                  <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Leave and health, financial commitments, and Other are shown separately from work-related behavior.</span></p>
+                </section>
               </div>
-              <p class="insights-behavior-swipe-hint">Swipe right to return to Income &amp; Balance</p>
+              <p class="insights-behavior-swipe-hint" id="insightsWorkBehaviorCardHint" aria-live="polite">Swipe up for next card · 1 of 3</p>
             </div>
           </div>
         </div>
@@ -6847,6 +6921,23 @@ function initializeInsightsFinancialBehaviorPages() {
       renderInsightsBehaviorCharts();
     });
   });
+  const workStack = document.getElementById('insightsWorkBehaviorCardStack');
+  const workHint = document.getElementById('insightsWorkBehaviorCardHint');
+  if (workStack && workHint) {
+    let workFrame = 0;
+    const updateWorkHint = () => {
+      const cards = Array.from(workStack.querySelectorAll('.insights-behavior-card'));
+      if (!cards.length) return;
+      const index = cards.reduce((best, card, i) => Math.abs(card.offsetTop - workStack.scrollTop) < Math.abs(cards[best].offsetTop - workStack.scrollTop) ? i : best, 0);
+      const position = (index + 1) + ' of ' + cards.length;
+      workHint.textContent = index === 0 ? 'Swipe up for next card · ' + position : index === cards.length - 1 ? 'Swipe down for previous card · ' + position : 'Swipe up or down to navigate · ' + position;
+    };
+    workStack.addEventListener('scroll', () => {
+      if (workFrame) cancelAnimationFrame(workFrame);
+      workFrame = requestAnimationFrame(() => { workFrame = 0; updateWorkHint(); });
+    }, { passive: true });
+    updateWorkHint();
+  }
   const incomeStack = document.getElementById('insightsIncomeCardStack');
   const incomeHint = document.getElementById('insightsIncomeCardHint');
   if (incomeStack && incomeHint) {

@@ -6943,7 +6943,8 @@ function renderInsightsRecurringExpense() {
     if (!row) return;
     const label = row.querySelector('strong');
     const detail = row.querySelector('small');
-    if (label) label.textContent = title + (allCompleted ? ' · ' + ids.length : '');
+    const groupReady = index === 0 ? previousWindowReady : index === 1 ? priorWindowReady : insightsBehaviorMonthIsCompleted(selectedKey, 'Expense');
+    if (label) label.textContent = title + (groupReady ? ' · ' + ids.length : '');
     if (index === 0 && !previousWindowReady) {
       detail.textContent = previousWindowSupported
         ? 'N/A · Complete the previous 6 months'

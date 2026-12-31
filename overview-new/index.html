@@ -3887,84 +3887,6 @@ body.modal-open{
   .insights-item-type-option{gap:3px;font-size:10px}
   .insights-item-navigator{gap:7px}
 }
-
-/* Financial Behavior — first-page UI preview */
-.insights-financial-behavior{margin-top:28px}
-.insights-behavior-page-nav{margin:0 0 14px}
-.insights-behavior-page-nav .insights-item-type-option{
-  min-height:38px;padding:6px 4px;font-size:10px;line-height:1.2;white-space:normal
-}
-.insights-behavior-page-nav .insights-item-type-option.active{
-  color:#D5FF9A;background:rgba(155,203,67,.13);border-color:rgba(178,217,106,.28)
-}
-.insights-behavior-shell{
-  min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;
-  background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
-  box-shadow:0 9px 26px rgba(0,0,0,.12)
-}
-.insights-behavior-swipe{min-width:0;overflow-y:hidden;overscroll-behavior-y:contain;overscroll-behavior-x:auto}
-.insights-behavior-swipe .insights-summary-page{scroll-snap-stop:normal}
-.insights-behavior-page{height:460px;min-height:460px;padding:14px 15px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.insights-behavior-card-stack{
-  position:relative;flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;gap:12px;
-  overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
-  scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none
-}
-.insights-behavior-card-stack::-webkit-scrollbar{display:none}
-.insights-behavior-card{
-  flex:0 0 auto;min-height:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;
-  padding:17px;border:1px solid rgba(255,255,255,.11);border-radius:19px;
-  background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)
-}
-.insights-behavior-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
-.insights-behavior-card-heading>div:first-child{min-width:0}
-.insights-behavior-card-heading h3{margin:0;color:#fff;font-size:14px;line-height:1.3;font-weight:800}
-.insights-behavior-card-heading p{margin:4px 0 0;color:rgba(255,255,255,.52);font-size:10px;line-height:1.4;font-weight:600}
-.insights-behavior-period{gap:2px;padding:2px}
-.insights-behavior-period button{min-width:31px;min-height:24px;padding:5px 7px;font-size:9px}
-.insights-behavior-chart{width:100%;min-height:185px;margin:9px -2px 0}
-.insights-behavior-legend{display:flex;align-items:center;gap:16px;margin-top:4px;padding:0 4px;color:rgba(255,255,255,.72);font-size:10px;font-weight:700}
-.insights-behavior-legend span{display:inline-flex;align-items:center;gap:6px}
-.insights-behavior-legend i{width:8px;height:8px;border-radius:50%}
-.insights-behavior-legend i.fixed{background:#b69ae8}
-.insights-behavior-legend i.variable{background:#6eb8d5}
-.insights-behavior-preview-note{margin:12px 2px 0;color:rgba(255,255,255,.38);font-size:9px;line-height:1.4;font-weight:600}
-.insights-behavior-data-note{display:flex;align-items:flex-start;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.54);font-size:10px;line-height:1.45}
-.insights-behavior-data-note svg{width:13px;height:13px;flex:0 0 13px;margin-top:1px;opacity:.72}
-.insights-behavior-rule{
-  flex:0 0 auto;margin-left:5px;padding:5px 8px;border:1px solid rgba(178,217,106,.24);
-  border-radius:10px;background:rgba(155,203,67,.10);color:#D5FF9A;font-size:9px;font-weight:800;white-space:nowrap
-}
-.insights-behavior-recurring-rule{display:flex;align-items:flex-start;gap:13px;margin-top:22px;padding:16px;border-radius:14px;background:rgba(255,255,255,.045)}
-.insights-behavior-recurring .insights-behavior-preview-note{margin-top:18px;line-height:1.5}
-.insights-behavior-recurring-rule-icon{display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:rgba(178,217,106,.12);color:#D5FF9A}
-.insights-behavior-recurring-rule-icon svg{width:17px;height:17px}
-.insights-behavior-recurring-rule>div:last-child{display:flex;flex-direction:column;gap:7px;min-width:0}
-.insights-behavior-recurring-rule strong{color:rgba(255,255,255,.86);font-size:11px;font-weight:800}
-.insights-behavior-recurring-rule span{color:rgba(255,255,255,.55);font-size:10px;line-height:1.6}
-.insights-behavior-status-list{display:grid;gap:15px;margin-top:24px}
-.insights-behavior-status-list>div{display:flex;align-items:flex-start;gap:11px;min-width:0;padding:3px 0}
-.insights-behavior-status-list>div>span:last-child{display:flex;flex-direction:column;gap:5px;min-width:0}
-.insights-behavior-status-list strong{color:rgba(255,255,255,.82);font-size:10px;font-weight:750}
-.insights-behavior-status-list small{color:rgba(255,255,255,.46);font-size:9px;line-height:1.5}
-.insights-behavior-status{width:8px;height:8px;flex:0 0 8px;border-radius:50%}
-.insights-behavior-status.ongoing{background:#8edb75}
-.insights-behavior-status.new{background:#B2D96A}
-.insights-behavior-status.absent{background:rgba(255,255,255,.48)}
-.insights-behavior-swipe-hint{margin:2px 0 4px;padding:5px 0 2px;text-align:center;color:rgba(255,255,255,.38);font-size:9px;font-weight:650}
-.insights-behavior-placeholder{justify-content:center;align-items:center;text-align:center}
-.insights-behavior-placeholder-content{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:250px;margin:auto}
-.insights-behavior-placeholder-content>svg{width:30px;height:30px;color:rgba(255,255,255,.48)}
-.insights-behavior-placeholder-content h3{margin:0;color:#fff;font-size:15px;font-weight:800}
-.insights-behavior-placeholder-content p{margin:0;color:rgba(255,255,255,.52);font-size:11px;line-height:1.5}
-@media(max-width:380px){
-  .insights-behavior-page-nav .insights-item-type-option{padding-inline:2px;font-size:9px}
-  .insights-behavior-page{padding-inline:11px}
-  .insights-behavior-card{padding:15px}
-  .insights-behavior-card-heading h3{font-size:13px}
-  .insights-behavior-card-heading p{font-size:9px}
-}
-
 </style>
 </head>
 <body>
@@ -4392,102 +4314,6 @@ body.modal-open{
         </div>
       </section>
 
-      <section class="insights-financial-behavior" aria-labelledby="insightsFinancialBehaviorTitle">
-        <div class="insights-section-heading">
-          <div class="insights-section-heading-copy">
-            <h2 id="insightsFinancialBehaviorTitle">Financial Behavior</h2>
-            <p class="insights-section-description">Understand your financial patterns over time</p>
-          </div>
-        </div>
-        <div class="insights-behavior-page-nav insights-item-type-selector" role="group" aria-label="Financial Behavior pages">
-          <button type="button" class="insights-item-type-option active" data-behavior-page="0" aria-pressed="true"><span>Spending Pattern</span></button>
-          <button type="button" class="insights-item-type-option" data-behavior-page="1" aria-pressed="false"><span>Income &amp; Balance</span></button>
-          <button type="button" class="insights-item-type-option" data-behavior-page="2" aria-pressed="false"><span>Work Behavior</span></button>
-        </div>
-        <div class="insights-behavior-shell">
-          <div class="insights-summary-swipe insights-behavior-swipe" id="insightsFinancialBehaviorSwipe">
-            <div class="insights-summary-page insights-behavior-page" data-behavior-page-panel="0">
-              <div class="insights-behavior-card-stack" id="insightsBehaviorCardStack">
-                <section class="insights-behavior-card" aria-labelledby="insightsFixedVariableTitle">
-                <div class="insights-behavior-card-heading">
-                  <div>
-                    <h3 id="insightsFixedVariableTitle">Fixed / Variable Trend</h3>
-                    <p>Track how your spending mix changes over time</p>
-                  </div>
-                  <div class="insights-trend-period insights-behavior-period" role="group" aria-label="Fixed and variable trend period">
-                    <button type="button" class="active" data-behavior-trend-period="6" aria-pressed="true">6M</button>
-                    <button type="button" data-behavior-trend-period="12" aria-pressed="false">12M</button>
-                  </div>
-                </div>
-                <div id="insightsBehaviorFixedVariableChart" class="insights-behavior-chart" role="img" aria-label="Illustrative fixed and variable monthly expense trend"></div>
-                <div class="insights-behavior-legend">
-                  <span><i class="fixed"></i>Fixed</span>
-                  <span><i class="variable"></i>Variable</span>
-                </div>
-                <p class="insights-behavior-preview-note">Illustrative chart preview · Financial data is not connected yet</p>
-                <div class="insights-behavior-data-note"><i data-lucide="info"></i><span>Months without completed Expense data will show N/A and break the trend line.</span></div>
-                </section>
-
-                <section class="insights-behavior-card" aria-labelledby="insightsSpendingStabilityTitle">
-                <div class="insights-behavior-card-heading">
-                  <div>
-                    <h3 id="insightsSpendingStabilityTitle">Spending Stability</h3>
-                    <p>See how your total expenses move from month to month</p>
-                  </div>
-                  <div class="insights-trend-period insights-behavior-period" role="group" aria-label="Spending stability period">
-                    <button type="button" class="active" data-behavior-stability-period="6" aria-pressed="true">6M</button>
-                    <button type="button" data-behavior-stability-period="12" aria-pressed="false">12M</button>
-                  </div>
-                </div>
-                <div id="insightsBehaviorStabilityChart" class="insights-behavior-chart" role="img" aria-label="Illustrative monthly expense trend with average reference line"></div>
-                <p class="insights-behavior-preview-note">Illustrative chart preview · Average reference line</p>
-                <div class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only completed months are used for the historical average. The current month shows recorded data so far.</span></div>
-                </section>
-
-                <section class="insights-behavior-card insights-behavior-recurring" aria-labelledby="insightsRecurringExpenseTitle">
-                <div class="insights-behavior-card-heading">
-                  <div>
-                    <h3 id="insightsRecurringExpenseTitle">Recurring Expense Behavior</h3>
-                    <p>Identify expenses that appear repeatedly</p>
-                  </div>
-                  <span class="insights-behavior-rule">3 of 6 months</span>
-                </div>
-                <div class="insights-behavior-recurring-rule">
-                  <div class="insights-behavior-recurring-rule-icon"><i data-lucide="repeat-2"></i></div>
-                  <div>
-                    <strong>Recurring criteria</strong>
-                    <span>An item is recurring when it appears in at least 3 of the previous 6 completed months. It does not need to occur in consecutive months.</span>
-                  </div>
-                </div>
-                <div class="insights-behavior-status-list">
-                  <div><span class="insights-behavior-status ongoing"></span><span><strong>Ongoing</strong><small>Recorded in the selected month</small></span></div>
-                  <div><span class="insights-behavior-status new"></span><span><strong>New recurring</strong><small>Has newly met the recurring criteria</small></span></div>
-                  <div><span class="insights-behavior-status absent"></span><span><strong>Not recorded this month</strong><small>Only shown when the selected month is Expense Completed</small></span></div>
-                </div>
-                <p class="insights-behavior-preview-note">Recurring item list will be connected after the UI review.</p>
-                </section>
-              </div>
-              <p class="insights-behavior-swipe-hint" id="insightsBehaviorCardHint" aria-live="polite">Swipe up for next card · 1 of 3</p>
-            </div>
-            <div class="insights-summary-page insights-behavior-page insights-behavior-placeholder" data-behavior-page-panel="1">
-              <div class="insights-behavior-placeholder-content">
-                <i data-lucide="wallet"></i>
-                <h3>Income &amp; Balance</h3>
-                <p>This page will be designed after Spending Pattern has been reviewed and approved.</p>
-              </div>
-              <p class="insights-behavior-swipe-hint">Swipe left to explore Work Behavior</p>
-            </div>
-            <div class="insights-summary-page insights-behavior-page insights-behavior-placeholder" data-behavior-page-panel="2">
-              <div class="insights-behavior-placeholder-content">
-                <i data-lucide="briefcase-business"></i>
-                <h3>Work Behavior</h3>
-                <p>This page will be designed after the first two pages have been reviewed.</p>
-              </div>
-              <p class="insights-behavior-swipe-hint">Swipe right to return to Income &amp; Balance</p>
-            </div>
-          </div>
-        </div>
-      </section>
       <div class="insights-section-heading insights-item-section-heading">
         <div class="insights-section-heading-copy">
           <h2 id="insightsItemComparisonTitle">Monthly Item Comparison</h2>
@@ -4543,7 +4369,6 @@ body.modal-open{
         </div>
       </section>
     </section>
-
       <section class="summary-card" id="overviewSummary" aria-label="Summary">
         <div class="donut-wrap">
           <div id="expenseDonut" class="donut-chart"></div>
@@ -6465,174 +6290,6 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
   if (window.lucide) lucide.createIcons();
 }
 
-
-
-
-let insightsBehaviorPageIndex = 0;
-let insightsBehaviorFixedVariableChart = null;
-let insightsBehaviorStabilityChart = null;
-let insightsBehaviorTrendPeriod = 6;
-let insightsBehaviorStabilityPeriod = 6;
-
-function setInsightsBehaviorPage(page, smooth = true) {
-  const swipe = document.getElementById('insightsFinancialBehaviorSwipe');
-  if (!swipe) return;
-  insightsBehaviorPageIndex = Math.max(0, Math.min(2, Number(page) || 0));
-  swipe.scrollTo({ left: insightsBehaviorPageIndex * swipe.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
-}
-
-function initializeInsightsFinancialBehaviorPages() {
-  const swipe = document.getElementById('insightsFinancialBehaviorSwipe');
-  const tabs = document.querySelectorAll('[data-behavior-page].insights-item-type-option');
-  if (!swipe || !tabs.length) return;
-  let frame = 0;
-  swipe.addEventListener('scroll', () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      insightsBehaviorPageIndex = Math.max(0, Math.min(2, Math.round(swipe.scrollLeft / Math.max(1, swipe.clientWidth))));
-      tabs.forEach(tab => {
-        const active = Number(tab.dataset.behaviorPage) === insightsBehaviorPageIndex;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    });
-  }, { passive: true });
-  tabs.forEach(tab => tab.addEventListener('click', () => setInsightsBehaviorPage(Number(tab.dataset.behaviorPage))));
-  const cardStack = document.getElementById('insightsBehaviorCardStack');
-  const cardHint = document.getElementById('insightsBehaviorCardHint');
-  if (cardStack && cardHint) {
-    let cardFrame = 0;
-    const updateCardHint = () => {
-      const cards = Array.from(cardStack.querySelectorAll('.insights-behavior-card'));
-      if (!cards.length) return;
-      const currentIndex = cards.reduce((closestIndex, card, index) => {
-        const distance = Math.abs(card.offsetTop - cardStack.scrollTop);
-        const closestDistance = Math.abs(cards[closestIndex].offsetTop - cardStack.scrollTop);
-        return distance < closestDistance ? index : closestIndex;
-      }, 0);
-      const position = `${currentIndex + 1} of ${cards.length}`;
-      cardHint.textContent = currentIndex === 0
-        ? `Swipe up for next card · ${position}`
-        : currentIndex === cards.length - 1
-          ? `Swipe down for previous card · ${position}`
-          : `Swipe up or down to navigate · ${position}`;
-    };
-    cardStack.addEventListener('scroll', () => {
-      if (cardFrame) cancelAnimationFrame(cardFrame);
-      cardFrame = requestAnimationFrame(() => {
-        cardFrame = 0;
-        updateCardHint();
-      });
-    }, { passive: true });
-    updateCardHint();
-  }
-  document.querySelectorAll('[data-behavior-trend-period]').forEach(button => {
-    button.addEventListener('click', () => {
-      insightsBehaviorTrendPeriod = Number(button.dataset.behaviorTrendPeriod) === 12 ? 12 : 6;
-      document.querySelectorAll('[data-behavior-trend-period]').forEach(option => {
-        const active = Number(option.dataset.behaviorTrendPeriod) === insightsBehaviorTrendPeriod;
-        option.classList.toggle('active', active);
-        option.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      renderInsightsBehaviorCharts();
-    });
-  });
-  document.querySelectorAll('[data-behavior-stability-period]').forEach(button => {
-    button.addEventListener('click', () => {
-      insightsBehaviorStabilityPeriod = Number(button.dataset.behaviorStabilityPeriod) === 12 ? 12 : 6;
-      document.querySelectorAll('[data-behavior-stability-period]').forEach(option => {
-        const active = Number(option.dataset.behaviorStabilityPeriod) === insightsBehaviorStabilityPeriod;
-        option.classList.toggle('active', active);
-        option.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      renderInsightsBehaviorCharts();
-    });
-  });
-}
-
-function renderInsightsBehaviorCharts() {
-  const fixedEl = document.getElementById('insightsBehaviorFixedVariableChart');
-  const stabilityEl = document.getElementById('insightsBehaviorStabilityChart');
-  const labels6 = ['Jul','Aug','Sep','Oct','Nov','Dec'];
-  const labels12 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const fixed6 = [6200,5900,6400,6100,6600,6300];
-  const variable6 = [4200,5100,4600,5700,4900,5400];
-  const fixed12 = [5600,6100,5900,6300,6000,6400,6200,5900,6400,6100,6600,6300];
-  const variable12 = [3900,4300,4700,4200,5000,4500,4200,5100,4600,5700,4900,5400];
-  const labels = insightsBehaviorTrendPeriod === 12 ? labels12 : labels6;
-  const fixed = insightsBehaviorTrendPeriod === 12 ? fixed12 : fixed6;
-  const variable = insightsBehaviorTrendPeriod === 12 ? variable12 : variable6;
-  const common = {
-    chart:{height:190,toolbar:{show:false},animations:{enabled:false},zoom:{enabled:false},background:'transparent',fontFamily:'inherit'},
-    dataLabels:{enabled:false},
-    grid:{borderColor:'rgba(255,255,255,.08)',strokeDashArray:3,padding:{left:2,right:8,top:0,bottom:0}},
-    xaxis:{categories:labels,labels:{style:{colors:'rgba(255,255,255,.48)',fontSize:'9px'},rotate:0,hideOverlappingLabels:true},axisBorder:{show:false},axisTicks:{show:false},tooltip:{enabled:false}},
-    yaxis:{show:false,labels:{show:false}},
-    legend:{show:false},
-    tooltip:{enabled:false},
-    states:{hover:{filter:{type:'none'}},active:{filter:{type:'none'}}}
-  };
-  if (fixedEl && typeof ApexCharts !== 'undefined') {
-    const options = {...common,grid:{...common.grid,padding:{...common.grid.padding,left:14,right:14}},chart:{...common.chart,type:'line',height:190},series:[{name:'Fixed',data:fixed},{name:'Variable',data:variable}],colors:['#b69ae8','#6eb8d5'],stroke:{curve:'smooth',width:2.5},markers:{size:3,strokeWidth:0,hover:{size:4}}};
-    if (insightsBehaviorFixedVariableChart) insightsBehaviorFixedVariableChart.updateOptions(options,false,false);
-    else { insightsBehaviorFixedVariableChart = new ApexCharts(fixedEl,options); insightsBehaviorFixedVariableChart.render(); }
-  }
-  const stabilityLabels = insightsBehaviorStabilityPeriod === 12 ? labels12 : labels6;
-  const expense = insightsBehaviorStabilityPeriod === 12
-    ? [10100,10800,11300,10500,11600,10900,10400,11000,10800,11800,11500,11700]
-    : [10400,11000,10800,11800,11500,11700];
-  const average = expense.reduce((sum,value)=>sum+value,0)/expense.length;
-  if (stabilityEl) {
-    if (insightsBehaviorStabilityChart) {
-      insightsBehaviorStabilityChart.destroy();
-      insightsBehaviorStabilityChart = null;
-    }
-    const chartWidth = 360;
-    const chartHeight = 190;
-    const left = 11;
-    const right = 349;
-    const top = 14;
-    const baseline = 151;
-    const plotWidth = right - left;
-    const step = plotWidth / expense.length;
-    const barWidth = step * 0.42;
-    const maxValue = Math.ceil(Math.max(...expense) / 1000) * 1000 + 1000;
-    const yFor = value => baseline - (value / maxValue) * (baseline - top);
-    const bars = expense.map((value,index) => {
-      const x = left + step * index + (step - barWidth) / 2;
-      const y = yFor(value);
-      const radius = Math.min(8, barWidth / 2, (baseline - y) / 2);
-      const path = [
-        `M ${x} ${baseline}`,
-        `L ${x} ${y + radius}`,
-        `Q ${x} ${y} ${x + radius} ${y}`,
-        `L ${x + barWidth - radius} ${y}`,
-        `Q ${x + barWidth} ${y} ${x + barWidth} ${y + radius}`,
-        `L ${x + barWidth} ${baseline} Z`
-      ].join(' ');
-      return `<path d="${path}" fill="#de3e52"/>`;
-    }).join('');
-    const averageY = yFor(average);
-    const firstBarLeft = left + (step - barWidth) / 2;
-    const lastBarRight = left + step * (expense.length - 1) + (step + barWidth) / 2;
-    const gridLines = [0.25,0.5,0.75,1].map(fraction => {
-      const y = top + (baseline - top) * fraction;
-      return `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>`;
-    }).join('');
-    const monthLabels = stabilityLabels.map((label,index) => {
-      const x = left + step * (index + 0.5);
-      return `<text x="${x}" y="176" text-anchor="middle" fill="rgba(255,255,255,.48)" font-size="9" font-family="inherit" font-weight="400">${label}</text>`;
-    }).join('');
-    stabilityEl.innerHTML = `
-      <svg viewBox="0 0 ${chartWidth} ${chartHeight}" width="100%" height="${chartHeight}" role="img" aria-label="Monthly expenses with average reference line" preserveAspectRatio="none">
-        ${gridLines}
-        ${bars}
-        <line x1="${firstBarLeft}" y1="${averageY}" x2="${lastBarRight}" y2="${averageY}" stroke="#B2D96A" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="butt"/>
-        ${monthLabels}
-      </svg>`;
-  }
-}
 
 
 let insightsDriversCompare = 'previous';
@@ -11548,7 +11205,6 @@ function showPage(page) {
   insightsNav.setAttribute('aria-current', isInsights ? 'page' : 'false');
   if (isInsights) {
     setInsightsBreakdownPage(0, false);
-    setInsightsBehaviorPage(0, false);
     requestAnimationFrame(() => renderInsightsTrendPage());
   }
   window.scrollTo(0, 0);
@@ -11569,8 +11225,6 @@ function showPage(page) {
   initializeInsightsItemComparison();
   initializeInsightsFinancialTrend();
   initializeInsightsExpenseBreakdownPages();
-  initializeInsightsFinancialBehaviorPages();
-  renderInsightsBehaviorCharts();
   renderPeriod();
   fetchOverviewData();
   renderGreeting();

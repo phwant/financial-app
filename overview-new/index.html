@@ -6530,7 +6530,7 @@ async function markInsightsBehaviorMonthCompleted(type){
 }
 function initializeEntriesCompletionStatus(){
  const card=document.getElementById('entriesCompletionCard');if(!card||card.dataset.initialized==='true')return;card.dataset.initialized='true';
- card.addEventListener('click',event=>{const button=event.target.closest('[data-mark-completed]');if(button&&!button.disabled)markInsightsBehaviorMonthCompleted(button.dataset.markCompleted)});
+ card.addEventListener('click',event=>{const button=event.target.closest('[data-mark-completed]');if(!button||button.disabled)return;if(insightsBehaviorDataState==='error'){fetchOverviewData();return}markInsightsBehaviorMonthCompleted(button.dataset.markCompleted)});
 }
 async function loadInsightsFinancialBehaviorData(requestId){
  const start=new Date(selected.getFullYear(),selected.getMonth()-12,1),end=new Date(selected.getFullYear(),selected.getMonth()+1,1);
@@ -6549,7 +6549,7 @@ async function loadInsightsFinancialBehaviorData(requestId){
   insightsBehaviorDataState='ready';
   const resetTypes=new Set();previous.forEach((wasDone,key)=>{if(!wasDone||insightsBehaviorCompletionMap.has(key))return;const [month,type]=key.split('::');if(month>=fmt(start).slice(0,7)&&month<=getMonthKey(selected))resetTypes.add(type)});
   renderEntriesCompletionStatus();renderInsightsBehaviorCharts();
-  if(resetTypes.size)showToast([...resetTypes].map(type=>type+' completion status reset.').join(' '));
+  if(resetTypes.size)setTimeout(()=>showToast([...resetTypes].map(type=>type+' completion status reset.').join(' ')),450);
  }catch(error){
   if(requestId!==fetchRequestId||ownId!==insightsBehaviorDataRequestId)return;
   console.error('Load Financial Behavior data error:',error);insightsBehaviorDataState='error';insightsBehaviorEntries=[];renderEntriesCompletionStatus();renderInsightsBehaviorCharts();

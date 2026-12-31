@@ -5468,6 +5468,7 @@ async function fetchOverviewData() {
     currentEntries = applyItemIdentity(currentResult.data);
     previousEntries = applyItemIdentity(previousResult.data);
     await loadInsightsBehaviorData();
+    if (requestId !== fetchRequestId) return;
     updateCopyPreviousMonthButton();
     renderOverviewSummary(currentEntries);
     renderEntriesSummary(currentEntries, previousEntries);

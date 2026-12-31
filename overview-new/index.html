@@ -3965,6 +3965,23 @@ body.modal-open{
   .insights-behavior-card-heading p{font-size:9px}
 }
 
+
+/* Financial month completion */
+.entries-completion-panel{margin:0 0 14px;padding:13px 14px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(255,255,255,.035)}
+.entries-completion-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.entries-completion-heading strong{color:rgba(255,255,255,.88);font-size:11px;font-weight:800}
+.entries-completion-heading span{color:rgba(255,255,255,.42);font-size:9px;font-weight:650}
+.entries-completion-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0}
+.entries-completion-row+.entries-completion-row{border-top:1px solid rgba(255,255,255,.055)}
+.entries-completion-label{color:rgba(255,255,255,.76);font-size:11px;font-weight:700}
+.entries-completion-action{min-height:27px;padding:5px 10px;border:1px solid rgba(178,217,106,.22);border-radius:9px;background:rgba(178,217,106,.09);color:#D5FF9A;font-size:9px;font-weight:750}
+.entries-completion-action:disabled{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:rgba(255,255,255,.38);opacity:1}
+.entries-completion-status{display:flex;align-items:center;gap:6px;margin-left:auto;color:rgba(255,255,255,.48);font-size:9px;font-weight:650}
+.entries-completion-status.is-complete{color:#B2D96A}
+.entries-completion-status i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28)}
+.entries-completion-status.is-complete i{background:#B2D96A}
+.insights-behavior-preview-note.is-error{color:#e99aa4}
+
 </style>
 </head>
 <body>
@@ -4039,6 +4056,27 @@ body.modal-open{
             <p id="entriesSubtitle">Your transaction history</p>
           </div>
         </div>
+        <section class="entries-completion-panel" id="entriesCompletionPanel" aria-label="Monthly completion status">
+          <div class="entries-completion-heading">
+            <strong>Monthly Completion</strong>
+            <span id="entriesCompletionMonth"></span>
+          </div>
+          <div class="entries-completion-row" data-completion-row="Expense">
+            <span class="entries-completion-label">Expense</span>
+            <span class="entries-completion-status" id="completionStatusExpense"><i></i><span>Loading</span></span>
+            <button type="button" class="entries-completion-action" data-completion-action="Expense" disabled>Loading</button>
+          </div>
+          <div class="entries-completion-row" data-completion-row="Income">
+            <span class="entries-completion-label">Income</span>
+            <span class="entries-completion-status" id="completionStatusIncome"><i></i><span>Loading</span></span>
+            <button type="button" class="entries-completion-action" data-completion-action="Income" disabled>Loading</button>
+          </div>
+          <div class="entries-completion-row" data-completion-row="Deduction">
+            <span class="entries-completion-label">Deduction</span>
+            <span class="entries-completion-status" id="completionStatusDeduction"><i></i><span>Loading</span></span>
+            <button type="button" class="entries-completion-action" data-completion-action="Deduction" disabled>Loading</button>
+          </div>
+        </section>
       <div
         class="entries-filter-explanation"
         id="entriesFilterExplanation"
@@ -5429,6 +5467,7 @@ async function fetchOverviewData() {
     }
     currentEntries = applyItemIdentity(currentResult.data);
     previousEntries = applyItemIdentity(previousResult.data);
+    await loadInsightsBehaviorData();
     updateCopyPreviousMonthButton();
     renderOverviewSummary(currentEntries);
     renderEntriesSummary(currentEntries, previousEntries);
@@ -6468,6 +6507,11 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
 
 
 
+let insightsBehaviorEntries = [];
+let insightsBehaviorCompletion = new Map();
+let insightsBehaviorDataError = null;
+let insightsBehaviorDataRequestId = 0;
+let insightsBehaviorCompletionBusy = false;
 let insightsBehaviorPageIndex = 0;
 let insightsBehaviorFixedVariableChart = null;
 let insightsBehaviorStabilityChart = null;
@@ -6551,43 +6595,245 @@ function initializeInsightsFinancialBehaviorPages() {
   });
 }
 
+function insightsBehaviorMonthKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+
+function insightsBehaviorMonthDate(key) {
+  const [year, month] = String(key).split('-').map(Number);
+  return new Date(year, month - 1, 1);
+}
+
+function insightsBehaviorMonthLabel(date) {
+  return date.toLocaleDateString('en-US', { month: 'short' });
+}
+
+function insightsBehaviorMonthIsCompleted(key, type = 'Expense') {
+  return insightsBehaviorCompletion.get(key + '|' + type) === true;
+}
+
+function insightsBehaviorMonthHasEntries(key, type = 'Expense') {
+  return insightsBehaviorEntries.some(entry =>
+    insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) === key &&
+    String(entry.financial_type || '').toLowerCase() === type.toLowerCase()
+  );
+}
+
+function insightsBehaviorMonthValue(key, type = 'Expense') {
+  const monthDate = insightsBehaviorMonthDate(key);
+  const now = new Date();
+  const currentKey = insightsBehaviorMonthKey(new Date(now.getFullYear(), now.getMonth(), 1));
+  const hasEntries = insightsBehaviorMonthHasEntries(key, type);
+  const completed = insightsBehaviorMonthIsCompleted(key, type);
+  const isFuture = key > currentKey;
+  if (completed || (key === currentKey && !completed) || (isFuture && hasEntries)) {
+    return insightsBehaviorEntries
+      .filter(entry =>
+        insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) === key &&
+        String(entry.financial_type || '').toLowerCase() === type.toLowerCase()
+      )
+      .reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
+  }
+  return null;
+}
+
+function updateInsightsBehaviorCompletionUI() {
+  const monthKey = insightsBehaviorMonthKey(selected);
+  const monthDate = insightsBehaviorMonthDate(monthKey);
+  const current = new Date();
+  const currentKey = insightsBehaviorMonthKey(new Date(current.getFullYear(), current.getMonth(), 1));
+  const isFuture = monthKey > currentKey;
+  const monthLabel = document.getElementById('entriesCompletionMonth');
+  if (monthLabel) monthLabel.textContent = monthDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  ['Expense', 'Income', 'Deduction'].forEach(type => {
+    const status = document.getElementById('completionStatus' + type);
+    const button = document.querySelector('[data-completion-action="' + type + '"]');
+    if (!status || !button) return;
+    status.classList.remove('is-complete');
+    if (insightsBehaviorDataError) {
+      status.querySelector('span').textContent = 'Unavailable';
+      button.textContent = 'Unavailable';
+      button.disabled = true;
+      return;
+    }
+    const completed = insightsBehaviorMonthIsCompleted(monthKey, type);
+    if (completed) {
+      status.classList.add('is-complete');
+      status.querySelector('span').textContent = 'Completed';
+      button.textContent = 'Reopen';
+      button.disabled = insightsBehaviorCompletionBusy;
+    } else if (isFuture) {
+      status.querySelector('span').textContent = 'Future month · Not started';
+      button.textContent = 'Not available';
+      button.disabled = true;
+    } else {
+      status.querySelector('span').textContent = monthKey === currentKey ? 'In progress' : 'Not completed';
+      button.textContent = 'Mark complete';
+      button.disabled = insightsBehaviorCompletionBusy;
+    }
+  });
+}
+
+async function loadInsightsBehaviorData() {
+  const requestId = ++insightsBehaviorDataRequestId;
+  const end = new Date(selected.getFullYear(), selected.getMonth() + 1, 1);
+  const start = new Date(selected.getFullYear(), selected.getMonth() - 12, 1);
+  const formatDate = date => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-01';
+  try {
+    const [entriesResult, completionResult] = await Promise.all([
+      supabaseClient.from('financial_entries')
+        .select('id,item_identity_id,title,amount,entry_date,financial_type,expense_type,icon')
+        .gte('entry_date', formatDate(start))
+        .lt('entry_date', formatDate(end))
+        .order('entry_date', { ascending: true }),
+      supabaseClient.from('financial_month_completion')
+        .select('entry_month,financial_type,is_completed')
+        .gte('entry_month', formatDate(start))
+        .lt('entry_month', formatDate(end))
+    ]);
+    if (requestId !== insightsBehaviorDataRequestId) return;
+    if (entriesResult.error) throw entriesResult.error;
+    if (completionResult.error) throw completionResult.error;
+    insightsBehaviorEntries = entriesResult.data || [];
+    insightsBehaviorCompletion = new Map(
+      (completionResult.data || []).map(row => [
+        String(row.entry_month).slice(0, 7) + '|' + row.financial_type,
+        row.is_completed === true
+      ])
+    );
+    insightsBehaviorDataError = null;
+  } catch (error) {
+    if (requestId !== insightsBehaviorDataRequestId) return;
+    console.error('Load Financial Behavior data error:', error);
+    insightsBehaviorEntries = [];
+    insightsBehaviorCompletion = new Map();
+    insightsBehaviorDataError = error;
+  }
+  updateInsightsBehaviorCompletionUI();
+  renderInsightsBehaviorCharts();
+  renderInsightsRecurringExpense();
+}
+
+async function setInsightsBehaviorMonthCompletion(type) {
+  if (insightsBehaviorCompletionBusy || !['Expense', 'Income', 'Deduction'].includes(type)) return;
+  const monthKey = insightsBehaviorMonthKey(selected);
+  const monthDate = insightsBehaviorMonthDate(monthKey);
+  const now = new Date();
+  const currentKey = insightsBehaviorMonthKey(new Date(now.getFullYear(), now.getMonth(), 1));
+  if (monthKey > currentKey) return;
+  const nextValue = !insightsBehaviorMonthIsCompleted(monthKey, type);
+  insightsBehaviorCompletionBusy = true;
+  updateInsightsBehaviorCompletionUI();
+  try {
+    const result = await supabaseClient.rpc('set_financial_month_completion', {
+      p_entry_month: monthKey + '-01',
+      p_financial_type: type,
+      p_is_completed: nextValue
+    });
+    if (result.error) throw result.error;
+    await loadInsightsBehaviorData();
+    showToast(nextValue ? type + ' marked as completed' : type + ' reopened');
+  } catch (error) {
+    console.error('Update completion status error:', error);
+    showToast('Unable to update completion status');
+  } finally {
+    insightsBehaviorCompletionBusy = false;
+    updateInsightsBehaviorCompletionUI();
+  }
+}
+
+function initializeInsightsBehaviorCompletion() {
+  document.querySelectorAll('[data-completion-action]').forEach(button => {
+    button.addEventListener('click', () => setInsightsBehaviorMonthCompletion(button.dataset.completionAction));
+  });
+}
+
 function renderInsightsBehaviorCharts() {
   const fixedEl = document.getElementById('insightsBehaviorFixedVariableChart');
   const stabilityEl = document.getElementById('insightsBehaviorStabilityChart');
-  const labels6 = ['Jul','Aug','Sep','Oct','Nov','Dec'];
-  const labels12 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const fixed6 = [6200,5900,6400,6100,6600,6300];
-  const variable6 = [4200,5100,4600,5700,4900,5400];
-  const fixed12 = [5600,6100,5900,6300,6000,6400,6200,5900,6400,6100,6600,6300];
-  const variable12 = [3900,4300,4700,4200,5000,4500,4200,5100,4600,5700,4900,5400];
-  const labels = insightsBehaviorTrendPeriod === 12 ? labels12 : labels6;
-  const fixed = insightsBehaviorTrendPeriod === 12 ? fixed12 : fixed6;
-  const variable = insightsBehaviorTrendPeriod === 12 ? variable12 : variable6;
+  const periodMonths = count => {
+    const result = [];
+    const anchor = new Date(selected.getFullYear(), selected.getMonth(), 1);
+    for (let offset = count - 1; offset >= 0; offset--) {
+      const date = new Date(anchor.getFullYear(), anchor.getMonth() - offset, 1);
+      result.push({ date, key: insightsBehaviorMonthKey(date) });
+    }
+    return result;
+  };
+  const trendMonths = periodMonths(insightsBehaviorTrendPeriod);
+  const stabilityMonths = periodMonths(insightsBehaviorStabilityPeriod);
+  const getFixedVariable = key => {
+    const eligible = insightsBehaviorMonthValue(key, 'Expense');
+    if (eligible === null) return { fixed: null, variable: null };
+    let fixed = 0;
+    let variable = 0;
+    insightsBehaviorEntries.forEach(entry => {
+      if (insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) !== key ||
+          String(entry.financial_type || '').toLowerCase() !== 'expense') return;
+      const identity = entryItemIdentityRecords.find(item =>
+        String(item.id) === String(entry.item_identity_id || '')
+      );
+      const expenseType = identity
+        ? getIdentityExpenseTypeForMonth(identity, entry.entry_date)
+        : String(entry.expense_type || '').trim().toUpperCase();
+      if (expenseType === 'FIXED') fixed += Number(entry.amount) || 0;
+      else if (expenseType === 'VARIABLE') variable += Number(entry.amount) || 0;
+    });
+    return { fixed, variable };
+  };
+  const fixed = trendMonths.map(month => getFixedVariable(month.key).fixed);
+  const variable = trendMonths.map(month => getFixedVariable(month.key).variable);
+  const labels = trendMonths.map(month => insightsBehaviorMonthLabel(month.date));
   const common = {
     chart:{height:190,toolbar:{show:false},animations:{enabled:false},zoom:{enabled:false},background:'transparent',fontFamily:'inherit'},
     dataLabels:{enabled:false},
     grid:{borderColor:'rgba(255,255,255,.08)',strokeDashArray:3,padding:{left:2,right:8,top:0,bottom:0}},
     xaxis:{categories:labels,labels:{style:{colors:'rgba(255,255,255,.48)',fontSize:'9px'},rotate:0,hideOverlappingLabels:true},axisBorder:{show:false},axisTicks:{show:false},tooltip:{enabled:false}},
-    yaxis:{show:false,labels:{show:false}},
+    yaxis:{show:false,labels:{show:false},min:0},
     legend:{show:false},
     tooltip:{enabled:false},
     states:{hover:{filter:{type:'none'}},active:{filter:{type:'none'}}}
   };
+  const fixedNote = document.querySelector('#insightsBehaviorFixedVariableChart + .insights-behavior-legend + .insights-behavior-preview-note');
+  if (fixedNote) {
+    fixedNote.classList.toggle('is-error', !!insightsBehaviorDataError);
+    fixedNote.textContent = insightsBehaviorDataError
+      ? 'Unable to load real Expense data · Check the completion migration'
+      : 'Actual saved Expense data · Incomplete past months are shown as N/A';
+  }
   if (fixedEl && typeof ApexCharts !== 'undefined') {
-    const options = {...common,grid:{...common.grid,padding:{...common.grid.padding,left:14,right:14}},chart:{...common.chart,type:'line',height:190},series:[{name:'Fixed',data:fixed},{name:'Variable',data:variable}],colors:['#b69ae8','#6eb8d5'],stroke:{curve:'smooth',width:2.5},markers:{size:3,strokeWidth:0,hover:{size:4}}};
+    const options = {
+      ...common,
+      grid:{...common.grid,padding:{...common.grid.padding,left:14,right:14}},
+      chart:{...common.chart,type:'line',height:190},
+      series:[{name:'Fixed',data:fixed},{name:'Variable',data:variable}],
+      colors:['#b69ae8','#6eb8d5'],
+      stroke:{curve:'smooth',width:2.5},
+      markers:{size:3,strokeWidth:0,hover:{size:4}},
+      noData:{text:'No completed Expense data in this period',style:{color:'rgba(255,255,255,.45)',fontSize:'10px'}}
+    };
     if (insightsBehaviorFixedVariableChart) insightsBehaviorFixedVariableChart.updateOptions(options,false,false);
     else { insightsBehaviorFixedVariableChart = new ApexCharts(fixedEl,options); insightsBehaviorFixedVariableChart.render(); }
   }
-  const stabilityLabels = insightsBehaviorStabilityPeriod === 12 ? labels12 : labels6;
-  const expense = insightsBehaviorStabilityPeriod === 12
-    ? [10100,10800,11300,10500,11600,10900,10400,11000,10800,11800,11500,11700]
-    : [10400,11000,10800,11800,11500,11700];
-  const average = expense.reduce((sum,value)=>sum+value,0)/expense.length;
+
+  const expense = stabilityMonths.map(month => insightsBehaviorMonthValue(month.key, 'Expense'));
+  const completedValues = stabilityMonths
+    .filter(month => insightsBehaviorMonthIsCompleted(month.key, 'Expense'))
+    .map(month => insightsBehaviorMonthValue(month.key, 'Expense'))
+    .filter(value => value !== null);
+  const average = completedValues.length
+    ? completedValues.reduce((sum,value)=>sum+value,0) / completedValues.length
+    : null;
+  const stabilityNote = document.querySelector('#insightsBehaviorStabilityChart + .insights-behavior-preview-note');
+  if (stabilityNote) {
+    stabilityNote.classList.toggle('is-error', !!insightsBehaviorDataError);
+    stabilityNote.textContent = insightsBehaviorDataError
+      ? 'Unable to load real Expense data · Check the completion migration'
+      : average === null
+        ? 'Actual saved Expense data · Average unavailable until a month is completed'
+        : 'Actual saved Expense data · Average of completed months only';
+  }
   if (stabilityEl) {
-    if (insightsBehaviorStabilityChart) {
-      insightsBehaviorStabilityChart.destroy();
-      insightsBehaviorStabilityChart = null;
-    }
     const chartWidth = 360;
     const chartHeight = 190;
     const left = 11;
@@ -6595,11 +6841,15 @@ function renderInsightsBehaviorCharts() {
     const top = 14;
     const baseline = 151;
     const plotWidth = right - left;
-    const step = plotWidth / expense.length;
+    const step = plotWidth / Math.max(1, expense.length);
     const barWidth = step * 0.42;
-    const maxValue = Math.ceil(Math.max(...expense) / 1000) * 1000 + 1000;
+    const finiteValues = expense.filter(value => value !== null && Number.isFinite(value));
+    const maxValue = finiteValues.length
+      ? Math.ceil(Math.max(...finiteValues, average || 0) / 1000) * 1000 + 1000
+      : 1000;
     const yFor = value => baseline - (value / maxValue) * (baseline - top);
     const bars = expense.map((value,index) => {
+      if (value === null) return '';
       const x = left + step * index + (step - barWidth) / 2;
       const y = yFor(value);
       const radius = Math.min(8, barWidth / 2, (baseline - y) / 2);
@@ -6613,25 +6863,98 @@ function renderInsightsBehaviorCharts() {
       ].join(' ');
       return `<path d="${path}" fill="#de3e52"/>`;
     }).join('');
-    const averageY = yFor(average);
+    const averageY = average === null ? null : yFor(average);
     const firstBarLeft = left + (step - barWidth) / 2;
     const lastBarRight = left + step * (expense.length - 1) + (step + barWidth) / 2;
     const gridLines = [0.25,0.5,0.75,1].map(fraction => {
       const y = top + (baseline - top) * fraction;
       return `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4"/>`;
     }).join('');
-    const monthLabels = stabilityLabels.map((label,index) => {
+    const averageLine = averageY === null || insightsBehaviorMonthDate(insightsBehaviorMonthKey(selected)) > new Date(new Date().getFullYear(),new Date().getMonth(),1)
+      ? ''
+      : `<line x1="${firstBarLeft}" y1="${averageY}" x2="${lastBarRight}" y2="${averageY}" stroke="#B2D96A" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="butt"/>`;
+    const monthLabels = stabilityMonths.map((month,index) => {
       const x = left + step * (index + 0.5);
-      return `<text x="${x}" y="176" text-anchor="middle" fill="rgba(255,255,255,.48)" font-size="9" font-family="inherit" font-weight="400">${label}</text>`;
+      return `<text x="${x}" y="176" text-anchor="middle" fill="rgba(255,255,255,.48)" font-size="9" font-family="inherit" font-weight="400">${insightsBehaviorMonthLabel(month.date)}</text>`;
     }).join('');
     stabilityEl.innerHTML = `
-      <svg viewBox="0 0 ${chartWidth} ${chartHeight}" width="100%" height="${chartHeight}" role="img" aria-label="Monthly expenses with average reference line" preserveAspectRatio="none">
+      <svg viewBox="0 0 ${chartWidth} ${chartHeight}" width="100%" height="${chartHeight}" role="img" aria-label="Monthly saved expenses with average of completed months" preserveAspectRatio="none">
         ${gridLines}
         ${bars}
-        <line x1="${firstBarLeft}" y1="${averageY}" x2="${lastBarRight}" y2="${averageY}" stroke="#B2D96A" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="butt"/>
+        ${averageLine}
         ${monthLabels}
       </svg>`;
   }
+}
+
+function renderInsightsRecurringExpense() {
+  const card = document.querySelector('.insights-behavior-recurring');
+  if (!card) return;
+  const rows = card.querySelectorAll('.insights-behavior-status-list > div');
+  const selectedKey = insightsBehaviorMonthKey(selected);
+  const previousSix = [];
+  const priorSix = [];
+  for (let offset = 6; offset >= 1; offset--) {
+    previousSix.push(insightsBehaviorMonthKey(new Date(selected.getFullYear(), selected.getMonth() - offset, 1)));
+    priorSix.push(insightsBehaviorMonthKey(new Date(selected.getFullYear(), selected.getMonth() - offset - 6, 1)));
+  }
+  const enoughHistory = previousSix.concat(priorSix).every(key => key >= EARLIEST_AVAILABLE_MONTH);
+  const allCompleted = enoughHistory &&
+    previousSix.concat(priorSix).every(key => insightsBehaviorMonthIsCompleted(key, 'Expense'));
+  const identityMap = new Map(entryItemIdentityRecords.map(item => [String(item.id), item]));
+  const getQualifying = monthKeys => {
+    const counts = new Map();
+    monthKeys.forEach(key => {
+      const ids = new Set(insightsBehaviorEntries.filter(entry =>
+        insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) === key &&
+        String(entry.financial_type || '').toLowerCase() === 'expense' &&
+        entry.item_identity_id != null
+      ).map(entry => String(entry.item_identity_id)));
+      ids.forEach(id => counts.set(id, (counts.get(id) || 0) + 1));
+    });
+    return new Set(Array.from(counts.entries()).filter(([,count]) => count >= 3).map(([id]) => id));
+  };
+  let ongoing = [];
+  let newlyRecurring = [];
+  let absent = [];
+  if (allCompleted) {
+    const qualifies = getQualifying(previousSix);
+    const priorQualifies = getQualifying(priorSix);
+    const selectedIds = new Set(insightsBehaviorEntries.filter(entry =>
+      insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) === selectedKey &&
+      String(entry.financial_type || '').toLowerCase() === 'expense' &&
+      entry.item_identity_id != null
+    ).map(entry => String(entry.item_identity_id)));
+    ongoing = Array.from(qualifies).filter(id => selectedIds.has(id));
+    newlyRecurring = Array.from(qualifies).filter(id => !priorQualifies.has(id));
+    if (insightsBehaviorMonthIsCompleted(selectedKey, 'Expense')) {
+      absent = Array.from(qualifies).filter(id => !selectedIds.has(id));
+    }
+  }
+  const nameFor = id => identityMap.get(id)?.current_name || insightsBehaviorEntries.find(entry => String(entry.item_identity_id) === id)?.title || 'Unknown item';
+  const renderGroup = (index, title, ids, emptyText) => {
+    const row = rows[index];
+    if (!row) return;
+    const label = row.querySelector('strong');
+    const detail = row.querySelector('small');
+    if (label) label.textContent = title + (allCompleted ? ' · ' + ids.length : '');
+    if (!allCompleted && index < 2) {
+      detail.textContent = enoughHistory ? 'N/A · Complete the previous 6 months and the comparison window' : 'N/A · Not enough supported history';
+    } else if (index === 2 && !insightsBehaviorMonthIsCompleted(selectedKey, 'Expense')) {
+      detail.textContent = 'Available after the selected month is Expense Completed';
+    } else {
+      detail.textContent = ids.length ? ids.map(nameFor).join(', ') : emptyText;
+    }
+  };
+  renderGroup(0,'Ongoing',ongoing,'No recurring items recorded in the selected month');
+  renderGroup(1,'New recurring',newlyRecurring,'No newly recurring items');
+  renderGroup(2,'Not recorded this month',absent,'No recurring items were missed this month');
+  const note = card.querySelector('.insights-behavior-preview-note');
+  if (note) note.textContent = allCompleted
+    ? 'Recurring items are matched by item identity across completed months.'
+    : enoughHistory
+      ? 'Recurring analysis is N/A until all required historical months are completed.'
+      : 'Recurring analysis requires 12 supported historical months.';
 }
 
 
@@ -11570,6 +11893,7 @@ function showPage(page) {
   initializeInsightsFinancialTrend();
   initializeInsightsExpenseBreakdownPages();
   initializeInsightsFinancialBehaviorPages();
+  initializeInsightsBehaviorCompletion();
   renderInsightsBehaviorCharts();
   renderPeriod();
   fetchOverviewData();

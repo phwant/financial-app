@@ -6602,7 +6602,7 @@ function renderInsightsBehaviorCharts() {
     const bars = expense.map((value,index) => {
       const x = left + step * index + (step - barWidth) / 2;
       const y = yFor(value);
-      const radius = Math.min(3, barWidth / 2, (baseline - y) / 2);
+      const radius = Math.min(8, barWidth / 2, (baseline - y) / 2);
       const path = [
         `M ${x} ${baseline}`,
         `L ${x} ${y + radius}`,

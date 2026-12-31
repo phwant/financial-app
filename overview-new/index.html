@@ -6347,6 +6347,7 @@ function renderIncomeSources() {
     document.getElementById('insightsIncomeModalSubtitle').textContent = selected.toLocaleDateString('en-US',{month:'long',year:'numeric'}) + (isCurrentIncomplete ? ' · Recorded so far' : '');
     document.getElementById('insightsIncomeModalList').innerHTML = all.map(rowHtml).join('');
     modal.hidden = false;
+    document.documentElement.classList.add('modal-open');
     document.body.classList.add('modal-open');
     lucide.createIcons();
   });
@@ -6470,7 +6471,11 @@ function initializeInsightsIncomeBehavior() {
     renderIncomeReliability();
   }));
   const modal = document.getElementById('insightsIncomeAllModal');
-  const close = () => { modal.hidden = true; document.body.classList.remove('modal-open'); };
+  const close = () => {
+    modal.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+  };
   document.getElementById('insightsIncomeModalClose')?.addEventListener('click',close);
   modal?.querySelectorAll('[data-income-modal-close]').forEach(el=>el.addEventListener('click',close));
   document.addEventListener('keydown',event=>{if(event.key==='Escape' && modal && !modal.hidden) close();});

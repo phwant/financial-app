@@ -4546,7 +4546,7 @@ body.modal-open{
                 </section>
                 <section class="insights-behavior-card insights-income-card" aria-labelledby="insightsIncomeReliabilityTitle">
                   <div class="insights-behavior-card-heading"><div><h3 id="insightsIncomeReliabilityTitle">Income Reliability</h3><p>How consistently each source contributes</p></div><div class="insights-trend-period insights-behavior-period" role="group" aria-label="Income reliability period"><button type="button" class="active" data-income-reliability-period="6" aria-pressed="true">6M</button><button type="button" data-income-reliability-period="12" aria-pressed="false">12M</button></div></div>
-                  <div class="insights-income-reliability-content" id="insightsIncomeReliabilityContent"><div class="insights-income-reliability-empty"><i data-lucide="calendar-check"></i><strong>Loading income continuity…</strong><span>Checking completed months and source identities.</span></div></div>
+                  <div class="insights-income-month-count" id="insightsIncomeReliabilityCount">0 of 6 completed months</div><div class="insights-income-reliability-content" id="insightsIncomeReliabilityContent"><div class="insights-income-reliability-empty"><i data-lucide="calendar-check"></i><strong>Loading income continuity…</strong><span>Checking completed months and source identities.</span></div></div>
                   <div class="insights-income-recurring-note"><strong>Recurring criteria</strong><span>6M: income in at least 5 of 6 completed months. 12M: income in at least 10 of 12 completed months. A recurring label requires the full period to be complete.</span></div>
                   <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Incomplete months are excluded. Deleted sources with historical income remain in the history.</span></p>
                 </section>
@@ -6385,6 +6385,8 @@ function renderIncomeReliability() {
   const months = getIncomePeriodMonths(insightsIncomeReliabilityPeriod);
   const completion = getIncomeCompletionMap(insightsIncomeData.completion);
   const completed = months.filter(month => completion.get(month.key) === true);
+  const countLabel = document.getElementById('insightsIncomeReliabilityCount');
+  if (countLabel) countLabel.textContent = completed.length + ' of ' + insightsIncomeReliabilityPeriod + ' completed months';
   const periodComplete = completed.length === insightsIncomeReliabilityPeriod;
   const entries = insightsIncomeData.entries.filter(entry => String(entry.financial_type || '').toLowerCase() === 'income');
   const bySource = new Map();
@@ -6423,14 +6425,23 @@ async function loadInsightsIncomeBehavior() {
   const endDate = new Date(selected.getFullYear(), selected.getMonth()+1, 1);
   const endText = getIncomeMonthKey(endDate) + '-01';
   try {
-    const [entryResult, completionResult] = await Promise.all([
-      supabaseClient.from('financial_entries').select('amount,entry_date,financial_type,title,item_identity_id,icon').eq('financial_type','Income').gte('entry_date',startText).lt('entry_date',endText).order('entry_date',{ascending:true}).order('id',{ascending:true}),
-      supabaseClient.from('financial_month_completion').select('entry_month,financial_type,is_completed').eq('financial_type','Income').gte('entry_month',startText).lt('entry_month',endText)
-    ]);
-    if (entryResult.error) throw entryResult.error;
+    const completionResult = await supabaseClient.from('financial_month_completion').select('entry_month,financial_type,is_completed').eq('financial_type','Income').gte('entry_month',startText).lt('entry_month',endText);
     if (completionResult.error) throw completionResult.error;
+    const allEntries = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const entryResult = await supabaseClient.from('financial_entries')
+        .select('amount,entry_date,financial_type,title,item_identity_id,icon')
+        .eq('financial_type','Income')
+        .gte('entry_date',startText).lt('entry_date',endText)
+        .order('entry_date',{ascending:true}).order('id',{ascending:true})
+        .range(offset,offset + pageSize - 1);
+      if (entryResult.error) throw entryResult.error;
+      allEntries.push(...(entryResult.data || []));
+      if (!entryResult.data || entryResult.data.length < pageSize) break;
+    }
     if (requestId !== insightsIncomeRequestId || selectedKey !== getIncomeMonthKey(selected)) return;
-    insightsIncomeData = { entries: entryResult.data || [], completion: completionResult.data || [], identities: entryItemIdentityRecords.filter(item => item.type === 'Income'), loadedMonth: selectedKey };
+    insightsIncomeData = { entries: allEntries, completion: completionResult.data || [], identities: entryItemIdentityRecords.filter(item => item.type === 'Income'), loadedMonth: selectedKey };
     renderInsightsIncomeBehavior();
   } catch (error) {
     if (requestId !== insightsIncomeRequestId || selectedKey !== getIncomeMonthKey(selected)) return;

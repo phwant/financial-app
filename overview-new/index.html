@@ -3406,6 +3406,7 @@ body.modal-open{
 .insights-drivers-controls{display:flex;flex-direction:column;gap:9px}
 .insights-breakdown-swipe-hint{margin:9px 3px 0;color:rgba(255,255,255,.42);font-size:10px;font-weight:600;text-align:center;letter-spacing:.1px}
 .insights-drivers-control-label{color:rgba(255,255,255,.78);font-size:12px;font-weight:750}
+.insights-drivers-controls{margin-bottom:8px}
 .insights-drivers-period-label{margin-top:-3px;color:rgba(255,255,255,.48);font-size:10px;line-height:1.35;font-weight:600}
 .insights-drivers-compare{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.13);border-radius:17px;background:rgba(0,0,0,.10)}
 .insights-drivers-compare button{min-height:32px;padding:7px 8px;border:0;border-radius:14px;background:transparent;color:rgba(255,255,255,.58);font-size:10px;font-weight:750;white-space:nowrap}
@@ -6537,7 +6538,10 @@ function formatInsightsDriversPeriodLabel() {
   }
   const first = dates[0];
   const last = dates[dates.length - 1];
-  const firstLabel = first.toLocaleDateString('en-US', { month: 'short' });
+  const firstLabel = first.toLocaleDateString('en-US', {
+    month: 'short',
+    ...(first.getFullYear() === last.getFullYear() ? {} : { year: 'numeric' })
+  });
   const lastLabel = last.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   return 'Average based on ' + firstLabel + '–' + lastLabel;
 }

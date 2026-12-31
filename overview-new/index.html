@@ -6575,7 +6575,7 @@ function renderInsightsBehaviorCharts() {
     states:{hover:{filter:{type:'none'}},active:{filter:{type:'none'}}}
   };
   if (fixedEl && typeof ApexCharts !== 'undefined') {
-    const options = {...common,chart:{...common.chart,type:'line',height:190},series:[{name:'Fixed',data:fixed},{name:'Variable',data:variable}],colors:['#b69ae8','#6eb8d5'],stroke:{curve:'smooth',width:2.5},markers:{size:3,strokeWidth:0,hover:{size:4}}};
+    const options = {...common,chart:{...common.chart,type:'line',height:190},grid:{...common.grid,padding:{...common.grid.padding,left:14,right:14}},series:[{name:'Fixed',data:fixed},{name:'Variable',data:variable}],colors:['#b69ae8','#6eb8d5'],stroke:{curve:'smooth',width:2.5},markers:{size:3,strokeWidth:0,hover:{size:4}}};
     if (insightsBehaviorFixedVariableChart) insightsBehaviorFixedVariableChart.updateOptions(options,false,false);
     else { insightsBehaviorFixedVariableChart = new ApexCharts(fixedEl,options); insightsBehaviorFixedVariableChart.render(); }
   }

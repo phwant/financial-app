@@ -38,7 +38,11 @@ GRANT SELECT
   ON TABLE public.financial_month_completion
   TO anon, authenticated;
 
-CREATE OR REPLACE FUNCTION public.set_financial_month_completion(
+-- PostgreSQL cannot change a function's return type via CREATE OR REPLACE.
+-- Drop a prior definition with this signature before installing the current one.
+DROP FUNCTION IF EXISTS public.set_financial_month_completion(date, text, boolean);
+
+CREATE FUNCTION public.set_financial_month_completion(
   p_month_start date,
   p_financial_type text,
   p_is_completed boolean

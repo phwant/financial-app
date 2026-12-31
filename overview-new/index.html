@@ -6907,6 +6907,9 @@ function renderInsightsRecurringExpense() {
   if (!card) return;
   const rows = card.querySelectorAll('.insights-behavior-status-list > div');
   const selectedKey = insightsBehaviorMonthKey(selected);
+  const currentDate = new Date();
+  const currentKey = insightsBehaviorMonthKey(new Date(currentDate.getFullYear(), currentDate.getMonth(), 1));
+  const selectedIsFuture = selectedKey > currentKey;
   const previousSix = [];
   const priorSix = [];
   for (let offset = 6; offset >= 1; offset--) {
@@ -6958,13 +6961,15 @@ function renderInsightsRecurringExpense() {
     if (!row) return;
     const label = row.querySelector('strong');
     const detail = row.querySelector('small');
-    const groupReady = index === 0
+    const groupReady = !selectedIsFuture && (index === 0
       ? previousWindowReady
       : index === 1
         ? previousWindowReady && priorWindowReady
-        : insightsBehaviorMonthIsCompleted(selectedKey, 'Expense');
+        : insightsBehaviorMonthIsCompleted(selectedKey, 'Expense'));
     if (label) label.textContent = title + (groupReady ? ' · ' + ids.length : '');
-    if (index === 0 && !previousWindowReady) {
+    if (selectedIsFuture) {
+      detail.textContent = 'N/A · Future month is not completed';
+    } else if (index === 0 && !previousWindowReady) {
       detail.textContent = previousWindowSupported
         ? 'N/A · Complete the previous 6 months'
         : 'N/A · Not enough supported history';
@@ -6982,11 +6987,13 @@ function renderInsightsRecurringExpense() {
   renderGroup(1,'New recurring',newlyRecurring,'No newly recurring items');
   renderGroup(2,'Not recorded this month',absent,'No recurring items were missed this month');
   const note = card.querySelector('.insights-behavior-preview-note');
-  if (note) note.textContent = previousWindowReady
-    ? 'Recurring items are matched by item identity across completed months.'
-    : previousWindowSupported
-      ? 'Recurring analysis is N/A until the previous 6 months are completed.'
-      : 'Recurring analysis requires 6 supported historical months.';
+  if (note) note.textContent = selectedIsFuture
+    ? 'Future months show recorded totals only; recurring conclusions wait until the month is completed.'
+    : previousWindowReady
+      ? 'Recurring items are matched by item identity across completed months.'
+      : previousWindowSupported
+        ? 'Recurring analysis is N/A until the previous 6 months are completed.'
+        : 'Recurring analysis requires 6 supported historical months.';
 }
 
 

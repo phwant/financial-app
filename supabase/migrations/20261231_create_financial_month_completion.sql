@@ -1,19 +1,21 @@
 -- Shared monthly completion status for Expense, Income, and Deduction.
--- Entry mutations invalidate affected month/type status in the same transaction.
+-- Explicit false rows are retained; entry mutations invalidate completion atomically.
 -- 2026-12-31
 
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.financial_month_completion (
-  month_start date NOT NULL,
+  entry_month date NOT NULL,
   financial_type text NOT NULL,
-  completed_at timestamptz NOT NULL DEFAULT now(),
+  is_completed boolean NOT NULL DEFAULT false,
+  completed_at timestamptz,
+  updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT financial_month_completion_pkey
-    PRIMARY KEY (month_start, financial_type),
-  CONSTRAINT financial_month_completion_month_start_check
+    PRIMARY KEY (entry_month, financial_type),
+  CONSTRAINT financial_month_completion_entry_month_check
     CHECK (
-      EXTRACT(DAY FROM month_start) = 1
-      AND month_start >= DATE '2025-01-01'
+      EXTRACT(DAY FROM entry_month) = 1
+      AND entry_month >= DATE '2025-01-01'
     ),
   CONSTRAINT financial_month_completion_type_check
     CHECK (financial_type IN ('Expense', 'Income', 'Deduction'))
@@ -38,8 +40,6 @@ GRANT SELECT
   ON TABLE public.financial_month_completion
   TO anon, authenticated;
 
--- PostgreSQL cannot change a function's return type via CREATE OR REPLACE.
--- Drop a prior definition with this signature before installing the current one.
 DROP FUNCTION IF EXISTS public.set_financial_month_completion(date, text, boolean);
 
 CREATE FUNCTION public.set_financial_month_completion(
@@ -92,25 +92,31 @@ BEGIN
   END IF;
 
   IF p_is_completed THEN
-    INSERT INTO public.financial_month_completion (
-      month_start,
-      financial_type,
-      completed_at
-    )
-    VALUES (
-      p_month_start,
-      v_type,
-      now()
-    )
-    ON CONFLICT (month_start, financial_type)
-    DO UPDATE SET completed_at = EXCLUDED.completed_at
-    RETURNING completed_at INTO v_completed_at;
+    v_completed_at := now();
   ELSE
-    DELETE FROM public.financial_month_completion
-    WHERE month_start = p_month_start
-      AND financial_type = v_type;
     v_completed_at := NULL;
   END IF;
+
+  INSERT INTO public.financial_month_completion (
+    entry_month,
+    financial_type,
+    is_completed,
+    completed_at,
+    updated_at
+  )
+  VALUES (
+    p_month_start,
+    v_type,
+    p_is_completed,
+    v_completed_at,
+    now()
+  )
+  ON CONFLICT (entry_month, financial_type)
+  DO UPDATE SET
+    is_completed = EXCLUDED.is_completed,
+    completed_at = EXCLUDED.completed_at,
+    updated_at = EXCLUDED.updated_at
+  RETURNING completed_at INTO v_completed_at;
 
   RETURN v_completed_at;
 END;
@@ -133,6 +139,8 @@ AS $function$
 DECLARE
   v_old_type text;
   v_new_type text;
+  v_old_month date;
+  v_new_month date;
 BEGIN
   IF TG_OP IN ('UPDATE', 'DELETE') THEN
     v_old_type := CASE lower(btrim(coalesce(OLD.financial_type, '')))
@@ -143,9 +151,16 @@ BEGIN
     END;
 
     IF v_old_type IS NOT NULL THEN
-      DELETE FROM public.financial_month_completion
-      WHERE month_start = date_trunc('month', OLD.entry_date::timestamp)::date
-        AND financial_type = v_old_type;
+      v_old_month := date_trunc('month', OLD.entry_date::timestamp)::date;
+      INSERT INTO public.financial_month_completion (
+        entry_month, financial_type, is_completed, completed_at, updated_at
+      )
+      VALUES (v_old_month, v_old_type, false, NULL, now())
+      ON CONFLICT (entry_month, financial_type)
+      DO UPDATE SET
+        is_completed = false,
+        completed_at = NULL,
+        updated_at = now();
     END IF;
   END IF;
 
@@ -158,9 +173,16 @@ BEGIN
     END;
 
     IF v_new_type IS NOT NULL THEN
-      DELETE FROM public.financial_month_completion
-      WHERE month_start = date_trunc('month', NEW.entry_date::timestamp)::date
-        AND financial_type = v_new_type;
+      v_new_month := date_trunc('month', NEW.entry_date::timestamp)::date;
+      INSERT INTO public.financial_month_completion (
+        entry_month, financial_type, is_completed, completed_at, updated_at
+      )
+      VALUES (v_new_month, v_new_type, false, NULL, now())
+      ON CONFLICT (entry_month, financial_type)
+      DO UPDATE SET
+        is_completed = false,
+        completed_at = NULL,
+        updated_at = now();
     END IF;
   END IF;
 
@@ -182,12 +204,12 @@ FOR EACH ROW
 EXECUTE FUNCTION public.invalidate_financial_month_completion();
 
 COMMENT ON TABLE public.financial_month_completion IS
-  'Completion state per calendar month and financial type. Missing rows mean not completed; completed empty months are valid zero months.';
+  'Completion state per calendar month and financial type. False or missing means not completed; completed empty months are valid zero months.';
 
 COMMENT ON FUNCTION public.set_financial_month_completion(date, text, boolean) IS
   'Sets or clears completion for one supported current or past month/type. Future months are rejected.';
 
 COMMENT ON FUNCTION public.invalidate_financial_month_completion() IS
-  'Atomically clears completion for the old and/or new month/type whenever a financial entry is inserted, updated, or deleted.';
+  'Atomically marks the old and/or new month/type incomplete whenever a financial entry is inserted, updated, or deleted.';
 
 COMMIT;

@@ -11627,7 +11627,10 @@ function showPage(page) {
   if (isInsights) {
     setInsightsBreakdownPage(0, false);
     setInsightsBehaviorPage(0, false);
-    requestAnimationFrame(() => renderInsightsTrendPage());
+    requestAnimationFrame(() => {
+      renderInsightsTrendPage();
+      renderInsightsBehaviorCharts();
+    });
   }
   window.scrollTo(0, 0);
 }

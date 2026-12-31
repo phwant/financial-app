@@ -38,9 +38,10 @@ GRANT SELECT
   ON TABLE public.financial_month_completion
   TO anon, authenticated;
 
-CREATE OR REPLACE FUNCTION public.mark_financial_month_completed(
+CREATE OR REPLACE FUNCTION public.set_financial_month_completion(
   p_month_start date,
-  p_financial_type text
+  p_financial_type text,
+  p_is_completed boolean
 )
 RETURNS timestamptz
 LANGUAGE plpgsql
@@ -71,40 +72,52 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
+  IF p_is_completed IS NULL THEN
+    RAISE EXCEPTION 'Completion state is required'
+      USING ERRCODE = '22023';
+  END IF;
+
   v_current_month := date_trunc(
     'month',
     now() AT TIME ZONE 'Asia/Bangkok'
   )::date;
 
   IF p_month_start > v_current_month THEN
-    RAISE EXCEPTION 'Future months cannot be completed'
+    RAISE EXCEPTION 'Future months cannot be changed'
       USING ERRCODE = '22023';
   END IF;
 
-  INSERT INTO public.financial_month_completion (
-    month_start,
-    financial_type,
-    completed_at
-  )
-  VALUES (
-    p_month_start,
-    v_type,
-    now()
-  )
-  ON CONFLICT (month_start, financial_type)
-  DO UPDATE SET completed_at = EXCLUDED.completed_at
-  RETURNING completed_at INTO v_completed_at;
+  IF p_is_completed THEN
+    INSERT INTO public.financial_month_completion (
+      month_start,
+      financial_type,
+      completed_at
+    )
+    VALUES (
+      p_month_start,
+      v_type,
+      now()
+    )
+    ON CONFLICT (month_start, financial_type)
+    DO UPDATE SET completed_at = EXCLUDED.completed_at
+    RETURNING completed_at INTO v_completed_at;
+  ELSE
+    DELETE FROM public.financial_month_completion
+    WHERE month_start = p_month_start
+      AND financial_type = v_type;
+    v_completed_at := NULL;
+  END IF;
 
   RETURN v_completed_at;
 END;
 $function$;
 
 REVOKE ALL
-  ON FUNCTION public.mark_financial_month_completed(date, text)
+  ON FUNCTION public.set_financial_month_completion(date, text, boolean)
   FROM PUBLIC;
 
 GRANT EXECUTE
-  ON FUNCTION public.mark_financial_month_completed(date, text)
+  ON FUNCTION public.set_financial_month_completion(date, text, boolean)
   TO anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.invalidate_financial_month_completion()
@@ -167,8 +180,8 @@ EXECUTE FUNCTION public.invalidate_financial_month_completion();
 COMMENT ON TABLE public.financial_month_completion IS
   'Completion state per calendar month and financial type. Missing rows mean not completed; completed empty months are valid zero months.';
 
-COMMENT ON FUNCTION public.mark_financial_month_completed(date, text) IS
-  'Marks one supported current or past month/type as completed. Future months are rejected.';
+COMMENT ON FUNCTION public.set_financial_month_completion(date, text, boolean) IS
+  'Sets or clears completion for one supported current or past month/type. Future months are rejected.';
 
 COMMENT ON FUNCTION public.invalidate_financial_month_completion() IS
   'Atomically clears completion for the old and/or new month/type whenever a financial entry is inserted, updated, or deleted.';

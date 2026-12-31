@@ -4457,7 +4457,7 @@ body.modal-open{
                     <button type="button" data-behavior-trend-period="12" aria-pressed="false">12M</button>
                   </div>
                 </div>
-                <div id="insightsBehaviorFixedVariableChart" class="insights-behavior-chart" role="img" aria-label="Illustrative fixed and variable monthly expense trend"></div>
+                <div id="insightsBehaviorFixedVariableChart" class="insights-behavior-chart" role="img" aria-label="Fixed and variable monthly expense trend from saved entries"></div>
                 <div class="insights-behavior-legend">
                   <span><i class="fixed"></i>Fixed</span>
                   <span><i class="variable"></i>Variable</span>
@@ -4477,7 +4477,7 @@ body.modal-open{
                     <button type="button" data-behavior-stability-period="12" aria-pressed="false">12M</button>
                   </div>
                 </div>
-                <div id="insightsBehaviorStabilityChart" class="insights-behavior-chart" role="img" aria-label="Illustrative monthly expense trend with average reference line"></div>
+                <div id="insightsBehaviorStabilityChart" class="insights-behavior-chart" role="img" aria-label="Monthly saved expenses with average reference line"></div>
                 <p class="insights-behavior-preview-note">Illustrative chart preview · Average reference line</p>
                 <div class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only completed months are used for the historical average. The current month shows recorded data so far.</span></div>
                 </section>
@@ -6898,9 +6898,12 @@ function renderInsightsRecurringExpense() {
     previousSix.push(insightsBehaviorMonthKey(new Date(selected.getFullYear(), selected.getMonth() - offset, 1)));
     priorSix.push(insightsBehaviorMonthKey(new Date(selected.getFullYear(), selected.getMonth() - offset - 6, 1)));
   }
-  const enoughHistory = previousSix.concat(priorSix).every(key => key >= EARLIEST_AVAILABLE_MONTH);
-  const allCompleted = enoughHistory &&
-    previousSix.concat(priorSix).every(key => insightsBehaviorMonthIsCompleted(key, 'Expense'));
+  const previousWindowSupported = previousSix.every(key => key >= EARLIEST_AVAILABLE_MONTH);
+  const priorWindowSupported = priorSix.every(key => key >= EARLIEST_AVAILABLE_MONTH);
+  const previousWindowReady = previousWindowSupported &&
+    previousSix.every(key => insightsBehaviorMonthIsCompleted(key, 'Expense'));
+  const priorWindowReady = priorWindowSupported &&
+    priorSix.every(key => insightsBehaviorMonthIsCompleted(key, 'Expense'));
   const identityMap = new Map(entryItemIdentityRecords.map(item => [String(item.id), item]));
   const getQualifying = monthKeys => {
     const counts = new Map();
@@ -6917,18 +6920,21 @@ function renderInsightsRecurringExpense() {
   let ongoing = [];
   let newlyRecurring = [];
   let absent = [];
-  if (allCompleted) {
-    const qualifies = getQualifying(previousSix);
-    const priorQualifies = getQualifying(priorSix);
-    const selectedIds = new Set(insightsBehaviorEntries.filter(entry =>
-      insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) === selectedKey &&
-      String(entry.financial_type || '').toLowerCase() === 'expense' &&
-      entry.item_identity_id != null
-    ).map(entry => String(entry.item_identity_id)));
+  let qualifies = new Set();
+  const selectedIds = new Set(insightsBehaviorEntries.filter(entry =>
+    insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) === selectedKey &&
+    String(entry.financial_type || '').toLowerCase() === 'expense' &&
+    entry.item_identity_id != null
+  ).map(entry => String(entry.item_identity_id)));
+  if (previousWindowReady) {
+    qualifies = getQualifying(previousSix);
     ongoing = Array.from(qualifies).filter(id => selectedIds.has(id));
-    newlyRecurring = Array.from(qualifies).filter(id => !priorQualifies.has(id));
     if (insightsBehaviorMonthIsCompleted(selectedKey, 'Expense')) {
       absent = Array.from(qualifies).filter(id => !selectedIds.has(id));
+    }
+    if (priorWindowReady) {
+      const priorQualifies = getQualifying(priorSix);
+      newlyRecurring = Array.from(qualifies).filter(id => !priorQualifies.has(id));
     }
   }
   const nameFor = id => identityMap.get(id)?.current_name || insightsBehaviorEntries.find(entry => String(entry.item_identity_id) === id)?.title || 'Unknown item';
@@ -6938,8 +6944,14 @@ function renderInsightsRecurringExpense() {
     const label = row.querySelector('strong');
     const detail = row.querySelector('small');
     if (label) label.textContent = title + (allCompleted ? ' · ' + ids.length : '');
-    if (!allCompleted && index < 2) {
-      detail.textContent = enoughHistory ? 'N/A · Complete the previous 6 months and the comparison window' : 'N/A · Not enough supported history';
+    if (index === 0 && !previousWindowReady) {
+      detail.textContent = previousWindowSupported
+        ? 'N/A · Complete the previous 6 months'
+        : 'N/A · Not enough supported history';
+    } else if (index === 1 && !priorWindowReady) {
+      detail.textContent = priorWindowSupported
+        ? 'N/A · Complete the earlier 6-month comparison window'
+        : 'N/A · Not enough supported history';
     } else if (index === 2 && !insightsBehaviorMonthIsCompleted(selectedKey, 'Expense')) {
       detail.textContent = 'Available after the selected month is Expense Completed';
     } else {
@@ -6950,11 +6962,11 @@ function renderInsightsRecurringExpense() {
   renderGroup(1,'New recurring',newlyRecurring,'No newly recurring items');
   renderGroup(2,'Not recorded this month',absent,'No recurring items were missed this month');
   const note = card.querySelector('.insights-behavior-preview-note');
-  if (note) note.textContent = allCompleted
+  if (note) note.textContent = previousWindowReady
     ? 'Recurring items are matched by item identity across completed months.'
-    : enoughHistory
-      ? 'Recurring analysis is N/A until all required historical months are completed.'
-      : 'Recurring analysis requires 12 supported historical months.';
+    : previousWindowSupported
+      ? 'Recurring analysis is N/A until the previous 6 months are completed.'
+      : 'Recurring analysis requires 6 supported historical months.';
 }
 
 

@@ -3406,6 +3406,8 @@ body.modal-open{
 .insights-drivers-controls{display:flex;flex-direction:column;gap:9px}
 .insights-breakdown-swipe-hint{margin:9px 3px 0;color:rgba(255,255,255,.42);font-size:10px;font-weight:600;text-align:center;letter-spacing:.1px}
 .insights-drivers-control-label{color:rgba(255,255,255,.78);font-size:12px;font-weight:750}
+.insights-drivers-controls{margin-bottom:8px}
+.insights-drivers-period-label{margin-top:-3px;color:rgba(255,255,255,.48);font-size:10px;line-height:1.35;font-weight:600}
 .insights-drivers-compare{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.13);border-radius:17px;background:rgba(0,0,0,.10)}
 .insights-drivers-compare button{min-height:32px;padding:7px 8px;border:0;border-radius:14px;background:transparent;color:rgba(255,255,255,.58);font-size:10px;font-weight:750;white-space:nowrap}
 .insights-drivers-compare button.active{background:rgba(155,203,67,.22);color:#fff}
@@ -4274,6 +4276,7 @@ body.modal-open{
                   <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
                   <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
                 </div>
+                <div class="insights-drivers-period-label" id="insightsDriversOverviewPeriod">Average based on prior 3 months</div>
                 <div class="insights-drivers-overview-summary">
                   <div class="insights-drivers-overview-summary-heading">
                     <span>Spending change</span>
@@ -4300,6 +4303,7 @@ body.modal-open{
                     <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
                   </div>
                 </div>
+                <div class="insights-drivers-period-label" id="insightsDriversDetailPeriod">Average based on prior 3 months</div>
                 <div class="insights-drivers-groups" id="insightsDriversGroups">
                   <div class="insights-drivers-state">Loading spending drivers...</div>
                 </div>
@@ -6515,6 +6519,33 @@ function renderInsightsDriversGroup(container, title, type, items) {
   container.appendChild(group);
 }
 
+function formatInsightsDriversPeriodLabel() {
+  const month = new Date(selected.getFullYear(), selected.getMonth(), 1);
+  const comparison = getInsightsDriversComparisonMonths(month);
+  if (comparison.unavailable || !comparison.months.length) {
+    return insightsDriversCompare === 'previous'
+      ? 'Previous month comparison unavailable'
+      : '3 prior months unavailable';
+  }
+  const dates = comparison.months
+    .map(parseInsightsMonthKey)
+    .filter(Boolean)
+    .sort((a, b) => a - b);
+  if (!dates.length) return 'Comparison period unavailable';
+  const format = date => date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  if (insightsDriversCompare === 'previous') {
+    return 'Compared with ' + format(dates[0]);
+  }
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  const firstLabel = first.toLocaleDateString('en-US', {
+    month: 'short',
+    ...(first.getFullYear() === last.getFullYear() ? {} : { year: 'numeric' })
+  });
+  const lastLabel = last.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return 'Average based on ' + firstLabel + '–' + lastLabel;
+}
+
 function renderInsightsDriversOverview(state, data = null) {
   const change = document.getElementById('insightsDriversOverviewChange');
   const caption = document.getElementById('insightsDriversOverviewCaption');
@@ -6524,6 +6555,8 @@ function renderInsightsDriversOverview(state, data = null) {
   const stateMessage = document.getElementById('insightsDriversOverviewState');
   if (!change || !caption || !current || !baseline || !baselineLabel || !stateMessage) return;
   caption.textContent = insightsDriversCompare === 'previous' ? 'vs Previous Month' : 'vs 3-Month Average';
+  const periodLabel = document.getElementById('insightsDriversOverviewPeriod');
+  if (periodLabel) periodLabel.textContent = formatInsightsDriversPeriodLabel();
   const description = document.getElementById('insightsDriversOverviewDescription');
   if (description) {
     description.textContent = insightsDriversCompare === 'previous'
@@ -6570,6 +6603,8 @@ function renderInsightsSpendingDrivers(state = 'ready') {
   const card = document.getElementById('insightsSpendingDriversCard');
   if (!card) return;
   const groups = document.getElementById('insightsDriversGroups');
+  const periodLabel = document.getElementById('insightsDriversDetailPeriod');
+  if (periodLabel) periodLabel.textContent = formatInsightsDriversPeriodLabel();
   card.classList.toggle('is-loading', state === 'loading');
   if (state !== 'ready') {
     renderInsightsDriversOverview(state);

@@ -3965,6 +3965,28 @@ body.modal-open{
   .insights-behavior-card-heading p{font-size:9px}
 }
 
+
+/* Income & Balance — UI preview; values remain unavailable until data connection */
+.insights-income-card-stack .insights-income-card{display:flex;flex-direction:column;gap:0}
+.insights-income-period-label{flex:0 0 auto;color:rgba(255,255,255,.48);font-size:9px;font-weight:700;white-space:nowrap;padding-top:3px}
+.insights-income-source-empty,.insights-income-reliability-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:170px;padding:20px 14px;text-align:center}
+.insights-income-source-empty>i,.insights-income-reliability-empty>i{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid rgba(178,217,106,.2);border-radius:13px;background:rgba(155,203,67,.09);color:#D5FF9A}
+.insights-income-source-empty>i svg,.insights-income-reliability-empty>i svg{width:19px;height:19px}
+.insights-income-source-empty strong,.insights-income-reliability-empty strong{color:rgba(255,255,255,.82);font-size:11px;font-weight:800}
+.insights-income-source-empty span,.insights-income-reliability-empty span{max-width:260px;color:rgba(255,255,255,.48);font-size:9px;line-height:1.55}
+.insights-income-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.insights-income-stat-grid>div{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035)}
+.insights-income-stat-grid span{color:rgba(255,255,255,.48);font-size:9px;font-weight:650}
+.insights-income-stat-grid strong{color:#fff;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.insights-income-month-count{margin:14px 1px 0;color:rgba(255,255,255,.48);font-size:9px;font-weight:700}
+.insights-income-distribution{display:flex;flex:1;min-height:115px;align-items:center;justify-content:center;margin-top:9px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+.insights-income-empty-state{max-width:230px;color:rgba(255,255,255,.4);font-size:9px;line-height:1.55;text-align:center}
+.insights-income-card .insights-behavior-data-note{margin-top:auto;padding-top:12px}
+.insights-income-recurring-note{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding:13px;border-radius:13px;background:rgba(255,255,255,.04)}
+.insights-income-recurring-note strong{color:rgba(255,255,255,.82);font-size:10px;font-weight:800}
+.insights-income-recurring-note span{color:rgba(255,255,255,.5);font-size:9px;line-height:1.55}
+@media(max-width:380px){.insights-income-stat-grid>div{padding:10px}.insights-income-stat-grid strong{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -4469,13 +4491,28 @@ body.modal-open{
               </div>
               <p class="insights-behavior-swipe-hint" id="insightsBehaviorCardHint" aria-live="polite">Swipe up for next card · 1 of 3</p>
             </div>
-            <div class="insights-summary-page insights-behavior-page insights-behavior-placeholder" data-behavior-page-panel="1">
-              <div class="insights-behavior-placeholder-content">
-                <i data-lucide="wallet"></i>
-                <h3>Income &amp; Balance</h3>
-                <p>This page will be designed after Spending Pattern has been reviewed and approved.</p>
+            <div class="insights-summary-page insights-behavior-page" data-behavior-page-panel="1">
+              <div class="insights-behavior-card-stack insights-income-card-stack" id="insightsIncomeCardStack">
+                <section class="insights-behavior-card insights-income-card" aria-labelledby="insightsIncomeSourcesTitle">
+                  <div class="insights-behavior-card-heading"><div><h3 id="insightsIncomeSourcesTitle">Income Sources</h3><p>Where your income comes from this month</p></div><span class="insights-income-period-label">Selected month</span></div>
+                  <div class="insights-income-source-empty"><i data-lucide="wallet"></i><strong>Income sources will appear here</strong><span>Sources will be ranked by monthly income, with each source's share of total income.</span></div>
+                  <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only sources with positive income are shown. Total Income is already available in Monthly Summary.</span></p>
+                </section>
+                <section class="insights-behavior-card insights-income-card" aria-labelledby="insightsIncomeStabilityTitle">
+                  <div class="insights-behavior-card-heading"><div><h3 id="insightsIncomeStabilityTitle">Income Stability</h3><p>How much your monthly income varies</p></div><div class="insights-trend-period insights-behavior-period" role="group" aria-label="Income stability period"><button type="button" class="active" data-income-stability-period="6" aria-pressed="true">6M</button><button type="button" data-income-stability-period="12" aria-pressed="false">12M</button></div></div>
+                  <div class="insights-income-stat-grid"><div><span>Average Income</span><strong>—</strong></div><div><span>Monthly Range</span><strong>—</strong></div></div>
+                  <div class="insights-income-month-count">— of 6 completed months</div>
+                  <div class="insights-income-distribution"><div class="insights-income-empty-state">Monthly income distribution will appear when completion data is connected.</div></div>
+                  <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Only completed Income months are included in the average and range. An incomplete month is N/A, not zero.</span></p>
+                </section>
+                <section class="insights-behavior-card insights-income-card" aria-labelledby="insightsIncomeReliabilityTitle">
+                  <div class="insights-behavior-card-heading"><div><h3 id="insightsIncomeReliabilityTitle">Income Reliability</h3><p>How consistently each source contributes</p></div><div class="insights-trend-period insights-behavior-period" role="group" aria-label="Income reliability period"><button type="button" class="active" data-income-reliability-period="6" aria-pressed="true">6M</button><button type="button" data-income-reliability-period="12" aria-pressed="false">12M</button></div></div>
+                  <div class="insights-income-reliability-empty"><i data-lucide="calendar-check"></i><strong>Income continuity will appear here</strong><span>Each source will show completed months with positive income, grouped by identity.</span></div>
+                  <div class="insights-income-recurring-note"><strong>Recurring criteria</strong><span>6M: income in at least 5 of 6 completed months. 12M: income in at least 10 of 12 completed months. A recurring label requires the full period to be complete.</span></div>
+                  <p class="insights-behavior-data-note"><i data-lucide="info"></i><span>Incomplete months are excluded. Deleted sources with historical income remain in the history.</span></p>
+                </section>
               </div>
-              <p class="insights-behavior-swipe-hint">Swipe left to explore Work Behavior</p>
+              <p class="insights-behavior-swipe-hint" id="insightsIncomeCardHint" aria-live="polite">Swipe up for next card · 1 of 3</p>
             </div>
             <div class="insights-summary-page insights-behavior-page insights-behavior-placeholder" data-behavior-page-panel="2">
               <div class="insights-behavior-placeholder-content">
@@ -6538,6 +6575,34 @@ function initializeInsightsFinancialBehaviorPages() {
       renderInsightsBehaviorCharts();
     });
   });
+  document.querySelectorAll('[data-income-stability-period], [data-income-reliability-period]').forEach(button => {
+    button.addEventListener('click', () => {
+      const selector = button.hasAttribute('data-income-stability-period') ? '[data-income-stability-period]' : '[data-income-reliability-period]';
+      document.querySelectorAll(selector).forEach(option => {
+        const active = option === button;
+        option.classList.toggle('active', active);
+        option.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const period = Number(button.dataset.incomeStabilityPeriod || button.dataset.incomeReliabilityPeriod) === 12 ? 12 : 6;
+      const count = button.hasAttribute('data-income-stability-period') ? document.querySelector('.insights-income-month-count') : null;
+      if (count) count.textContent = '— of ' + period + ' completed months';
+    });
+  });
+  const incomeStack = document.getElementById('insightsIncomeCardStack');
+  const incomeHint = document.getElementById('insightsIncomeCardHint');
+  if (incomeStack && incomeHint) {
+    let incomeFrame = 0;
+    incomeStack.addEventListener('scroll', () => {
+      if (incomeFrame) cancelAnimationFrame(incomeFrame);
+      incomeFrame = requestAnimationFrame(() => {
+        incomeFrame = 0;
+        const cards = Array.from(incomeStack.querySelectorAll('.insights-income-card'));
+        if (!cards.length) return;
+        const index = cards.reduce((best, card, i) => Math.abs(card.offsetTop - incomeStack.scrollTop) < Math.abs(cards[best].offsetTop - incomeStack.scrollTop) ? i : best, 0);
+        incomeHint.textContent = index === 0 ? 'Swipe up for next card · ' + (index + 1) + ' of ' + cards.length : index === cards.length - 1 ? 'Swipe down for previous card · ' + (index + 1) + ' of ' + cards.length : 'Swipe up or down to navigate · ' + (index + 1) + ' of ' + cards.length;
+      });
+    }, { passive: true });
+  }
   document.querySelectorAll('[data-behavior-stability-period]').forEach(button => {
     button.addEventListener('click', () => {
       insightsBehaviorStabilityPeriod = Number(button.dataset.behaviorStabilityPeriod) === 12 ? 12 : 6;

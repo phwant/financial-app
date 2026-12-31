@@ -6628,7 +6628,7 @@ function insightsBehaviorMonthValue(key, type = 'Expense') {
   const hasEntries = insightsBehaviorMonthHasEntries(key, type);
   const completed = insightsBehaviorMonthIsCompleted(key, type);
   const isFuture = key > currentKey;
-  if (completed || (key === currentKey && !completed) || (isFuture && hasEntries)) {
+  if (completed || ((key === currentKey || isFuture) && hasEntries)) {
     return insightsBehaviorEntries
       .filter(entry =>
         insightsBehaviorMonthKey(new Date(entry.entry_date + 'T00:00:00')) === key &&

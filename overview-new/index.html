@@ -6622,7 +6622,7 @@ function renderInsightsBehaviorCharts() {
     }).join('');
     const monthLabels = stabilityLabels.map((label,index) => {
       const x = left + step * (index + 0.5);
-      return `<text x="${x}" y="176" text-anchor="middle" fill="rgba(255,255,255,.58)" font-size="9" font-family="inherit">${label}</text>`;
+      return `<text x="${x}" y="176" text-anchor="middle" fill="rgba(255,255,255,.48)" font-size="9" font-family="inherit" font-weight="400">${label}</text>`;
     }).join('');
     stabilityEl.innerHTML = `
       <svg viewBox="0 0 ${chartWidth} ${chartHeight}" width="100%" height="${chartHeight}" role="img" aria-label="Monthly expenses with average reference line" preserveAspectRatio="none">

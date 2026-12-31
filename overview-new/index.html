@@ -6575,7 +6575,7 @@ function renderInsightsBehaviorCharts() {
     states:{hover:{filter:{type:'none'}},active:{filter:{type:'none'}}}
   };
   if (fixedEl && typeof ApexCharts !== 'undefined') {
-    const options = {...common,chart:{...common.chart,type:'line',height:190},series:[{name:'Fixed',data:fixed},{name:'Variable',data:variable}],colors:['#b69ae8','#6eb8d5'],stroke:{curve:'smooth',width:2.5},markers:{size:3,strokeWidth:0,hover:{size:4}}};
+    const options = {...common,grid:{...common.grid,padding:{...common.grid.padding,left:14,right:14}},chart:{...common.chart,type:'line',height:190},series:[{name:'Fixed',data:fixed},{name:'Variable',data:variable}],colors:['#b69ae8','#6eb8d5'],stroke:{curve:'smooth',width:2.5},markers:{size:3,strokeWidth:0,hover:{size:4}}};
     if (insightsBehaviorFixedVariableChart) insightsBehaviorFixedVariableChart.updateOptions(options,false,false);
     else { insightsBehaviorFixedVariableChart = new ApexCharts(fixedEl,options); insightsBehaviorFixedVariableChart.render(); }
   }
@@ -6585,13 +6585,18 @@ function renderInsightsBehaviorCharts() {
     : [10400,11000,10800,11800,11500,11700];
   const average = expense.reduce((sum,value)=>sum+value,0)/expense.length;
   if (stabilityEl) {
+    const plotWidth = Math.max(0, stabilityEl.clientWidth - 20);
+    const categoryGap = plotWidth * (1 - 0.42) / expense.length;
+    const averageLineWidth = Math.max(0, plotWidth - categoryGap);
     const options = {
       ...common,
-      chart:{...common.chart,type:'line',height:190},
-      series:[{name:'Expenses',type:'column',data:expense},{name:'Average',type:'line',data:expense.map(()=>average)}],
-      colors:['#de3e52','#B2D96A'],
-      stroke:{width:[0,2],curve:'straight',dashArray:[0,5]},
-      plotOptions:{bar:{columnWidth:'42%',borderRadius:3}},
+      chart:{...common.chart,type:'bar',height:190},
+      series:[{name:'Expenses',data:expense}],
+      colors:['#de3e52'],
+      fill:{type:'solid',opacity:1},
+      stroke:{show:false,width:0},
+      annotations:{yaxis:[{y:average,borderColor:'#B2D96A',borderWidth:2,strokeDashArray:5,strokeLineCap:'butt',offsetX:categoryGap/2,width:averageLineWidth,label:{show:false}}]},
+      plotOptions:{bar:{horizontal:false,columnWidth:'42%',borderRadius:5,borderRadiusApplication:'end'}},
       markers:{size:0,hover:{size:0}}
     };
     if (insightsBehaviorStabilityChart) insightsBehaviorStabilityChart.updateOptions({...options,xaxis:{...common.xaxis,categories:stabilityLabels}},false,false);

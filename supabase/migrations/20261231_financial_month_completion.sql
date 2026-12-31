@@ -201,4 +201,54 @@ ON public.financial_entries
 FOR EACH ROW
 EXECUTE FUNCTION public.invalidate_financial_month_completion();
 
+-- A historical Fixed/Variable classification change also affects Expense
+-- analysis for that effective month and every later month.
+CREATE OR REPLACE FUNCTION public.invalidate_expense_completion_for_type_history()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+DECLARE
+  v_effective_month date;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    v_effective_month := LEAST(
+      date_trunc('month', OLD.effective_month)::date,
+      date_trunc('month', NEW.effective_month)::date
+    );
+  ELSIF TG_OP = 'DELETE' THEN
+    v_effective_month := date_trunc('month', OLD.effective_month)::date;
+  ELSE
+    v_effective_month := date_trunc('month', NEW.effective_month)::date;
+  END IF;
+
+  IF v_effective_month IS NOT NULL
+     AND v_effective_month >= DATE '2025-01-01' THEN
+    UPDATE public.financial_month_completion
+    SET
+      is_completed = false,
+      completed_at = NULL,
+      updated_at = now()
+    WHERE financial_type = 'Expense'
+      AND entry_month >= v_effective_month
+      AND is_completed = true;
+  END IF;
+
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS item_identity_expense_type_history_invalidate_completion
+ON public.item_identity_expense_type_history;
+
+CREATE TRIGGER item_identity_expense_type_history_invalidate_completion
+AFTER INSERT OR UPDATE OR DELETE
+ON public.item_identity_expense_type_history
+FOR EACH ROW
+EXECUTE FUNCTION public.invalidate_expense_completion_for_type_history();
+
 COMMIT;

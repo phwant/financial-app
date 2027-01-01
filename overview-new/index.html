@@ -6040,7 +6040,7 @@ function renderInsightsTrendStats(chartMonths) {
         ? 'No months available'
         : noSavingsRateMonths
           ? 'No income to calculate savings rate'
-          : 'No valid monthly values available')
+          : 'No valid data')
     : metric === 'savingsRate'
       ? 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's') + ' with income'
       : 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's');
@@ -6054,7 +6054,7 @@ function renderInsightsTrendStats(chartMonths) {
         ? 'No months available'
         : noSavingsRateMonths
           ? 'No income to calculate savings rate'
-          : 'No valid monthly values available');
+          : 'No valid data');
   const direction = document.getElementById('insightsTrendDirection');
   const title = document.getElementById('insightsTrendDirectionTitle');
   const caption = document.getElementById('insightsTrendDirectionCaption');

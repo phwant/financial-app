@@ -5118,6 +5118,37 @@ function showToast(message) {
     toast.classList.remove('show');
   }, 2200);
 }
+let insightsCompletionStatuses = new Map();
+function insightsCompletionKey(monthKey, financialType) {
+  return String(monthKey || '') + '|' + String(financialType || '').toLowerCase();
+}
+function getInsightsCompletionStatus(monthKey, financialType) {
+  return insightsCompletionStatuses.get(insightsCompletionKey(monthKey, financialType)) === true;
+}
+async function loadInsightsCompletionStatuses(startMonthKey, endMonthKey) {
+  const startDate = String(startMonthKey || '') + '-01';
+  const endDate = parseInsightsMonthKey(endMonthKey);
+  if (!/^\\d{4}-\\d{2}-01$/.test(startDate) || !endDate) {
+    throw new Error('Invalid completion status month range');
+  }
+  const nextEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1);
+  const endText = nextEnd.getFullYear() + '-' + String(nextEnd.getMonth() + 1).padStart(2, '0') + '-01';
+  const result = await supabaseClient
+    .from('financial_month_completion')
+    .select('entry_month, financial_type, is_completed')
+    .gte('entry_month', startDate)
+    .lt('entry_month', endText);
+  if (result.error) throw result.error;
+  const next = new Map(insightsCompletionStatuses);
+  (result.data || []).forEach(row => {
+    const monthKey = String(row.entry_month || '').slice(0, 7);
+    next.set(insightsCompletionKey(monthKey, row.financial_type), row.is_completed === true);
+  });
+  insightsCompletionStatuses = next;
+}
+function getInsightsMonthCompletionKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
 let fetchRequestId = 0;
 let currentEntries = [];
 let previousEntries = [];
@@ -5223,6 +5254,9 @@ async function fetchOverviewData() {
         .lt('entry_date', formatDate(currentStart))
         .order('entry_date', { ascending: false })
     ]);
+    const selectedMonthKey = getInsightsMonthKey(currentStart);
+    const previousMonthKey = getInsightsMonthKey(previousStart);
+    await loadInsightsCompletionStatuses(previousMonthKey, selectedMonthKey);
     if (requestId !== fetchRequestId) return;
     if (currentResult.error) throw currentResult.error;
     if (previousResult.error) throw previousResult.error;
@@ -6098,30 +6132,33 @@ function renderInsightsMonthlySummary(state = 'ready') {
   card.classList.remove('is-loading', 'is-error');
   const current = getInsightsMonthlyTotals(currentEntries);
   const previous = getInsightsMonthlyTotals(previousEntries);
+  const currentMonthKey = getInsightsMonthKey(selected);
+  const previousDate = new Date(selected.getFullYear(), selected.getMonth() - 1, 1);
+  const previousMonthKey = getInsightsMonthKey(previousDate);
   const currentHas = {
-    income: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'income'),
-    expense: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'expense'),
-    deduction: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'deduction'),
-    balance: currentEntries.length > 0,
-    savingsRate: current.income > 0
+    income: getInsightsCompletionStatus(currentMonthKey, 'Income'),
+    expense: getInsightsCompletionStatus(currentMonthKey, 'Expense'),
+    deduction: getInsightsCompletionStatus(currentMonthKey, 'Deduction'),
+    balance: getInsightsCompletionStatus(currentMonthKey, 'Income') && getInsightsCompletionStatus(currentMonthKey, 'Expense'),
+    savingsRate: getInsightsCompletionStatus(currentMonthKey, 'Income') && getInsightsCompletionStatus(currentMonthKey, 'Expense') && current.income > 0
   };
   const previousHas = {
-    income: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'income'),
-    expense: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'expense'),
-    deduction: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'deduction'),
-    balance: previousEntries.length > 0,
-    savingsRate: previous.income > 0
+    income: getInsightsCompletionStatus(previousMonthKey, 'Income'),
+    expense: getInsightsCompletionStatus(previousMonthKey, 'Expense'),
+    deduction: getInsightsCompletionStatus(previousMonthKey, 'Deduction'),
+    balance: getInsightsCompletionStatus(previousMonthKey, 'Income') && getInsightsCompletionStatus(previousMonthKey, 'Expense'),
+    savingsRate: getInsightsCompletionStatus(previousMonthKey, 'Income') && getInsightsCompletionStatus(previousMonthKey, 'Expense') && previous.income > 0
   };
   const now = new Date();
   const selectedMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
   const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const isFuture = selectedMonth > currentMonth;
-  document.getElementById(ids.income).textContent = formatInsightsBaht(current.income);
-  document.getElementById(ids.expense).textContent = formatInsightsBaht(current.expense);
-  document.getElementById(ids.deduction).textContent = formatInsightsBaht(current.deduction);
-  document.getElementById(ids.balance).textContent = formatInsightsBaht(current.balance);
+  document.getElementById(ids.income).textContent = currentHas.income ? formatInsightsBaht(current.income) : 'N/A';
+  document.getElementById(ids.expense).textContent = currentHas.expense ? formatInsightsBaht(current.expense) : 'N/A';
+  document.getElementById(ids.deduction).textContent = currentHas.deduction ? formatInsightsBaht(current.deduction) : 'N/A';
+  document.getElementById(ids.balance).textContent = currentHas.balance ? formatInsightsBaht(current.balance) : 'N/A';
   document.getElementById(ids.savingsRate).textContent =
-    current.savingsRate === null ? 'N/A' : current.savingsRate.toFixed(1) + '%';
+    !currentHas.balance || current.savingsRate === null ? 'N/A' : current.savingsRate.toFixed(1) + '%';
   renderInsightsMonthlyComparison(comparisonIds.income, current.income, previous.income, {
     currentHasData: currentHas.income, previousHasData: previousHas.income, isFuture, kind: 'income'
   });
@@ -6255,21 +6292,23 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
   );
   const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const isFuture = selectedMonth > currentMonth;
-  const currentHasData = current.total > 0;
-  const previousHasData = previous.total > 0;
+  const currentMonthKey = getInsightsMonthKey(selected);
+  const previousMonthKey = getInsightsMonthKey(new Date(selected.getFullYear(), selected.getMonth() - 1, 1));
+  const currentHasData = getInsightsCompletionStatus(currentMonthKey, 'Expense');
+  const previousHasData = getInsightsCompletionStatus(previousMonthKey, 'Expense');
   document.getElementById(valueIds.total).textContent =
-    formatInsightsBaht(current.total);
+    currentHasData ? formatInsightsBaht(current.total) : 'N/A';
   [
     ['fixed', 'Fixed'],
     ['variable', 'Variable'],
     ['other', 'Other']
   ].forEach(([key, label]) => {
     const amount = current[key];
-    const share = current.total > 0
+    const share = currentHasData && current.total > 0
       ? (amount / current.total) * 100
       : 0;
     document.getElementById(valueIds[key]).textContent =
-      formatInsightsBaht(amount);
+      currentHasData ? formatInsightsBaht(amount) : 'N/A';
     document.getElementById(
       'insightsBreakdown' + label + 'Bar'
     ).style.width = Math.min(100, Math.max(0, share)) + '%';

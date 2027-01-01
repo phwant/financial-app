@@ -6021,10 +6021,14 @@ function renderInsightsTrendStats(chartMonths) {
   const caption = document.getElementById('insightsTrendDirectionCaption');
   const valueElement = document.getElementById('insightsTrendDirectionValue');
   direction.classList.remove('is-income', 'is-expense', 'is-deduction', 'is-accent', 'is-neutral');
-  const trendMonths = chartMonths.slice(-6);
+  const completedTrendMonths = chartMonths.filter(month => {
+    const value = getInsightsTrendMetricValue(month, metric);
+    return value !== null && Number.isFinite(Number(value));
+  });
+  const trendMonths = completedTrendMonths.slice(-6);
   if (trendMonths.length < 6) {
     title.textContent = 'Not enough data';
-    caption.textContent = '6 months are needed for comparison';
+    caption.textContent = '6 completed months are needed for comparison';
     valueElement.textContent = 'N/A';
     direction.classList.add('is-neutral');
     return;
@@ -6060,9 +6064,7 @@ function renderInsightsTrendStats(chartMonths) {
       ((difference / Math.abs(previousAverage)) * 100).toFixed(1) + '%';
   }
   title.textContent = isFlat ? 'Stable' : difference > 0 ? 'Increasing' : 'Decreasing';
-  const range = trendMonths[0].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) +
-    ' – ' + trendMonths[5].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  caption.textContent = range;
+  caption.textContent = 'Latest 3 vs previous 3 completed months';
   valueElement.textContent = changeText;
   const metricColorClass = {
     income: 'is-income',
@@ -6631,6 +6633,15 @@ function buildInsightsSpendingDriversData() {
   const baselineTotal = comparison.months.reduce((sum, key) => sum + getTotal(key), 0) / baselineDivisor;
   const currentTotal = getTotal(selectedKey);
   const available = historyAvailable && hasCurrentMonthEntries;
+  const currentStatusLabel = getInsightsMonthStatusLabel(selectedKey, hasCurrentMonthEntries);
+  const incompleteComparisonMonths = comparison.months.filter(key =>
+    !getInsightsCompletionStatus(key, 'Expense')
+  );
+  const comparisonStatusLabel = comparison.unavailable
+    ? 'N/A'
+    : incompleteComparisonMonths.some(isInsightsFutureMonth)
+      ? 'Upcoming'
+      : incompleteComparisonMonths.length ? 'Not confirmed' : '';
   const items = Array.from(grouped.values()).map(item => {
     const current = item.monthly.get(selectedKey) || 0;
     const baseline = comparison.months.reduce((sum, key) => sum + (item.monthly.get(key) || 0), 0) / baselineDivisor;
@@ -6650,6 +6661,7 @@ function buildInsightsSpendingDriversData() {
   return {
     currentTotal, baselineTotal, difference: available ? currentTotal - baselineTotal : null,
     available, historyAvailable, hasCurrentMonthEntries,
+    currentStatusLabel, comparisonStatusLabel,
     baselineLabel: comparison.label, increased, decreased,
     isCurrentMonth: selectedKey === insightsDriversMonthKey(new Date())
   };
@@ -6778,21 +6790,22 @@ function renderInsightsDriversOverview(state, data = null) {
   }
   current.textContent = data.hasCurrentMonthEntries
     ? formatInsightsBaht(data.currentTotal)
-    : 'N/A';
+    : data.currentStatusLabel;
   baseline.textContent = data.historyAvailable
     ? formatInsightsBaht(data.baselineTotal)
-    : 'N/A';
+    : data.comparisonStatusLabel;
   if (!data.hasCurrentMonthEntries) {
-    change.textContent = 'N/A';
-    stateMessage.textContent = 'No entries recorded for this month.';
+    change.textContent = data.currentStatusLabel;
+    stateMessage.textContent = data.currentStatusLabel;
     stateMessage.hidden = false;
     return;
   }
   if (!data.historyAvailable) {
-    change.textContent = 'N/A';
-    stateMessage.textContent = insightsDriversCompare === 'previous'
-      ? 'Previous month data unavailable.'
-      : 'Requires 3 full prior months.';
+    change.textContent = data.comparisonStatusLabel || 'N/A';
+    stateMessage.textContent = data.comparisonStatusLabel ||
+      (insightsDriversCompare === 'previous'
+        ? 'Previous month comparison unavailable.'
+        : 'Requires 3 completed prior months.');
     stateMessage.hidden = false;
     return;
   }
@@ -6830,8 +6843,8 @@ function renderInsightsSpendingDrivers(state = 'ready') {
     const messageText = document.createElement('span');
     messageText.className = 'insights-drivers-unavailable-text';
     messageText.textContent = !data.hasCurrentMonthEntries
-      ? 'No entries recorded for this month.'
-      : 'A comparison will be available when the required history exists.';
+      ? data.currentStatusLabel
+      : data.comparisonStatusLabel || 'A comparison will be available when the required history exists.';
     message.append(messageIcon, messageText);
     groups.appendChild(message);
     lucide.createIcons();
@@ -7836,7 +7849,7 @@ function renderEntries(entries) {
       emptyIcon.setAttribute('data-lucide', 'search-x');
       emptyTitle.textContent = 'No Matching Entries';
       emptyDescription.textContent =
-        'No entries match your current search or filters.\\nTry adjusting your search or filters.';
+        'No entries match your current search or filters.\nTry adjusting your search or filters.';
     }
     lucide.createIcons();
     return;

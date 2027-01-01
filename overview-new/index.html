@@ -7832,8 +7832,15 @@ function renderEntries(entries) {
     filters.maxAmount !== '' ||
     filters.expenseType !== 'all'
   );
+  const monthKey = getMonthKey(selected);
+  const monthIsFuture = monthKey > getMonthKey(new Date());
   const showCompletionGroups =
-    isAllView && !hasEntryFilters && !entriesSelectionMode;
+    !hasEntryFilters &&
+    !entriesSelectionMode &&
+    (
+      isAllView ||
+      ['income', 'expense', 'deduction'].includes(activeEntriesCategory)
+    );
   if (visibleEntries.length === 0 && !showCompletionGroups) {
     list.hidden = true;
     empty.hidden = false;
@@ -7854,15 +7861,16 @@ function renderEntries(entries) {
     lucide.createIcons();
     return;
   }
-  const monthKey = getMonthKey(selected);
-  const monthIsFuture = monthKey > getMonthKey(new Date());
   const typeGroups = [
     { key: 'income', label: 'Income', entries: filteredGrouped.income },
     { key: 'expense', label: 'Expense', entries: filteredGrouped.expense },
     { key: 'deduction', label: 'Deduction', entries: filteredGrouped.deduction }
   ];
+  const completionGroups = isAllView
+    ? typeGroups
+    : typeGroups.filter(group => group.key === activeEntriesCategory);
   const entriesToRender = showCompletionGroups
-    ? typeGroups.flatMap(group => group.entries)
+    ? completionGroups.flatMap(group => group.entries)
     : visibleEntries;
   let activeRenderedGroup = '';
   let currentGroupContainer = null;
@@ -7943,11 +7951,11 @@ function renderEntries(entries) {
     (showCompletionGroups ? currentGroupContainer : list).appendChild(card);
   });
   if (showCompletionGroups) {
-    typeGroups.forEach(group => {
+    completionGroups.forEach(group => {
       if (!group.entries.length) appendCompletionHeading(group);
     });
     const sections = Array.from(list.querySelectorAll('.entries-type-section'));
-    const order = new Map(typeGroups.map((group, index) => [group.label, index]));
+    const order = new Map(completionGroups.map((group, index) => [group.label, index]));
     sections.sort((a, b) =>
       order.get(a.dataset.financialType) - order.get(b.dataset.financialType)
     ).forEach(section => list.appendChild(section));

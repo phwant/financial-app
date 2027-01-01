@@ -5298,8 +5298,8 @@ async function fetchOverviewData() {
         .order('entry_date', { ascending: false })
     ]);
     loadStage = 'checking entry query results';
-    const selectedMonthKey = getInsightsMonthKey(currentStart);
-    const previousMonthKey = getInsightsMonthKey(previousStart);
+    const selectedMonthKey = getInsightsMonthCompletionKey(currentStart);
+    const previousMonthKey = getInsightsMonthCompletionKey(previousStart);
     loadStage = 'loading completion status';
     await loadInsightsCompletionStatuses(previousMonthKey, selectedMonthKey);
     if (requestId !== fetchRequestId) return;
@@ -6190,9 +6190,9 @@ function renderInsightsMonthlySummary(state = 'ready') {
   card.classList.remove('is-loading', 'is-error');
   const current = getInsightsMonthlyTotals(currentEntries);
   const previous = getInsightsMonthlyTotals(previousEntries);
-  const currentMonthKey = getInsightsMonthKey(selected);
+  const currentMonthKey = getInsightsMonthCompletionKey(selected);
   const previousDate = new Date(selected.getFullYear(), selected.getMonth() - 1, 1);
-  const previousMonthKey = getInsightsMonthKey(previousDate);
+  const previousMonthKey = getInsightsMonthCompletionKey(previousDate);
   const currentHas = {
     income: getInsightsCompletionStatus(currentMonthKey, 'Income'),
     expense: getInsightsCompletionStatus(currentMonthKey, 'Expense'),
@@ -6350,8 +6350,8 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
   );
   const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const isFuture = selectedMonth > currentMonth;
-  const currentMonthKey = getInsightsMonthKey(selected);
-  const previousMonthKey = getInsightsMonthKey(new Date(selected.getFullYear(), selected.getMonth() - 1, 1));
+  const currentMonthKey = getInsightsMonthCompletionKey(selected);
+  const previousMonthKey = getInsightsMonthCompletionKey(new Date(selected.getFullYear(), selected.getMonth() - 1, 1));
   const currentHasData = getInsightsCompletionStatus(currentMonthKey, 'Expense');
   const previousHasData = getInsightsCompletionStatus(previousMonthKey, 'Expense');
   document.getElementById(valueIds.total).textContent =

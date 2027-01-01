@@ -2643,6 +2643,78 @@ body.modal-open{
   width: 15px;
   height: 15px;
 }
+.entries-type-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.entries-type-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  margin: 7px 1px 1px;
+}
+.entries-type-heading h4 {
+  margin: 0;
+  color: rgba(255,255,255,.92);
+  font-size: 13px;
+  font-weight: 800;
+}
+.entries-completion-button {
+  min-height: 30px;
+  padding: 6px 11px;
+  border: 1px solid rgba(165,214,74,.28);
+  border-radius: 10px;
+  background: rgba(165,214,74,.10);
+  color: #C8F18B;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.entries-completion-button:active {
+  background: rgba(165,214,74,.19);
+}
+.entries-completion-button:disabled {
+  cursor: default;
+  opacity: .55;
+}
+.entries-completion-button.is-completed {
+  border-color: rgba(165,214,74,.14);
+  background: rgba(165,214,74,.055);
+  color: rgba(200,241,139,.65);
+}
+.entries-completion-copy {
+  color: rgba(255,255,255,.72);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.entries-completion-copy p {
+  margin: 0 0 12px;
+}
+.entries-completion-copy p + p {
+  color: rgba(255,255,255,.48);
+  font-size: 11px;
+}
+.entries-completion-panel .entry-actions {
+  display: flex;
+  gap: 10px;
+}
+.entries-completion-panel .entry-actions button {
+  flex: 1;
+}
+.entries-completion-panel .entry-secondary {
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 14px;
+  background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.82);
+  font: inherit;
+  font-weight: 750;
+}
 .entries-list {
   display: flex;
   flex-direction: column;
@@ -4519,6 +4591,25 @@ body.modal-open{
       >
         Copy (0)
       </button>
+    </div>
+  </div>
+</div>
+<div class="entry-modal" id="entriesCompletionModal" hidden>
+  <div class="entry-panel entries-completion-panel">
+    <div class="entry-handle"></div>
+    <div class="entry-header">
+      <h2>Complete monthly review</h2>
+      <button type="button" class="entry-close" id="entriesCompletionClose" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="entries-completion-copy">
+      <p id="entriesCompletionMessage"></p>
+      <p>This confirms that you have reviewed all entries for this type and month. You can’t undo this manually. Adding, editing, or deleting matching entries will reset the status.</p>
+    </div>
+    <div class="entry-actions">
+      <button type="button" class="entry-secondary" id="entriesCompletionCancel">Cancel</button>
+      <button type="button" class="entry-submit" id="entriesCompletionConfirm">Confirm Complete</button>
     </div>
   </div>
 </div>
@@ -7662,14 +7753,21 @@ function renderEntries(entries) {
   });
   updateEntriesBulkUI(visibleEntries);
   list.replaceChildren();
-  if (visibleEntries.length === 0) {
+  const isAllView = activeEntriesCategory === 'all';
+  const hasEntryFilters = Boolean(
+    query ||
+    filters.minAmount !== '' ||
+    filters.maxAmount !== '' ||
+    filters.expenseType !== 'all'
+  );
+  const showCompletionGroups =
+    isAllView && !hasEntryFilters && !entriesSelectionMode;
+  if (visibleEntries.length === 0 && !showCompletionGroups) {
     list.hidden = true;
     empty.hidden = false;
     const emptyIcon = document.getElementById('entriesEmptyIcon');
     const emptyTitle = document.getElementById('entriesEmptyTitle');
-    const emptyDescription = document.getElementById(
-      'entriesEmptyDescription'
-    );
+    const emptyDescription = document.getElementById('entriesEmptyDescription');
     if (entries.length === 0) {
       emptyIcon.setAttribute('data-lucide', 'receipt-text');
       emptyTitle.textContent = 'No Entries Yet';
@@ -7679,12 +7777,51 @@ function renderEntries(entries) {
       emptyIcon.setAttribute('data-lucide', 'search-x');
       emptyTitle.textContent = 'No Matching Entries';
       emptyDescription.textContent =
-        'No entries match your current search or filters.\nTry adjusting your search or filters.';
+        'No entries match your current search or filters.\\nTry adjusting your search or filters.';
     }
     lucide.createIcons();
     return;
   }
-  visibleEntries.forEach(item => {
+  const monthKey = getMonthKey(selected);
+  const monthIsFuture = monthKey > getMonthKey(new Date());
+  const typeGroups = [
+    { key: 'income', label: 'Income', entries: filteredGrouped.income },
+    { key: 'expense', label: 'Expense', entries: filteredGrouped.expense },
+    { key: 'deduction', label: 'Deduction', entries: filteredGrouped.deduction }
+  ];
+  const entriesToRender = showCompletionGroups
+    ? typeGroups.flatMap(group => group.entries)
+    : visibleEntries;
+  let activeRenderedGroup = '';
+  let currentGroupContainer = null;
+  function appendCompletionHeading(group) {
+    const section = document.createElement('section');
+    section.className = 'entries-type-section';
+    section.dataset.financialType = group.label;
+    const heading = document.createElement('div');
+    heading.className = 'entries-type-heading';
+    const title = document.createElement('h4');
+    title.textContent = group.label;
+    const completed = getInsightsCompletionStatus(monthKey, group.label);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'entries-completion-button' +
+      (completed ? ' is-completed' : '');
+    button.dataset.completeType = group.label;
+    button.textContent = completed ? 'Completed' : 'Complete';
+    button.disabled = completed || monthIsFuture;
+    heading.append(title, button);
+    section.appendChild(heading);
+    list.appendChild(section);
+    return section;
+  }
+  entriesToRender.forEach(item => {
+    const itemType = String(item.financial_type || '').toLowerCase();
+    if (showCompletionGroups && itemType !== activeRenderedGroup) {
+      const group = typeGroups.find(candidate => candidate.key === itemType);
+      currentGroupContainer = appendCompletionHeading(group);
+      activeRenderedGroup = itemType;
+    }
     const type = String(item.financial_type || '').toLowerCase();
     const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
     const note = String(item.note || '').trim();
@@ -7733,14 +7870,16 @@ function renderEntries(entries) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
-    info.append(name, typeText);
-    if (entriesSelectionMode) {
-      card.append(selectionIndicator, icon, info, amount);
-    } else {
-      card.append(icon, info, amount);
-    }
-    list.appendChild(card);
-  });
+  if (showCompletionGroups) {
+    typeGroups.forEach(group => {
+      if (!group.entries.length) appendCompletionHeading(group);
+    });
+    const sections = Array.from(list.querySelectorAll('.entries-type-section'));
+    const order = new Map(typeGroups.map((group, index) => [group.label, index]));
+    sections.sort((a, b) =>
+      order.get(a.dataset.financialType) - order.get(b.dataset.financialType)
+    ).forEach(section => list.appendChild(section));
+  }
   empty.hidden = true;
   list.hidden = false;
   lucide.createIcons();

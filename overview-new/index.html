@@ -6325,7 +6325,7 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
     ).style.width = Math.min(100, Math.max(0, share)) + '%';
     document.getElementById(
       'insightsBreakdown' + label + 'Share'
-    ).textContent = share.toFixed(1) + '%';
+    ).textContent = currentHasData ? share.toFixed(1) + '%' : '—';
     renderInsightsBreakdownComparison(
       comparisonIds[key],
       amount,

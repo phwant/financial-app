@@ -5126,25 +5126,65 @@ function getInsightsCompletionStatus(monthKey, financialType) {
   return insightsCompletionStatuses.get(insightsCompletionKey(monthKey, financialType)) === true;
 }
 async function loadInsightsCompletionStatuses(startMonthKey, endMonthKey) {
-  const startDate = String(startMonthKey || '') + '-01';
+  const startDate = parseInsightsMonthKey(startMonthKey);
   const endDate = parseInsightsMonthKey(endMonthKey);
-  if (!/^\\d{4}-\\d{2}-01$/.test(startDate) || !endDate) {
-    throw new Error('Invalid completion status month range');
+  if (!startDate || !endDate || startDate > endDate) {
+    console.warn('Invalid completion status month range:', startMonthKey, endMonthKey);
+    return false;
   }
+  const firstMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
   const nextEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1);
-  const endText = nextEnd.getFullYear() + '-' + String(nextEnd.getMonth() + 1).padStart(2, '0') + '-01';
-  const result = await supabaseClient
-    .from('financial_month_completion')
-    .select('entry_month, financial_type, is_completed')
-    .gte('entry_month', startDate)
-    .lt('entry_month', endText);
-  if (result.error) throw result.error;
-  const next = new Map(insightsCompletionStatuses);
-  (result.data || []).forEach(row => {
-    const monthKey = String(row.entry_month || '').slice(0, 7);
-    next.set(insightsCompletionKey(monthKey, row.financial_type), row.is_completed === true);
-  });
-  insightsCompletionStatuses = next;
+  const startText = firstMonth.getFullYear() + '-' +
+    String(firstMonth.getMonth() + 1).padStart(2, '0') + '-01';
+  const endText = nextEnd.getFullYear() + '-' +
+    String(nextEnd.getMonth() + 1).padStart(2, '0') + '-01';
+  const monthKeys = [];
+  for (
+    let month = new Date(firstMonth);
+    month < nextEnd;
+    month = new Date(month.getFullYear(), month.getMonth() + 1, 1)
+  ) {
+    monthKeys.push(
+      month.getFullYear() + '-' +
+      String(month.getMonth() + 1).padStart(2, '0')
+    );
+  }
+  try {
+    const result = await supabaseClient
+      .from('financial_month_completion')
+      .select('entry_month, financial_type, is_completed')
+      .gte('entry_month', startText)
+      .lt('entry_month', endText);
+    if (result.error) throw result.error;
+    const next = new Map(insightsCompletionStatuses);
+    monthKeys.forEach(monthKey => {
+      ['income', 'expense', 'deduction'].forEach(financialType => {
+        next.delete(insightsCompletionKey(monthKey, financialType));
+      });
+    });
+    (result.data || []).forEach(row => {
+      const monthKey = String(row.entry_month || '').slice(0, 7);
+      next.set(
+        insightsCompletionKey(monthKey, row.financial_type),
+        row.is_completed === true
+      );
+    });
+    insightsCompletionStatuses = next;
+    return true;
+  } catch (error) {
+    // Completion metadata is optional for loading the app's financial data.
+    // Fail closed for this range: unknown completion states must never be
+    // treated as completed, but a metadata query failure must not block pages.
+    const next = new Map(insightsCompletionStatuses);
+    monthKeys.forEach(monthKey => {
+      ['income', 'expense', 'deduction'].forEach(financialType => {
+        next.set(insightsCompletionKey(monthKey, financialType), false);
+      });
+    });
+    insightsCompletionStatuses = next;
+    console.error('Load financial month completion status error:', error);
+    return false;
+  }
 }
 function getInsightsMonthCompletionKey(date) {
   return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');

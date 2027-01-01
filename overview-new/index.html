@@ -2678,6 +2678,45 @@ body.modal-open{
 .entries-completion-button:active {
   background: rgba(165,214,74,.19);
 }
+.entries-completion-button.is-income {
+  border-color: rgba(82,197,29,.48);
+  background: rgba(82,197,29,.18);
+  color: #A5F28A;
+}
+.entries-completion-button.is-income:active {
+  background: rgba(82,197,29,.28);
+}
+.entries-completion-button.is-expense {
+  border-color: rgba(222,62,82,.48);
+  background: rgba(222,62,82,.18);
+  color: #FF9CAB;
+}
+.entries-completion-button.is-expense:active {
+  background: rgba(222,62,82,.28);
+}
+.entries-completion-button.is-deduction {
+  border-color: rgba(235,143,28,.48);
+  background: rgba(235,143,28,.18);
+  color: #FFC078;
+}
+.entries-completion-button.is-deduction:active {
+  background: rgba(235,143,28,.28);
+}
+.entries-completion-button.is-income.is-completed {
+  border-color: rgba(82,197,29,.20);
+  background: rgba(82,197,29,.07);
+  color: rgba(165,242,138,.65);
+}
+.entries-completion-button.is-expense.is-completed {
+  border-color: rgba(222,62,82,.20);
+  background: rgba(222,62,82,.07);
+  color: rgba(255,156,171,.65);
+}
+.entries-completion-button.is-deduction.is-completed {
+  border-color: rgba(235,143,28,.20);
+  background: rgba(235,143,28,.07);
+  color: rgba(255,192,120,.65);
+}
 .entries-completion-button:disabled {
   cursor: default;
   opacity: .55;
@@ -7886,6 +7925,7 @@ function renderEntries(entries) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'entries-completion-button' +
+      (!isAllView ? ' is-' + group.key : '') +
       (completed ? ' is-completed' : '');
     button.dataset.completeType = group.label;
     button.textContent = completed ? 'Completed' : 'Complete';

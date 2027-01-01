@@ -5606,10 +5606,20 @@ function buildInsightsTrendMonths(entries, start, end) {
   const last = new Date(end.getFullYear(), end.getMonth(), 1);
   while (cursor <= last) {
     const key = getInsightsTrendMonthKey(cursor);
+    const totals = getInsightsTrendMonthlyTotals(byMonth.get(key) || []);
+    const incomeComplete = getInsightsCompletionStatus(key, 'Income');
+    const expenseComplete = getInsightsCompletionStatus(key, 'Expense');
+    const deductionComplete = getInsightsCompletionStatus(key, 'Deduction');
     months.push({
       key,
       date: new Date(cursor),
-      totals: getInsightsTrendMonthlyTotals(byMonth.get(key) || [])
+      totals: {
+        income: incomeComplete ? totals.income : null,
+        expense: expenseComplete ? totals.expense : null,
+        deduction: deductionComplete ? totals.deduction : null,
+        balance: incomeComplete && expenseComplete ? totals.balance : null,
+        savingsRate: incomeComplete && expenseComplete ? totals.savingsRate : null
+      }
     });
     cursor.setMonth(cursor.getMonth() + 1);
   }
@@ -5965,6 +5975,7 @@ async function loadInsightsFinancialTrend() {
       allEntries.push(...(result.data || []));
       if (!result.data || result.data.length < pageSize) break;
     }
+    await loadInsightsCompletionStatuses(getInsightsTrendMonthKey(start), getInsightsTrendMonthKey(end));
     if (
       requestId !== insightsTrendRequestId ||
       requestedMonth !== getInsightsTrendMonthKey(selected)
@@ -6421,6 +6432,7 @@ async function loadInsightsSpendingDrivers() {
       entries.push(...(result.data || []));
       if (!result.data || result.data.length < pageSize) break;
     }
+    await loadInsightsCompletionStatuses(insightsDriversMonthKey(start), selectedKey);
     if (requestId !== insightsDriversRequestId || selectedKey !== insightsDriversMonthKey(selected)) return;
     insightsDriversEntries = entries;
     renderInsightsSpendingDrivers();
@@ -6439,8 +6451,9 @@ function buildInsightsSpendingDriversData() {
   const grouped = new Map();
   const totals = new Map();
   const getTotal = key => totals.get(key) || 0;
-  const hasCurrentMonthEntries = insightsDriversEntries.some(
-    entry => String(entry.entry_date || '').slice(0, 7) === selectedKey
+  const hasCurrentMonthEntries = getInsightsCompletionStatus(selectedKey, 'Expense');
+  const comparisonComplete = comparison.months.every(key =>
+    getInsightsCompletionStatus(key, 'Expense')
   );
   insightsDriversEntries.forEach(entry => {
     const monthKey = String(entry.entry_date || '').slice(0, 7);
@@ -6463,7 +6476,7 @@ function buildInsightsSpendingDriversData() {
     }
   });
   const baselineDivisor = insightsDriversCompare === 'average' ? 3 : 1;
-  const historyAvailable = !comparison.unavailable;
+  const historyAvailable = !comparison.unavailable && comparisonComplete;
   const baselineTotal = comparison.months.reduce((sum, key) => sum + getTotal(key), 0) / baselineDivisor;
   const currentTotal = getTotal(selectedKey);
   const available = historyAvailable && hasCurrentMonthEntries;

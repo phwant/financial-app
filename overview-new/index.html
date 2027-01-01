@@ -5224,7 +5224,7 @@ function isInsightsFutureMonth(monthKey) {
   return /^\d{4}-\d{2}$/.test(value) && value > currentMonthKey;
 }
 function getInsightsMonthStatusLabel(monthKey, isCompleted) {
-  if (isInsightsFutureMonth(monthKey)) return 'Not started';
+  if (isInsightsFutureMonth(monthKey)) return 'Upcoming';
   return isCompleted ? '' : 'Not confirmed';
 }
 function getInsightsCompletionStatus(monthKey, financialType) {
@@ -6368,7 +6368,7 @@ function renderInsightsBreakdownComparison(elementId, currentValue, previousValu
   element.replaceChildren();
   element.className = 'insights-breakdown-comparison neutral';
   if (options.isFuture) {
-    element.textContent = 'Not started';
+    element.textContent = 'Upcoming';
     return;
   }
   if (!options.currentHasData) {
@@ -6376,7 +6376,7 @@ function renderInsightsBreakdownComparison(elementId, currentValue, previousValu
     return;
   }
   if (!options.previousHasData) {
-    element.textContent = 'Previous month not confirmed';
+    element.textContent = 'Not confirmed';
     return;
   }
   if (previousValue === 0) {
@@ -6457,7 +6457,7 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
     currentHasData
   );
   document.getElementById(valueIds.total).textContent =
-    currentStatusLabel || formatInsightsBaht(current.total);
+    currentHasData ? formatInsightsBaht(current.total) : 'N/A';
   [
     ['fixed', 'Fixed'],
     ['variable', 'Variable'],
@@ -6468,14 +6468,15 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
       ? (amount / current.total) * 100
       : 0;
     document.getElementById(valueIds[key]).textContent =
-      currentStatusLabel || formatInsightsBaht(amount);
+      currentHasData ? formatInsightsBaht(amount) : 'N/A';
     document.getElementById(
       'insightsBreakdown' + label + 'Bar'
     ).style.width = Math.min(100, Math.max(0, share)) + '%';
     document.getElementById(
       'insightsBreakdown' + label + 'Share'
-    ).textContent = currentStatusLabel ||
-      (current.total === 0 ? 'No expenses' : share.toFixed(1) + '%');
+    ).textContent = currentHasData
+      ? (current.total === 0 ? 'No expenses' : share.toFixed(1) + '%')
+      : currentStatusLabel;
     renderInsightsBreakdownComparison(
       comparisonIds[key],
       amount,
@@ -7068,7 +7069,7 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     content.textContent = insightsItemType === 'Expense' && allMonthsCompleted
       ? 'No expenses'
       : !hasStartedMonth
-        ? 'Not started'
+        ? 'Upcoming'
         : 'Not confirmed';
     const navigator = document.getElementById('insightsItemNavigator');
     if (navigator) navigator.hidden = true;
@@ -7112,7 +7113,7 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     );
     totalValue.textContent = item.completedMonthCount > 0
       ? formatInsightsBaht(item.periodTotal)
-      : hasUnconfirmedMonth ? 'Not confirmed' : 'Not started';
+      : hasUnconfirmedMonth ? 'Not confirmed' : 'Upcoming';
     const totalCaption = document.createElement('span');
     totalCaption.textContent = item.completedMonthCount + ' completed month' + (item.completedMonthCount === 1 ? '' : 's') + ' total';
     total.append(totalValue, totalCaption);

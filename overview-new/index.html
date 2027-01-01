@@ -3743,6 +3743,9 @@ body.modal-open{
   color:rgba(255,255,255,.86);font-size:10px;font-weight:650;
   text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums
 }
+.insights-item-month-amount.is-status{
+  font-size:9px;letter-spacing:-.2px
+}
 .insights-item-card-empty{
   padding:24px 16px;text-align:center;color:rgba(255,255,255,.5);font-size:12px
 }
@@ -5218,7 +5221,7 @@ function isInsightsFutureMonth(monthKey) {
   const now = new Date();
   const currentMonthKey = now.getFullYear() + '-' +
     String(now.getMonth() + 1).padStart(2, '0');
-  return /^\\d{4}-\\d{2}$/.test(value) && value > currentMonthKey;
+  return /^\d{4}-\d{2}$/.test(value) && value > currentMonthKey;
 }
 function getInsightsMonthStatusLabel(monthKey, isCompleted) {
   if (isInsightsFutureMonth(monthKey)) return 'Not started';
@@ -7167,6 +7170,9 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
         (isExpenseFreeMonth ? 'No expenses' : formatInsightsBaht(amount));
       amountLabel.textContent = monthValueLabel;
       amountLabel.title = monthValueLabel;
+      if (monthStatusLabel || isExpenseFreeMonth) {
+        amountLabel.classList.add('is-status');
+      }
 
       row.append(monthLabel, track, amountLabel);
       monthList.appendChild(row);

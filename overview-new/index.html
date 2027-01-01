@@ -7042,7 +7042,9 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     card.appendChild(monthList);
 
     const highestMonth = orderedMonths.reduce((highest, month) => {
-      const amount = item.monthlyTotals.get(formatInsightsMonthKey(month)) || 0;
+      const monthKey = formatInsightsMonthKey(month);
+      if (!getInsightsCompletionStatus(monthKey, insightsItemType)) return highest;
+      const amount = item.monthlyTotals.get(monthKey) || 0;
       return !highest || amount > highest.amount
         ? { month, amount }
         : highest;

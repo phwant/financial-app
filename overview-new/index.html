@@ -3743,9 +3743,6 @@ body.modal-open{
   color:rgba(255,255,255,.86);font-size:10px;font-weight:650;
   text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums
 }
-.insights-item-month-amount.is-status{
-  font-size:9px;letter-spacing:-.2px
-}
 .insights-item-card-empty{
   padding:24px 16px;text-align:center;color:rgba(255,255,255,.5);font-size:12px
 }
@@ -5216,17 +5213,6 @@ let insightsCompletionStatuses = new Map();
 function insightsCompletionKey(monthKey, financialType) {
   return String(monthKey || '') + '|' + String(financialType || '').toLowerCase();
 }
-function isInsightsFutureMonth(monthKey) {
-  const value = String(monthKey || '');
-  const now = new Date();
-  const currentMonthKey = now.getFullYear() + '-' +
-    String(now.getMonth() + 1).padStart(2, '0');
-  return /^\d{4}-\d{2}$/.test(value) && value > currentMonthKey;
-}
-function getInsightsMonthStatusLabel(monthKey, isCompleted) {
-  if (isInsightsFutureMonth(monthKey)) return 'Not started';
-  return isCompleted ? '' : 'Not confirmed';
-}
 function getInsightsCompletionStatus(monthKey, financialType) {
   return insightsCompletionStatuses.get(insightsCompletionKey(monthKey, financialType)) === true;
 }
@@ -6368,15 +6354,15 @@ function renderInsightsBreakdownComparison(elementId, currentValue, previousValu
   element.replaceChildren();
   element.className = 'insights-breakdown-comparison neutral';
   if (options.isFuture) {
-    element.textContent = 'Not started';
+    element.textContent = 'Upcoming';
     return;
   }
   if (!options.currentHasData) {
-    element.textContent = 'Not confirmed';
+    element.textContent = 'No Data';
     return;
   }
   if (!options.previousHasData) {
-    element.textContent = 'Previous month not confirmed';
+    element.textContent = 'No Previous Month Data';
     return;
   }
   if (previousValue === 0) {
@@ -6452,12 +6438,8 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
   const previousMonthKey = getInsightsMonthCompletionKey(new Date(selected.getFullYear(), selected.getMonth() - 1, 1));
   const currentHasData = getInsightsCompletionStatus(currentMonthKey, 'Expense');
   const previousHasData = getInsightsCompletionStatus(previousMonthKey, 'Expense');
-  const currentStatusLabel = getInsightsMonthStatusLabel(
-    currentMonthKey,
-    currentHasData
-  );
   document.getElementById(valueIds.total).textContent =
-    currentStatusLabel || formatInsightsBaht(current.total);
+    currentHasData ? formatInsightsBaht(current.total) : 'N/A';
   [
     ['fixed', 'Fixed'],
     ['variable', 'Variable'],
@@ -6468,14 +6450,13 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
       ? (amount / current.total) * 100
       : 0;
     document.getElementById(valueIds[key]).textContent =
-      currentStatusLabel || formatInsightsBaht(amount);
+      currentHasData ? formatInsightsBaht(amount) : 'N/A';
     document.getElementById(
       'insightsBreakdown' + label + 'Bar'
     ).style.width = Math.min(100, Math.max(0, share)) + '%';
     document.getElementById(
       'insightsBreakdown' + label + 'Share'
-    ).textContent = currentStatusLabel ||
-      (current.total === 0 ? 'No expenses' : share.toFixed(1) + '%');
+    ).textContent = currentHasData ? share.toFixed(1) + '%' : '—';
     renderInsightsBreakdownComparison(
       comparisonIds[key],
       amount,
@@ -7058,18 +7039,7 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
   if (!groupedItems.length) {
     content.dataset.loaded = 'true';
     content.className = 'insights-item-table-empty';
-    const allMonthsCompleted = monthsInRange.length > 0 &&
-      monthsInRange.every(month =>
-        getInsightsCompletionStatus(formatInsightsMonthKey(month), insightsItemType)
-      );
-    const hasStartedMonth = monthsInRange.some(month =>
-      !isInsightsFutureMonth(formatInsightsMonthKey(month))
-    );
-    content.textContent = insightsItemType === 'Expense' && allMonthsCompleted
-      ? 'No expenses'
-      : !hasStartedMonth
-        ? 'Not started'
-        : 'Not confirmed';
+    content.textContent = 'No ' + insightsItemType + ' entries found in this period.';
     const navigator = document.getElementById('insightsItemNavigator');
     if (navigator) navigator.hidden = true;
     return;
@@ -7106,13 +7076,7 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     const total = document.createElement('div');
     total.className = 'insights-item-card-total';
     const totalValue = document.createElement('strong');
-    const hasUnconfirmedMonth = monthsInRange.some(month =>
-      !isInsightsFutureMonth(formatInsightsMonthKey(month)) &&
-      !getInsightsCompletionStatus(formatInsightsMonthKey(month), insightsItemType)
-    );
-    totalValue.textContent = item.completedMonthCount > 0
-      ? formatInsightsBaht(item.periodTotal)
-      : hasUnconfirmedMonth ? 'Not confirmed' : 'Not started';
+    totalValue.textContent = item.completedMonthCount > 0 ? formatInsightsBaht(item.periodTotal) : 'N/A';
     const totalCaption = document.createElement('span');
     totalCaption.textContent = item.completedMonthCount + ' completed month' + (item.completedMonthCount === 1 ? '' : 's') + ' total';
     total.append(totalValue, totalCaption);
@@ -7159,20 +7123,8 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
 
       const amountLabel = document.createElement('span');
       amountLabel.className = 'insights-item-month-amount';
-      const monthStatusLabel = getInsightsMonthStatusLabel(
-        monthKey,
-        monthComplete
-      );
-      const isExpenseFreeMonth = insightsItemType === 'Expense' &&
-        monthComplete &&
-        (item.monthTotalsByMonth.get(monthKey) || 0) === 0;
-      const monthValueLabel = monthStatusLabel ||
-        (isExpenseFreeMonth ? 'No expenses' : formatInsightsBaht(amount));
-      amountLabel.textContent = monthValueLabel;
-      amountLabel.title = monthValueLabel;
-      if (monthStatusLabel || isExpenseFreeMonth) {
-        amountLabel.classList.add('is-status');
-      }
+      amountLabel.textContent = monthComplete ? formatInsightsBaht(amount) : 'N/A';
+      amountLabel.title = monthComplete ? formatInsightsBaht(amount) : 'Month not marked complete';
 
       row.append(monthLabel, track, amountLabel);
       monthList.appendChild(row);
@@ -7250,15 +7202,9 @@ async function loadInsightsItemComparison() {
       entryItemIdentityRecords.map(identity => [String(identity.id), identity])
     );
     const grouped = new Map();
-    const monthTotalsByMonth = new Map();
     allEntries.forEach(entry => {
       const amount = Number(entry.amount) || 0;
       if (amount <= 0) return;
-      const monthKey = String(entry.entry_date || '').slice(0, 7);
-      monthTotalsByMonth.set(
-        monthKey,
-        (monthTotalsByMonth.get(monthKey) || 0) + amount
-      );
       const identity = identityById.get(String(entry.item_identity_id || ''));
       const key = identity
         ? 'identity:' + identity.id
@@ -7287,12 +7233,7 @@ async function loadInsightsItemComparison() {
         completedTotal += item.monthlyTotals.get(monthKey) || 0;
         completedMonthCount += 1;
       });
-      return {
-        ...item,
-        periodTotal: completedTotal,
-        completedMonthCount,
-        monthTotalsByMonth
-      };
+      return { ...item, periodTotal: completedTotal, completedMonthCount };
     }).sort((a, b) =>
       b.periodTotal - a.periodTotal || a.name.localeCompare(b.name, 'th', { sensitivity: 'base' })
     );

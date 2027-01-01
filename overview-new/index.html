@@ -7827,23 +7827,15 @@ function renderEntries(entries) {
     const note = String(item.note || '').trim();
     const isOther = item.title === 'อื่นๆ' && note;
     const card = document.createElement('div');
-    const isSelected = selectedEntryIds.has(
-      String(item.id)
-    );
+    const isSelected = selectedEntryIds.has(String(item.id));
     card.className =
       `highlight-card${entriesSelectionMode ? ' is-selectable' : ''}` +
       `${isSelected ? ' is-selected' : ''}`;
     card.dataset.entryId = String(item.id);
-    card.setAttribute(
-      'role',
-      entriesSelectionMode ? 'checkbox' : 'button'
-    );
+    card.setAttribute('role', entriesSelectionMode ? 'checkbox' : 'button');
     card.setAttribute('tabindex', '0');
     if (entriesSelectionMode) {
-      card.setAttribute(
-        'aria-checked',
-        String(isSelected)
-      );
+      card.setAttribute('aria-checked', String(isSelected));
     }
     const selectionIndicator = document.createElement('span');
     selectionIndicator.className = 'entry-select-indicator';
@@ -7870,6 +7862,14 @@ function renderEntries(entries) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
+    info.append(name, typeText);
+    if (entriesSelectionMode) {
+      card.append(selectionIndicator, icon, info, amount);
+    } else {
+      card.append(icon, info, amount);
+    }
+    (showCompletionGroups ? currentGroupContainer : list).appendChild(card);
+  });
   if (showCompletionGroups) {
     typeGroups.forEach(group => {
       if (!group.entries.length) appendCompletionHeading(group);

@@ -5264,6 +5264,7 @@ function setOverviewLoadingState() {
 }
 async function fetchOverviewData() {
   const requestId = ++fetchRequestId;
+  let loadStage = 'initializing';
   renderHighlightsState('loading');
   renderInsightsMonthlySummary('loading');
   renderInsightsExpenseBreakdown('loading');
@@ -5279,7 +5280,9 @@ async function fetchOverviewData() {
     return `${y}-${m}-01`;
   }
   try {
+    loadStage = 'loading item sources';
     await loadEntryItemSources();
+    loadStage = 'loading selected and previous month entries';
     const [currentResult, previousResult] = await Promise.all([
       supabaseClient
         .from('financial_entries')
@@ -5294,12 +5297,15 @@ async function fetchOverviewData() {
         .lt('entry_date', formatDate(currentStart))
         .order('entry_date', { ascending: false })
     ]);
+    loadStage = 'checking entry query results';
     const selectedMonthKey = getInsightsMonthKey(currentStart);
     const previousMonthKey = getInsightsMonthKey(previousStart);
+    loadStage = 'loading completion status';
     await loadInsightsCompletionStatuses(previousMonthKey, selectedMonthKey);
     if (requestId !== fetchRequestId) return;
     if (currentResult.error) throw currentResult.error;
     if (previousResult.error) throw previousResult.error;
+    loadStage = 'applying item identities';
     const identityById = new Map(
       entryItemIdentityRecords.map(item => [
         String(item.id),
@@ -5328,6 +5334,7 @@ async function fetchOverviewData() {
     }
     currentEntries = applyItemIdentity(currentResult.data);
     previousEntries = applyItemIdentity(previousResult.data);
+    loadStage = 'rendering financial data';
     updateCopyPreviousMonthButton();
     renderOverviewSummary(currentEntries);
     renderEntriesSummary(currentEntries, previousEntries);
@@ -5341,8 +5348,8 @@ async function fetchOverviewData() {
     document.getElementById('overviewSummary').classList.remove('is-loading');
     } catch (error) {
     if (requestId !== fetchRequestId) return;
-    console.error('Supabase fetch error:', error);
-    showToast('Unable to load financial data');
+    console.error('Supabase fetch error at stage:', loadStage, error);
+    showToast('Unable to load: ' + loadStage);
     renderHighlightsState('error');
     renderInsightsMonthlySummary('error');
     renderInsightsExpenseBreakdown('error');
@@ -5358,7 +5365,7 @@ async function fetchOverviewData() {
     balance.classList.add('is-error');
     summary.classList.remove('is-loading');
     summary.classList.add('is-error');
-    document.getElementById('balanceValue').textContent = 'Unable to load';
+    document.getElementById('balanceValue').textContent = 'Unable to load · ' + loadStage;
     document.getElementById('incomeValue').textContent = 'Unable to load';
     document.getElementById('expenseValue').textContent = 'Unable to load';
     document.getElementById('deductionValue').textContent = 'Unable to load';

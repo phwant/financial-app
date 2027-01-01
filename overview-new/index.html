@@ -9770,6 +9770,85 @@ document.getElementById('addButton').addEventListener(
   'click',
   openEntryModal
 );
+const entriesCompletionModal =
+  document.getElementById('entriesCompletionModal');
+const entriesCompletionMessage =
+  document.getElementById('entriesCompletionMessage');
+const entriesCompletionConfirm =
+  document.getElementById('entriesCompletionConfirm');
+let pendingEntriesCompletionType = '';
+let entriesCompletionSaving = false;
+function closeEntriesCompletionModal() {
+  if (entriesCompletionSaving) return;
+  entriesCompletionModal.hidden = true;
+  document.documentElement.classList.remove('modal-open');
+  document.body.classList.remove('modal-open');
+  pendingEntriesCompletionType = '';
+}
+function openEntriesCompletionModal(financialType) {
+  if (!['Income', 'Expense', 'Deduction'].includes(financialType)) return;
+  const monthKey = getMonthKey(selected);
+  if (monthKey > getMonthKey(new Date())) {
+    showToast('Future months cannot be completed');
+    return;
+  }
+  if (getInsightsCompletionStatus(monthKey, financialType)) return;
+  pendingEntriesCompletionType = financialType;
+  entriesCompletionMessage.textContent =
+    `Confirm that you have reviewed all ${financialType} entries for ${months[selected.getMonth()]} ${selected.getFullYear()}.`;
+  entriesCompletionConfirm.disabled = false;
+  entriesCompletionConfirm.textContent = 'Confirm Complete';
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
+  entriesCompletionModal.hidden = false;
+  lucide.createIcons();
+}
+async function saveEntriesCompletion() {
+  if (entriesCompletionSaving || !pendingEntriesCompletionType) return;
+  const financialType = pendingEntriesCompletionType;
+  const monthKey = getMonthKey(selected);
+  entriesCompletionSaving = true;
+  entriesCompletionConfirm.disabled = true;
+  entriesCompletionConfirm.textContent = 'Saving...';
+  try {
+    const { error } = await supabaseClient.rpc(
+      'set_financial_month_completion',
+      {
+        p_month_start: monthKey + '-01',
+        p_financial_type: financialType,
+        p_is_completed: true
+      }
+    );
+    if (error) throw error;
+    insightsCompletionStatuses.set(
+      insightsCompletionKey(monthKey, financialType),
+      true
+    );
+    entriesCompletionModal.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+    pendingEntriesCompletionType = '';
+    showToast(financialType + ' marked as completed');
+    await fetchOverviewData();
+  } catch (error) {
+    console.error('Complete financial month error:', error);
+    showToast(error?.message || 'Unable to complete month');
+  } finally {
+    entriesCompletionSaving = false;
+    entriesCompletionConfirm.disabled = false;
+    entriesCompletionConfirm.textContent = 'Confirm Complete';
+  }
+}
+document.getElementById('entriesCompletionClose')
+  .addEventListener('click', closeEntriesCompletionModal);
+document.getElementById('entriesCompletionCancel')
+  .addEventListener('click', closeEntriesCompletionModal);
+entriesCompletionConfirm.addEventListener('click', saveEntriesCompletion);
+entriesCompletionModal.addEventListener('click', event => {
+  if (event.target === entriesCompletionModal) {
+    closeEntriesCompletionModal();
+  }
+});
 const entriesList = document.getElementById('entriesList');
 const entryDeleteButton =
   document.getElementById('entryDeleteButton');
@@ -9860,6 +9939,15 @@ entriesSelectAll.addEventListener('change', () => {
   renderEntries(currentEntries);
 });
 entriesList.addEventListener('click', event => {
+  const completionButton = event.target.closest(
+    '.entries-completion-button[data-complete-type]'
+  );
+  if (completionButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    openEntriesCompletionModal(completionButton.dataset.completeType);
+    return;
+  }
   const card = event.target.closest(
     '.highlight-card[data-entry-id]'
   );

@@ -6678,9 +6678,9 @@ function buildInsightsSpendingDriversData() {
   );
   const comparisonStatusLabel = comparison.unavailable
     ? 'N/A'
-    : incompleteComparisonMonths.some(isInsightsFutureMonth)
-      ? 'Upcoming'
-      : incompleteComparisonMonths.length ? 'Not confirmed' : '';
+    : incompleteComparisonMonths.some(key => !isInsightsFutureMonth(key))
+      ? 'Not confirmed'
+      : incompleteComparisonMonths.length ? 'N/A' : '';
   const items = Array.from(grouped.values()).map(item => {
     const current = item.monthly.get(selectedKey) || 0;
     const baseline = comparison.months.reduce((sum, key) => sum + (item.monthly.get(key) || 0), 0) / baselineDivisor;
@@ -6802,6 +6802,7 @@ function formatInsightsDriversPeriodLabel() {
 
 function renderInsightsDriversOverview(state, data = null) {
   const change = document.getElementById('insightsDriversOverviewChange');
+  const headingLabel = document.querySelector('.insights-drivers-overview-summary-heading span:first-child');
   const caption = document.getElementById('insightsDriversOverviewCaption');
   const current = document.getElementById('insightsDriversOverviewCurrent');
   const baseline = document.getElementById('insightsDriversOverviewBaseline');
@@ -6812,14 +6813,14 @@ function renderInsightsDriversOverview(state, data = null) {
   const periodLabel = document.getElementById('insightsDriversOverviewPeriod');
   if (periodLabel) periodLabel.textContent = formatInsightsDriversPeriodLabel();
   const description = document.getElementById('insightsDriversOverviewDescription');
-  if (description) {
-    description.textContent = insightsDriversCompare === 'previous'
-      ? 'Compared with the previous month.'
-      : 'Vs. prior 3-month average.';
-  }
   baselineLabel.textContent = insightsDriversCompare === 'previous' ? 'Previous month' : '3-month average';
   change.className = 'insights-drivers-overview-value';
   stateMessage.hidden = true;
+  if (headingLabel) headingLabel.textContent = 'Spending change';
+  if (description) {
+    description.textContent = '';
+    description.hidden = true;
+  }
   if (state !== 'ready') {
     change.textContent = state === 'loading' ? 'Loading...' : 'Unavailable';
     current.textContent = baseline.textContent = 'N/A';
@@ -6829,23 +6830,23 @@ function renderInsightsDriversOverview(state, data = null) {
   }
   current.textContent = data.hasCurrentMonthEntries
     ? formatInsightsBaht(data.currentTotal)
-    : data.currentStatusLabel;
+    : 'N/A';
   baseline.textContent = data.historyAvailable
     ? formatInsightsBaht(data.baselineTotal)
     : data.comparisonStatusLabel;
   if (!data.hasCurrentMonthEntries) {
-    change.textContent = data.currentStatusLabel;
-    stateMessage.textContent = data.currentStatusLabel;
-    stateMessage.hidden = false;
+    const isUpcoming = data.currentStatusLabel === 'Upcoming';
+    change.textContent = data.currentStatusLabel || 'Not confirmed';
+    if (headingLabel) headingLabel.textContent = isUpcoming ? 'Spending comparison' : 'Spending change';
+    if (description) {
+      description.textContent = isUpcoming ? 'The selected month has not started yet.' : '';
+      description.hidden = !isUpcoming;
+    }
     return;
   }
   if (!data.historyAvailable) {
     change.textContent = data.comparisonStatusLabel || 'N/A';
-    stateMessage.textContent = data.comparisonStatusLabel ||
-      (insightsDriversCompare === 'previous'
-        ? 'Previous month comparison unavailable.'
-        : 'Requires 3 completed prior months.');
-    stateMessage.hidden = false;
+    if (headingLabel) headingLabel.textContent = 'Spending change';
     return;
   }
   const percent = data.baselineTotal > 0 ? data.difference / data.baselineTotal * 100 : null;

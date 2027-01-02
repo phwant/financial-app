@@ -4001,6 +4001,35 @@ body.modal-open{
   .insights-item-type-option{gap:3px;font-size:10px}
   .insights-item-navigator{gap:7px}
 }
+
+/* Temporary Insights layout diagnostics */
+#insightsLayoutDebugToggle{
+  position:fixed;right:12px;bottom:calc(112px + env(safe-area-inset-bottom));
+  z-index:1000;border:1px solid rgba(255,255,255,.28);border-radius:18px;
+  padding:8px 12px;background:rgba(28,36,31,.94);color:#fff;
+  font-size:11px;font-weight:750;box-shadow:0 4px 14px rgba(0,0,0,.3)
+}
+#insightsLayoutDebugPanel{
+  position:fixed;left:10px;right:10px;bottom:calc(164px + env(safe-area-inset-bottom));
+  z-index:1001;padding:10px;border:1px solid rgba(255,255,255,.24);
+  border-radius:16px;background:rgba(20,27,23,.97);color:#fff;
+  box-shadow:0 8px 24px rgba(0,0,0,.4)
+}
+#insightsLayoutDebugPanel[hidden],#insightsLayoutDebugToggle[hidden]{display:none!important}
+#insightsLayoutDebugPanel textarea{
+  display:block;width:100%;height:148px;resize:none;box-sizing:border-box;
+  padding:8px;border:1px solid rgba(255,255,255,.18);border-radius:9px;
+  background:#111713;color:#e8f0e7;font:10px/1.35 ui-monospace,monospace;
+  -webkit-user-select:text;user-select:text
+}
+#insightsLayoutDebugPanel button{
+  border:1px solid rgba(255,255,255,.2);border-radius:12px;
+  padding:7px 10px;background:rgba(255,255,255,.1);color:#fff;
+  font-size:11px;font-weight:700
+}
+#insightsLayoutDebugPanel .debug-actions{display:flex;gap:8px;margin-bottom:7px;align-items:center}
+#insightsLayoutDebugPanel .debug-status{font-size:10px;color:rgba(255,255,255,.7);flex:1}
+
 </style>
 </head>
 <body>
@@ -4222,6 +4251,16 @@ body.modal-open{
       </div>
     </section>
     <section id="insightsPage" class="insights-page" hidden aria-label="Insights">
+      <button type="button" id="insightsLayoutDebugToggle" hidden>Layout Debug</button>
+      <section id="insightsLayoutDebugPanel" hidden aria-label="Temporary layout diagnostics">
+        <div class="debug-actions">
+          <button type="button" id="insightsLayoutDebugCopy">Copy report</button>
+          <button type="button" id="insightsLayoutDebugClear">Clear</button>
+          <span class="debug-status" id="insightsLayoutDebugStatus">Waiting for measurements</span>
+        </div>
+        <textarea id="insightsLayoutDebugOutput" readonly spellcheck="false" aria-label="Layout diagnostic report"></textarea>
+      </section>
+
       <section class="insights-monthly-summary" aria-labelledby="insightsMonthlySummaryTitle">
         <div class="insights-section-heading">
           <div class="insights-section-heading-copy">
@@ -11628,6 +11667,131 @@ document.addEventListener('keydown', event => {
     closeEntryModal();
   }
 });
+
+/* Temporary diagnostics: remove after the iPhone layout report is collected. */
+(function initializeInsightsLayoutDiagnostics(){
+  const toggle = document.getElementById('insightsLayoutDebugToggle');
+  const panel = document.getElementById('insightsLayoutDebugPanel');
+  const output = document.getElementById('insightsLayoutDebugOutput');
+  const status = document.getElementById('insightsLayoutDebugStatus');
+  const copy = document.getElementById('insightsLayoutDebugCopy');
+  const clear = document.getElementById('insightsLayoutDebugClear');
+  const insights = document.getElementById('insightsPage');
+  if (!toggle || !panel || !output || !insights) return;
+  const records = [];
+  let sequence = 0;
+  let captureTimer = 0;
+  const round = value => Number.isFinite(value) ? Math.round(value * 10) / 10 : null;
+  function measure(node, name){
+    if (!node) return {name,missing:true};
+    const rect = node.getBoundingClientRect();
+    const css = getComputedStyle(node);
+    return {
+      name,
+      x:round(rect.x),left:round(rect.left),right:round(rect.right),
+      width:round(rect.width),height:round(rect.height),
+      clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,
+      scrollLeft:round(node.scrollLeft),scrollTop:round(node.scrollTop),
+      overflowX:css.overflowX,position:css.position,
+      transform:css.transform
+    };
+  }
+  function capture(label){
+    if (insights.hidden) return;
+    const app = document.querySelector('.app');
+    const vv = window.visualViewport;
+    const entry = {
+      n:++sequence,event:label,at:new Date().toISOString(),
+      viewport:{
+        innerWidth:window.innerWidth,innerHeight:window.innerHeight,
+        outerWidth:window.outerWidth,devicePixelRatio:window.devicePixelRatio,
+        screenWidth:screen.width,screenHeight:screen.height,
+        visualWidth:vv ? round(vv.width) : null,
+        visualHeight:vv ? round(vv.height) : null,
+        visualOffsetLeft:vv ? round(vv.offsetLeft) : null,
+        visualOffsetTop:vv ? round(vv.offsetTop) : null,
+        visualScale:vv ? round(vv.scale) : null
+      },
+      elements:[
+        measure(document.documentElement,'html'),
+        measure(document.body,'body'),
+        measure(app,'.app'),
+        measure(document.querySelector('.content'),'.content'),
+        measure(insights,'#insightsPage'),
+        measure(document.querySelector('.insights-monthly-summary'),'.insights-monthly-summary'),
+        measure(document.querySelector('.insights-summary-shell'),'.insights-summary-shell'),
+        measure(document.querySelector('#insightsExpenseBreakdownSwipe'),'#insightsExpenseBreakdownSwipe'),
+        measure(document.querySelector('[data-breakdown-page-panel="0"]'),'breakdown-panel'),
+        measure(document.querySelector('[data-breakdown-page-panel="1"]'),'drivers-panel'),
+        measure(document.querySelector('#insightsSpendingDriversCard'),'drivers-card'),
+        measure(document.querySelector('#insightsDriversGroups'),'drivers-groups'),
+        measure(document.querySelector('#insightsItemComparisonTitle'),'item-comparison-heading'),
+        measure(document.querySelector('.insights-item-comparison'),'.insights-item-comparison')
+      ]
+    };
+    records.push(entry);
+    if (records.length > 36) records.shift();
+    output.value = records.map(item => JSON.stringify(item)).join('\n');
+    output.scrollTop = output.scrollHeight;
+    status.textContent = records.length + ' snapshots · last: ' + label;
+  }
+  function schedule(label){
+    if (captureTimer) clearTimeout(captureTimer);
+    requestAnimationFrame(() => capture(label + ':raf'));
+    captureTimer = setTimeout(() => capture(label + ':100ms'),100);
+  }
+  toggle.addEventListener('click',()=>{
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      capture('panel-open');
+      toggle.textContent = 'Hide Debug';
+    } else toggle.textContent = 'Layout Debug';
+  });
+  copy.addEventListener('click',async()=>{
+    output.focus();output.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(output.value);
+        status.textContent = 'Copied ' + records.length + ' snapshots';
+      } else {
+        status.textContent = 'Text selected — use Copy from the iPhone menu';
+      }
+    } catch(error) {
+      status.textContent = 'Text selected — use Copy from the iPhone menu';
+    }
+  });
+  clear.addEventListener('click',()=>{
+    records.length=0;output.value='';sequence=0;capture('cleared');
+  });
+  document.addEventListener('touchstart',event=>{
+    if (!insights.hidden) schedule('touchstart:' + (event.target.closest('#insightsExpenseBreakdownSwipe') ? 'breakdown' : 'other'));
+  },{capture:true,passive:true});
+  document.addEventListener('touchend',event=>{
+    if (!insights.hidden) schedule('touchend:' + (event.target.closest('#insightsExpenseBreakdownSwipe') ? 'breakdown' : 'other'));
+  },{capture:true,passive:true});
+  document.addEventListener('touchcancel',()=>{if(!insights.hidden)schedule('touchcancel')},{capture:true,passive:true});
+  document.addEventListener('click',event=>{
+    if (insights.hidden) return;
+    const tab=event.target.closest('[data-breakdown-page]');
+    if(tab) schedule('breakdown-tab:' + tab.dataset.breakdownPage);
+  },true);
+  const app=document.querySelector('.app');
+  if(app) app.addEventListener('scroll',()=>{if(!insights.hidden)schedule('app-scroll')},{passive:true});
+  const breakdown=document.getElementById('insightsExpenseBreakdownSwipe');
+  if(breakdown) breakdown.addEventListener('scroll',()=>{if(!insights.hidden)schedule('breakdown-scroll')},{passive:true});
+  window.addEventListener('resize',()=>{if(!insights.hidden)schedule('window-resize')},{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',()=>{if(!insights.hidden)schedule('visual-viewport-resize')},{passive:true});
+    window.visualViewport.addEventListener('scroll',()=>{if(!insights.hidden)schedule('visual-viewport-scroll')},{passive:true});
+  }
+  const observer = new MutationObserver(()=>{if(!insights.hidden)schedule('insights-dom-mutation')});
+  observer.observe(insights,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+  const originalShowPage = window.showPage;
+  toggle.hidden = false;
+  window.addEventListener('pageshow',()=>{if(!insights.hidden)schedule('pageshow')});
+  setTimeout(()=>{if(!insights.hidden)schedule('initial-insights')},500);
+})();
+
 function showPage(page) {
   if (!['overview', 'entries', 'insights'].includes(page)) return;
   const entriesPage = document.getElementById('entriesPage');

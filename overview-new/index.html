@@ -3540,6 +3540,8 @@ body.modal-open{
 .insights-drivers-group-heading span{font-size:9px;font-weight:750}
 .insights-drivers-group.increased .insights-drivers-group-heading span{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-group-heading span{color:#8edb75}
 .insights-drivers-list{display:flex;flex-direction:column;gap:0}
+.insights-drivers-list.is-scrollable{max-height:250px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none}
+.insights-drivers-list.is-scrollable::-webkit-scrollbar{display:none}
 .insights-drivers-item{display:flex;align-items:center;gap:10px;min-width:0;min-height:50px;padding:10px 1px;border-bottom:1px solid rgba(255,255,255,.09)}
 .insights-drivers-item:last-child{border-bottom:0}
 .insights-drivers-item-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
@@ -3547,7 +3549,6 @@ body.modal-open{
 .insights-drivers-item-type{overflow:hidden;color:rgba(255,255,255,.48);font-size:9px;font-weight:650;text-overflow:ellipsis;white-space:nowrap;line-height:12px}
 .insights-drivers-item-change{flex:0 0 auto;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .insights-drivers-group.increased .insights-drivers-item-change{color:#ff8994}.insights-drivers-group.decreased .insights-drivers-item-change{color:#8edb75}
-.insights-drivers-view-all{align-self:flex-start;padding:4px 0;border:0;background:transparent;color:rgba(190,220,130,.92);font-size:10px;font-weight:750}
 .insights-drivers-empty,.insights-drivers-state{padding:12px 2px;color:rgba(255,255,255,.48);font-size:10px;line-height:1.5}
 .insights-drivers-empty,.insights-drivers-unavailable{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:19px 12px;text-align:center}
 .insights-drivers-empty-icon,.insights-drivers-unavailable-icon{display:block;width:35px;height:35px;flex:0 0 35px;stroke-width:1.9;color:#fff;opacity:.78}
@@ -6537,7 +6538,6 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
 let insightsDriversCompare = 'previous';
 let insightsDriversEntries = [];
 let insightsDriversRequestId = 0;
-let insightsDriversExpanded = { increased: false, decreased: false };
 let insightsBreakdownPageIndex = 0;
 
 function setInsightsBreakdownPage(page, smooth = true) {
@@ -6570,7 +6570,6 @@ function initializeInsightsExpenseBreakdownPages() {
       const next = button.dataset.driversCompare;
       if (!['previous', 'average'].includes(next) || next === insightsDriversCompare) return;
       insightsDriversCompare = next;
-      insightsDriversExpanded = { increased: false, decreased: false };
       document.querySelectorAll('[data-drivers-compare]').forEach(option => {
         const active = option.dataset.driversCompare === next;
         option.classList.toggle('active', active);
@@ -6737,10 +6736,10 @@ function renderInsightsDriversGroup(container, title, type, items) {
     if (window.lucide) lucide.createIcons();
     return;
   }
-  const expanded = insightsDriversExpanded[type];
   const list = document.createElement('div');
   list.className = 'insights-drivers-list';
-  (expanded ? items : items.slice(0, 5)).forEach(item => {
+  list.classList.toggle('is-scrollable', items.length > 5);
+  items.forEach(item => {
     const row = document.createElement('div');
     row.className = 'insights-drivers-item';
     const copy = document.createElement('div');
@@ -6759,17 +6758,6 @@ function renderInsightsDriversGroup(container, title, type, items) {
     list.appendChild(row);
   });
   group.appendChild(list);
-  if (items.length > 5) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'insights-drivers-view-all';
-    button.textContent = expanded ? 'Show less' : 'View all ' + items.length + ' items';
-    button.addEventListener('click', () => {
-      insightsDriversExpanded[type] = !insightsDriversExpanded[type];
-      renderInsightsSpendingDrivers();
-    });
-    group.appendChild(button);
-  }
   container.appendChild(group);
 }
 

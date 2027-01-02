@@ -6740,7 +6740,7 @@ function renderInsightsDriversGroup(container, title, type, items) {
   const expanded = insightsDriversExpanded[type];
   const list = document.createElement('div');
   list.className = 'insights-drivers-list';
-  (expanded ? items : items.slice(0, 5)).forEach(item => {
+  const appendItemRow = item => {
     const row = document.createElement('div');
     row.className = 'insights-drivers-item';
     const copy = document.createElement('div');
@@ -6757,7 +6757,8 @@ function renderInsightsDriversGroup(container, title, type, items) {
     value.textContent = formatInsightsBaht(item.difference, true);
     row.append(copy, value);
     list.appendChild(row);
-  });
+  };
+  (expanded ? items : items.slice(0, 5)).forEach(appendItemRow);
   group.appendChild(list);
   if (items.length > 5) {
     const button = document.createElement('button');
@@ -6765,9 +6766,18 @@ function renderInsightsDriversGroup(container, title, type, items) {
     button.className = 'insights-drivers-view-all';
     button.textContent = expanded ? 'Show less' : 'View all ' + items.length + ' items';
     button.addEventListener('click', () => {
-      insightsDriversExpanded[type] = !insightsDriversExpanded[type];
-      renderInsightsSpendingDrivers();
-    });
+      const nextExpanded = !insightsDriversExpanded[type];
+      insightsDriversExpanded[type] = nextExpanded;
+      if (nextExpanded) {
+        items.slice(5).forEach(appendItemRow);
+      } else {
+        while (list.children.length > 5) {
+          list.lastElementChild.remove();
+        }
+      }
+      button.textContent = nextExpanded
+        ? 'Show less'
+        : 'View all ' + items.length + ' items';
     group.appendChild(button);
   }
   container.appendChild(group);

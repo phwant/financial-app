@@ -3468,20 +3468,40 @@ body.modal-open{
 
 
 /* Insights Spending Drivers */
-.insights-breakdown-page-nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 14px;transform:none}
-.insights-breakdown-page-nav .insights-summary-page-tab{min-height:43px;padding:0 10px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:rgba(255,255,255,.065);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 4px 12px rgba(0,0,0,.06);color:rgba(255,255,255,.62);font-size:11px;font-weight:700}
-.insights-breakdown-page-nav .insights-summary-page-tab.active{color:#D5FF9A;background:rgba(150,205,75,.24);border-color:rgba(190,235,125,.42);box-shadow:inset 0 0 0 1px rgba(190,235,125,.10),0 4px 12px rgba(0,0,0,.08)}
-.insights-breakdown-shell{min-width:0;padding:17px 0 12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 9px 26px rgba(0,0,0,.12)}
-.insights-breakdown-page{min-height:520px;padding:0 17px 8px;display:flex;flex-direction:column}
-.insights-breakdown-page[data-breakdown-page-panel="0"]>.insights-breakdown-swipe-hint{margin-top:auto;padding-top:22px}
-.insights-breakdown-page[data-breakdown-page-panel="1"]>.insights-drivers-card{flex:1;display:flex;flex-direction:column}
-.insights-breakdown-page[data-breakdown-page-panel="1"] .insights-drivers-groups{flex:0 0 auto}
-.insights-breakdown-page[data-breakdown-page-panel="1"] .insights-breakdown-swipe-hint{margin-top:auto;padding-top:22px}
-.insights-breakdown-page .insights-breakdown-card{gap:18px;padding:16px;border:1px solid rgba(255,255,255,.11);border-radius:19px;background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:none}
-.insights-drivers-card{min-width:0;min-height:0;padding:4px 5px 10px}
+.insights-drivers-card{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  min-width:0;
+  min-height:0;
+  margin-top:16px;
+  padding:16px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:25px;
+  background:rgba(7,45,50,.12);
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  box-shadow:0 9px 26px rgba(0,0,0,.12);
+}
+.insights-drivers-overview{
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:none;
+}
+.insights-drivers-detail-divider{
+  height:1px;
+  flex:0 0 1px;
+  margin:18px 0 16px;
+  background:rgba(255,255,255,.14);
+}
 .insights-drivers-controls{margin-bottom:22px}
 .insights-drivers-controls .insights-drivers-compare{width:100%;max-width:none}
-.insights-drivers-overview{margin-top:16px;padding:14px;border:1px solid rgba(255,255,255,.11);border-radius:19px;background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:none}
+.insights-drivers-overview{margin:0;padding:0;border:0;border-radius:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .insights-drivers-overview-summary{padding:2px 0 15px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px}
 .insights-drivers-overview-summary-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:rgba(255,255,255,.68);font-size:12px;font-weight:700}
 .insights-drivers-overview-value{display:block;font-size:25px;font-weight:850;letter-spacing:-.5px;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums}
@@ -3496,17 +3516,14 @@ body.modal-open{
 .insights-drivers-overview-description{margin:7px 0 0;color:rgba(255,255,255,.54);font-size:10px;line-height:1.45;font-weight:600}
 .insights-drivers-overview-divider{height:1px;margin-top:13px;background:rgba(255,255,255,.1)}
 .insights-drivers-overview-baselines{margin-top:13px}
-.insights-breakdown-page[data-breakdown-page-panel="0"] .insights-breakdown-swipe-hint{margin-top:auto;padding-top:22px}
 .insights-drivers-controls .insights-drivers-control-label{font-size:13px}
 .insights-drivers-controls .insights-drivers-compare button{min-height:38px}
-.insights-drivers-card>.insights-breakdown-swipe-hint{margin:0 3px 2px}
 
 
 
 .insights-drivers-overview-heading{margin-bottom:10px;color:rgba(255,255,255,.9);font-size:13px;font-weight:800}
 .insights-drivers-overview .insights-drivers-compare{margin:0 0 14px}
 .insights-drivers-overview .insights-drivers-compare button{min-height:36px;font-size:11px}
-.insights-breakdown-page[data-breakdown-page-panel="1"] .insights-drivers-controls .insights-drivers-compare{width:100%;max-width:none}
 .insights-drivers-overview-change{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
 .insights-drivers-overview-value{font-size:21px;font-weight:850;letter-spacing:-.5px;color:rgba(255,255,255,.9)}
 .insights-drivers-overview-value.increased{color:#ff8994}
@@ -3515,10 +3532,10 @@ body.modal-open{
 .insights-drivers-overview-state{color:rgba(255,255,255,.55);font-size:11px;padding:8px 0}
 
 .insights-drivers-controls{display:flex;flex-direction:column;gap:9px}
-.insights-breakdown-swipe-hint{margin:9px 3px 0;color:rgba(255,255,255,.42);font-size:10px;font-weight:600;text-align:center;letter-spacing:.1px}
 .insights-drivers-control-label{color:rgba(255,255,255,.78);font-size:12px;font-weight:750}
 .insights-drivers-controls{margin-bottom:8px}
 .insights-drivers-period-label{margin-top:-3px;color:rgba(255,255,255,.48);font-size:10px;line-height:1.35;font-weight:600}
+.insights-drivers-overview > .insights-drivers-period-label{margin-bottom:9px}
 .insights-drivers-compare{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.13);border-radius:17px;background:rgba(0,0,0,.10)}
 .insights-drivers-compare button{min-height:32px;padding:7px 8px;border:0;border-radius:14px;background:transparent;color:rgba(255,255,255,.58);font-size:10px;font-weight:750;white-space:nowrap}
 .insights-drivers-compare button.active{background:rgba(155,203,67,.22);color:#fff}
@@ -3553,7 +3570,7 @@ body.modal-open{
 .insights-drivers-empty-icon,.insights-drivers-unavailable-icon{display:block;width:35px;height:35px;flex:0 0 35px;stroke-width:1.9;color:#fff;opacity:.78}
 .insights-drivers-empty-text,.insights-drivers-unavailable-text{max-width:none;color:rgba(255,255,255,.62);font-size:clamp(8px,2.5vw,10px);line-height:1.5;font-weight:550;white-space:nowrap}
 .insights-drivers-card.is-loading{opacity:.72}
-@media(max-width:380px){.insights-drivers-card{padding-inline:2px}.insights-drivers-compare button{font-size:9px;padding-inline:5px}.insights-drivers-change{font-size:22px}.insights-drivers-summary{padding:12px}}
+@media(max-width:380px){.insights-drivers-compare button{font-size:9px;padding-inline:5px}.insights-drivers-change{font-size:22px}.insights-drivers-summary{padding:12px}}
 
 /* Insights Monthly Item Comparison */
 .insights-item-section-heading{
@@ -4329,14 +4346,7 @@ body.modal-open{
             <p class="insights-section-description">Understand your spending mix and what changed</p>
           </div>
         </div>
-        <div class="insights-summary-page-nav insights-breakdown-page-nav" role="group" aria-label="Expense Breakdown pages">
-          <button type="button" class="insights-summary-page-tab active" data-breakdown-page="0" aria-pressed="true">Breakdown</button>
-          <button type="button" class="insights-summary-page-tab" data-breakdown-page="1" aria-pressed="false">Spending Drivers</button>
-        </div>
-        <div class="insights-breakdown-shell">
-          <div class="insights-summary-swipe insights-breakdown-swipe" id="insightsExpenseBreakdownSwipe">
-            <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="0">
-                      <div class="insights-breakdown-card" id="insightsExpenseBreakdownCard" aria-live="polite">
+        <div class="insights-breakdown-card" id="insightsExpenseBreakdownCard" aria-live="polite">
                         <div class="insights-breakdown-total">
                           <span class="insights-breakdown-total-label">Total Expenses</span>
                           <span class="insights-breakdown-total-value" id="insightsBreakdownTotal">฿0.00</span>
@@ -4384,7 +4394,8 @@ body.modal-open{
                           </div>
                         </div>
                       </div>
-              <section class="insights-drivers-overview" aria-label="Spending Drivers overview">
+        <div class="insights-drivers-card" id="insightsSpendingDriversCard" aria-live="polite">
+          <section class="insights-drivers-overview" aria-label="Spending Drivers overview">
                 <div class="insights-drivers-overview-heading">Spending Drivers Overview</div>
                 <div class="insights-drivers-compare" role="group" aria-label="Spending comparison">
                   <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
@@ -4406,28 +4417,12 @@ body.modal-open{
                 </div>
                 <div class="insights-drivers-overview-state" id="insightsDriversOverviewState" hidden></div>
               </section>
-              <p class="insights-breakdown-swipe-hint">Swipe left to explore Spending Drivers</p>
-            </div>
-            <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="1">
-              <div class="insights-drivers-card" id="insightsSpendingDriversCard" aria-live="polite">
-                <div class="insights-drivers-controls">
-                  <div class="insights-drivers-control-label">Compare with</div>
-                  <div class="insights-drivers-compare" role="group" aria-label="Spending comparison">
-                    <button type="button" class="active" data-drivers-compare="previous" aria-pressed="true">Previous Month</button>
-                    <button type="button" data-drivers-compare="average" aria-pressed="false">3-Month Average</button>
-                  </div>
-                </div>
-                <div class="insights-drivers-period-label" id="insightsDriversDetailPeriod">Average based on prior 3 months</div>
-                <div class="insights-drivers-groups" id="insightsDriversGroups">
+          <div class="insights-drivers-detail-divider" aria-hidden="true"></div>
+          <div class="insights-drivers-groups" id="insightsDriversGroups">
                   <div class="insights-drivers-state">Loading spending drivers...</div>
                 </div>
-              </div>
-              <p class="insights-breakdown-swipe-hint">Swipe right to return to Breakdown</p>
-            </div>
-          </div>
         </div>
       </section>
-
       <div class="insights-section-heading insights-item-section-heading">
         <div class="insights-section-heading-copy">
           <h2 id="insightsItemComparisonTitle">Monthly Item Comparison</h2>
@@ -6538,33 +6533,7 @@ let insightsDriversCompare = 'previous';
 let insightsDriversEntries = [];
 let insightsDriversRequestId = 0;
 let insightsDriversExpanded = { increased: false, decreased: false };
-let insightsBreakdownPageIndex = 0;
-
-function setInsightsBreakdownPage(page, smooth = true) {
-  const swipe = document.getElementById('insightsExpenseBreakdownSwipe');
-  if (!swipe) return;
-  insightsBreakdownPageIndex = Math.max(0, Math.min(1, Number(page) || 0));
-  swipe.scrollTo({ left: insightsBreakdownPageIndex * swipe.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
-}
-
-function initializeInsightsExpenseBreakdownPages() {
-  const swipe = document.getElementById('insightsExpenseBreakdownSwipe');
-  const tabs = document.querySelectorAll('[data-breakdown-page].insights-summary-page-tab');
-  if (!swipe) return;
-  let frame = 0;
-  swipe.addEventListener('scroll', () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      insightsBreakdownPageIndex = Math.max(0, Math.min(1, Math.round(swipe.scrollLeft / Math.max(1, swipe.clientWidth))));
-      tabs.forEach(tab => {
-        const active = Number(tab.dataset.breakdownPage) === insightsBreakdownPageIndex;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    });
-  }, { passive: true });
-  tabs.forEach(tab => tab.addEventListener('click', () => setInsightsBreakdownPage(Number(tab.dataset.breakdownPage))));
+function initializeInsightsSpendingDriversControls() {
   document.querySelectorAll('[data-drivers-compare]').forEach(button => {
     button.addEventListener('click', () => {
       const next = button.dataset.driversCompare;
@@ -6859,8 +6828,6 @@ function renderInsightsSpendingDrivers(state = 'ready') {
   const card = document.getElementById('insightsSpendingDriversCard');
   if (!card) return;
   const groups = document.getElementById('insightsDriversGroups');
-  const periodLabel = document.getElementById('insightsDriversDetailPeriod');
-  if (periodLabel) periodLabel.textContent = formatInsightsDriversPeriodLabel();
   card.classList.toggle('is-loading', state === 'loading');
   if (state !== 'ready') {
     renderInsightsDriversOverview(state);
@@ -11661,7 +11628,6 @@ function showPage(page) {
   entriesNav.setAttribute('aria-current', isEntries ? 'page' : 'false');
   insightsNav.setAttribute('aria-current', isInsights ? 'page' : 'false');
   if (isInsights) {
-    setInsightsBreakdownPage(0, false);
     requestAnimationFrame(() => renderInsightsTrendPage());
   }
   window.scrollTo(0, 0);
@@ -11681,7 +11647,7 @@ function showPage(page) {
   lucide.createIcons();
   initializeInsightsItemComparison();
   initializeInsightsFinancialTrend();
-  initializeInsightsExpenseBreakdownPages();
+  initializeInsightsSpendingDriversControls();
   renderPeriod();
   fetchOverviewData();
   renderGreeting();

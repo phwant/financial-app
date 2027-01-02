@@ -3471,10 +3471,10 @@ body.modal-open{
 .insights-breakdown-page-nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 14px;transform:none}
 .insights-breakdown-page-nav .insights-summary-page-tab{min-height:43px;padding:0 10px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:rgba(255,255,255,.065);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 4px 12px rgba(0,0,0,.06);color:rgba(255,255,255,.62);font-size:11px;font-weight:700}
 .insights-breakdown-page-nav .insights-summary-page-tab.active{color:#D5FF9A;background:rgba(150,205,75,.24);border-color:rgba(190,235,125,.42);box-shadow:inset 0 0 0 1px rgba(190,235,125,.10),0 4px 12px rgba(0,0,0,.08)}
-.insights-breakdown-shell{min-width:0;padding:17px 0 12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 9px 26px rgba(0,0,0,.12)}
-.insights-breakdown-page{min-height:520px;padding:0 17px 8px;display:flex;flex-direction:column}
-.insights-breakdown-page[data-breakdown-page-panel="0"]>.insights-breakdown-swipe-hint{margin-top:auto;padding-top:22px}
-.insights-breakdown-page[data-breakdown-page-panel="1"]>.insights-drivers-card{flex:1;display:flex;flex-direction:column}
+.insights-breakdown-page{min-height:520px;padding:0 6px 8px;display:flex;flex-direction:column}
+.insights-breakdown-page-card{display:flex;flex:1;flex-direction:column;min-width:0;min-height:520px;padding:17px 11px 12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:25px;background:rgba(7,45,50,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 9px 26px rgba(0,0,0,.12)}
+.insights-breakdown-page[data-breakdown-page-panel="0"] .insights-breakdown-swipe-hint{margin-top:auto;padding-top:22px}
+.insights-breakdown-page[data-breakdown-page-panel="1"] .insights-drivers-card{flex:1;display:flex;flex-direction:column}
 .insights-breakdown-page[data-breakdown-page-panel="1"] .insights-drivers-groups{flex:0 0 auto}
 .insights-breakdown-page[data-breakdown-page-panel="1"] .insights-breakdown-swipe-hint{margin-top:auto;padding-top:22px}
 .insights-breakdown-page .insights-breakdown-card{gap:18px;padding:16px;border:1px solid rgba(255,255,255,.11);border-radius:19px;background:rgba(255,255,255,.035);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:none}
@@ -4333,9 +4333,9 @@ body.modal-open{
           <button type="button" class="insights-summary-page-tab active" data-breakdown-page="0" aria-pressed="true">Breakdown</button>
           <button type="button" class="insights-summary-page-tab" data-breakdown-page="1" aria-pressed="false">Spending Drivers</button>
         </div>
-        <div class="insights-breakdown-shell">
-          <div class="insights-summary-swipe insights-breakdown-swipe" id="insightsExpenseBreakdownSwipe">
+        <div class="insights-summary-swipe insights-breakdown-swipe" id="insightsExpenseBreakdownSwipe">
             <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="0">
+              <div class="insights-breakdown-page-card">
                       <div class="insights-breakdown-card" id="insightsExpenseBreakdownCard" aria-live="polite">
                         <div class="insights-breakdown-total">
                           <span class="insights-breakdown-total-label">Total Expenses</span>
@@ -4407,8 +4407,10 @@ body.modal-open{
                 <div class="insights-drivers-overview-state" id="insightsDriversOverviewState" hidden></div>
               </section>
               <p class="insights-breakdown-swipe-hint">Swipe left to explore Spending Drivers</p>
+              </div>
             </div>
             <div class="insights-summary-page insights-breakdown-page" data-breakdown-page-panel="1">
+              <div class="insights-breakdown-page-card">
               <div class="insights-drivers-card" id="insightsSpendingDriversCard" aria-live="polite">
                 <div class="insights-drivers-controls">
                   <div class="insights-drivers-control-label">Compare with</div>
@@ -4423,9 +4425,9 @@ body.modal-open{
                 </div>
               </div>
               <p class="insights-breakdown-swipe-hint">Swipe right to return to Breakdown</p>
+              </div>
             </div>
           </div>
-        </div>
       </section>
 
       <div class="insights-section-heading insights-item-section-heading">

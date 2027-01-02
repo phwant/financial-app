@@ -2643,6 +2643,117 @@ body.modal-open{
   width: 15px;
   height: 15px;
 }
+.entries-type-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.entries-type-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  margin: 7px 1px 1px;
+}
+.entries-type-heading h4 {
+  margin: 0;
+  color: rgba(255,255,255,.92);
+  font-size: 13px;
+  font-weight: 800;
+}
+.entries-completion-button {
+  min-height: 30px;
+  padding: 6px 11px;
+  border: 1px solid rgba(165,214,74,.28);
+  border-radius: 10px;
+  background: rgba(165,214,74,.10);
+  color: #C8F18B;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.entries-completion-button:active {
+  background: rgba(165,214,74,.19);
+}
+.entries-completion-button.is-income {
+  border-color: rgba(82,197,29,.48);
+  background: rgba(82,197,29,.18);
+  color: #A5F28A;
+}
+.entries-completion-button.is-income:active {
+  background: rgba(82,197,29,.28);
+}
+.entries-completion-button.is-expense {
+  border-color: rgba(222,62,82,.48);
+  background: rgba(222,62,82,.18);
+  color: #FF9CAB;
+}
+.entries-completion-button.is-expense:active {
+  background: rgba(222,62,82,.28);
+}
+.entries-completion-button.is-deduction {
+  border-color: rgba(235,143,28,.48);
+  background: rgba(235,143,28,.18);
+  color: #FFC078;
+}
+.entries-completion-button.is-deduction:active {
+  background: rgba(235,143,28,.28);
+}
+.entries-completion-button.is-income.is-completed {
+  border-color: rgba(82,197,29,.20);
+  background: rgba(82,197,29,.07);
+  color: rgba(165,242,138,.65);
+}
+.entries-completion-button.is-expense.is-completed {
+  border-color: rgba(222,62,82,.20);
+  background: rgba(222,62,82,.07);
+  color: rgba(255,156,171,.65);
+}
+.entries-completion-button.is-deduction.is-completed {
+  border-color: rgba(235,143,28,.20);
+  background: rgba(235,143,28,.07);
+  color: rgba(255,192,120,.65);
+}
+.entries-completion-button:disabled {
+  cursor: default;
+  opacity: .55;
+}
+.entries-completion-button.is-completed {
+  border-color: rgba(165,214,74,.14);
+  background: rgba(165,214,74,.055);
+  color: rgba(200,241,139,.65);
+}
+.entries-completion-copy {
+  color: rgba(255,255,255,.72);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.entries-completion-copy p {
+  margin: 0 0 12px;
+}
+.entries-completion-copy p + p {
+  color: rgba(255,255,255,.48);
+  font-size: 11px;
+}
+.entries-completion-panel .entry-actions {
+  display: flex;
+  gap: 10px;
+}
+.entries-completion-panel .entry-actions button {
+  flex: 1;
+}
+.entries-completion-panel .entry-secondary {
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 14px;
+  background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.82);
+  font: inherit;
+  font-weight: 750;
+}
 .entries-list {
   display: flex;
   flex-direction: column;
@@ -3671,6 +3782,9 @@ body.modal-open{
   color:rgba(255,255,255,.86);font-size:10px;font-weight:650;
   text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums
 }
+.insights-item-month-amount.is-status{
+  font-size:9px;letter-spacing:-.2px
+}
 .insights-item-card-empty{
   padding:24px 16px;text-align:center;color:rgba(255,255,255,.5);font-size:12px
 }
@@ -4522,6 +4636,25 @@ body.modal-open{
     </div>
   </div>
 </div>
+<div class="entry-modal" id="entriesCompletionModal" hidden>
+  <div class="entry-panel entries-completion-panel">
+    <div class="entry-handle"></div>
+    <div class="entry-header">
+      <h2>Complete monthly review</h2>
+      <button type="button" class="entry-close" id="entriesCompletionClose" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="entries-completion-copy">
+      <p id="entriesCompletionMessage"></p>
+      <p>This confirms that you have reviewed all entries for this type and month. You can’t undo this manually. Adding, editing, or deleting matching entries will reset the status.</p>
+    </div>
+    <div class="entry-actions">
+      <button type="button" class="entry-secondary" id="entriesCompletionCancel">Cancel</button>
+      <button type="button" class="entry-save" id="entriesCompletionConfirm">Confirm Complete</button>
+    </div>
+  </div>
+</div>
 <div class="entry-modal" id="entryModal" hidden>
   <div class="entry-panel">
     <div class="entry-handle"></div>
@@ -5118,6 +5251,88 @@ function showToast(message) {
     toast.classList.remove('show');
   }, 2200);
 }
+let insightsCompletionStatuses = new Map();
+function insightsCompletionKey(monthKey, financialType) {
+  return String(monthKey || '') + '|' + String(financialType || '').toLowerCase();
+}
+function isInsightsFutureMonth(monthKey) {
+  const value = String(monthKey || '');
+  const now = new Date();
+  const currentMonthKey = now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0');
+  return /^\d{4}-\d{2}$/.test(value) && value > currentMonthKey;
+}
+function getInsightsMonthStatusLabel(monthKey, isCompleted) {
+  if (isInsightsFutureMonth(monthKey)) return 'Upcoming';
+  return isCompleted ? '' : 'Not confirmed';
+}
+function getInsightsCompletionStatus(monthKey, financialType) {
+  return insightsCompletionStatuses.get(insightsCompletionKey(monthKey, financialType)) === true;
+}
+async function loadInsightsCompletionStatuses(startMonthKey, endMonthKey) {
+  const startDate = parseInsightsMonthKey(startMonthKey);
+  const endDate = parseInsightsMonthKey(endMonthKey);
+  if (!startDate || !endDate || startDate > endDate) {
+    console.warn('Invalid completion status month range:', startMonthKey, endMonthKey);
+    return false;
+  }
+  const firstMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+  const nextEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 1);
+  const startText = firstMonth.getFullYear() + '-' +
+    String(firstMonth.getMonth() + 1).padStart(2, '0') + '-01';
+  const endText = nextEnd.getFullYear() + '-' +
+    String(nextEnd.getMonth() + 1).padStart(2, '0') + '-01';
+  const monthKeys = [];
+  for (
+    let month = new Date(firstMonth);
+    month < nextEnd;
+    month = new Date(month.getFullYear(), month.getMonth() + 1, 1)
+  ) {
+    monthKeys.push(
+      month.getFullYear() + '-' +
+      String(month.getMonth() + 1).padStart(2, '0')
+    );
+  }
+  try {
+    const result = await supabaseClient
+      .from('financial_month_completion')
+      .select('entry_month, financial_type, is_completed')
+      .gte('entry_month', startText)
+      .lt('entry_month', endText);
+    if (result.error) throw result.error;
+    const next = new Map(insightsCompletionStatuses);
+    monthKeys.forEach(monthKey => {
+      ['income', 'expense', 'deduction'].forEach(financialType => {
+        next.delete(insightsCompletionKey(monthKey, financialType));
+      });
+    });
+    (result.data || []).forEach(row => {
+      const monthKey = String(row.entry_month || '').slice(0, 7);
+      next.set(
+        insightsCompletionKey(monthKey, row.financial_type),
+        row.is_completed === true
+      );
+    });
+    insightsCompletionStatuses = next;
+    return true;
+  } catch (error) {
+    // Completion metadata is optional for loading the app's financial data.
+    // Fail closed for this range: unknown completion states must never be
+    // treated as completed, but a metadata query failure must not block pages.
+    const next = new Map(insightsCompletionStatuses);
+    monthKeys.forEach(monthKey => {
+      ['income', 'expense', 'deduction'].forEach(financialType => {
+        next.set(insightsCompletionKey(monthKey, financialType), false);
+      });
+    });
+    insightsCompletionStatuses = next;
+    console.error('Load financial month completion status error:', error);
+    return false;
+  }
+}
+function getInsightsMonthCompletionKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
 let fetchRequestId = 0;
 let currentEntries = [];
 let previousEntries = [];
@@ -5223,6 +5438,9 @@ async function fetchOverviewData() {
         .lt('entry_date', formatDate(currentStart))
         .order('entry_date', { ascending: false })
     ]);
+    const selectedMonthKey = getInsightsMonthCompletionKey(currentStart);
+    const previousMonthKey = getInsightsMonthCompletionKey(previousStart);
+    await loadInsightsCompletionStatuses(previousMonthKey, selectedMonthKey);
     if (requestId !== fetchRequestId) return;
     if (currentResult.error) throw currentResult.error;
     if (previousResult.error) throw previousResult.error;
@@ -5268,7 +5486,7 @@ async function fetchOverviewData() {
     } catch (error) {
     if (requestId !== fetchRequestId) return;
     console.error('Supabase fetch error:', error);
-    showToast('Unable to load financial data');
+    showToast('Unable to load');
     renderHighlightsState('error');
     renderInsightsMonthlySummary('error');
     renderInsightsExpenseBreakdown('error');
@@ -5572,10 +5790,20 @@ function buildInsightsTrendMonths(entries, start, end) {
   const last = new Date(end.getFullYear(), end.getMonth(), 1);
   while (cursor <= last) {
     const key = getInsightsTrendMonthKey(cursor);
+    const totals = getInsightsTrendMonthlyTotals(byMonth.get(key) || []);
+    const incomeComplete = getInsightsCompletionStatus(key, 'Income');
+    const expenseComplete = getInsightsCompletionStatus(key, 'Expense');
+    const deductionComplete = getInsightsCompletionStatus(key, 'Deduction');
     months.push({
       key,
       date: new Date(cursor),
-      totals: getInsightsTrendMonthlyTotals(byMonth.get(key) || [])
+      totals: {
+        income: incomeComplete ? totals.income : null,
+        expense: expenseComplete ? totals.expense : null,
+        deduction: deductionComplete ? totals.deduction : null,
+        balance: incomeComplete && expenseComplete ? totals.balance : null,
+        savingsRate: incomeComplete && expenseComplete ? totals.savingsRate : null
+      }
     });
     cursor.setMonth(cursor.getMonth() + 1);
   }
@@ -5812,7 +6040,7 @@ function renderInsightsTrendStats(chartMonths) {
         ? 'No months available'
         : noSavingsRateMonths
           ? 'No income to calculate savings rate'
-          : 'No valid monthly values available')
+          : 'No valid data')
     : metric === 'savingsRate'
       ? 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's') + ' with income'
       : 'Average · ' + values.length + ' month' + (values.length === 1 ? '' : 's');
@@ -5826,16 +6054,20 @@ function renderInsightsTrendStats(chartMonths) {
         ? 'No months available'
         : noSavingsRateMonths
           ? 'No income to calculate savings rate'
-          : 'No valid monthly values available');
+          : 'No valid data');
   const direction = document.getElementById('insightsTrendDirection');
   const title = document.getElementById('insightsTrendDirectionTitle');
   const caption = document.getElementById('insightsTrendDirectionCaption');
   const valueElement = document.getElementById('insightsTrendDirectionValue');
   direction.classList.remove('is-income', 'is-expense', 'is-deduction', 'is-accent', 'is-neutral');
-  const trendMonths = chartMonths.slice(-6);
+  const completedTrendMonths = chartMonths.filter(month => {
+    const value = getInsightsTrendMetricValue(month, metric);
+    return value !== null && Number.isFinite(Number(value));
+  });
+  const trendMonths = completedTrendMonths.slice(-6);
   if (trendMonths.length < 6) {
     title.textContent = 'Not enough data';
-    caption.textContent = '6 months are needed for comparison';
+    caption.textContent = '6 completed months are needed for comparison';
     valueElement.textContent = 'N/A';
     direction.classList.add('is-neutral');
     return;
@@ -5871,9 +6103,7 @@ function renderInsightsTrendStats(chartMonths) {
       ((difference / Math.abs(previousAverage)) * 100).toFixed(1) + '%';
   }
   title.textContent = isFlat ? 'Stable' : difference > 0 ? 'Increasing' : 'Decreasing';
-  const range = trendMonths[0].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) +
-    ' – ' + trendMonths[5].date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  caption.textContent = range;
+  caption.textContent = 'Latest 3 vs previous 3 completed months';
   valueElement.textContent = changeText;
   const metricColorClass = {
     income: 'is-income',
@@ -5931,6 +6161,7 @@ async function loadInsightsFinancialTrend() {
       allEntries.push(...(result.data || []));
       if (!result.data || result.data.length < pageSize) break;
     }
+    await loadInsightsCompletionStatuses(getInsightsTrendMonthKey(start), getInsightsTrendMonthKey(end));
     if (
       requestId !== insightsTrendRequestId ||
       requestedMonth !== getInsightsTrendMonthKey(selected)
@@ -6098,30 +6329,33 @@ function renderInsightsMonthlySummary(state = 'ready') {
   card.classList.remove('is-loading', 'is-error');
   const current = getInsightsMonthlyTotals(currentEntries);
   const previous = getInsightsMonthlyTotals(previousEntries);
+  const currentMonthKey = getInsightsMonthCompletionKey(selected);
+  const previousDate = new Date(selected.getFullYear(), selected.getMonth() - 1, 1);
+  const previousMonthKey = getInsightsMonthCompletionKey(previousDate);
   const currentHas = {
-    income: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'income'),
-    expense: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'expense'),
-    deduction: currentEntries.some(item => String(item.financial_type || '').toLowerCase() === 'deduction'),
-    balance: currentEntries.length > 0,
-    savingsRate: current.income > 0
+    income: getInsightsCompletionStatus(currentMonthKey, 'Income'),
+    expense: getInsightsCompletionStatus(currentMonthKey, 'Expense'),
+    deduction: getInsightsCompletionStatus(currentMonthKey, 'Deduction'),
+    balance: getInsightsCompletionStatus(currentMonthKey, 'Income') && getInsightsCompletionStatus(currentMonthKey, 'Expense'),
+    savingsRate: getInsightsCompletionStatus(currentMonthKey, 'Income') && getInsightsCompletionStatus(currentMonthKey, 'Expense') && current.income > 0
   };
   const previousHas = {
-    income: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'income'),
-    expense: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'expense'),
-    deduction: previousEntries.some(item => String(item.financial_type || '').toLowerCase() === 'deduction'),
-    balance: previousEntries.length > 0,
-    savingsRate: previous.income > 0
+    income: getInsightsCompletionStatus(previousMonthKey, 'Income'),
+    expense: getInsightsCompletionStatus(previousMonthKey, 'Expense'),
+    deduction: getInsightsCompletionStatus(previousMonthKey, 'Deduction'),
+    balance: getInsightsCompletionStatus(previousMonthKey, 'Income') && getInsightsCompletionStatus(previousMonthKey, 'Expense'),
+    savingsRate: getInsightsCompletionStatus(previousMonthKey, 'Income') && getInsightsCompletionStatus(previousMonthKey, 'Expense') && previous.income > 0
   };
   const now = new Date();
   const selectedMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
   const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const isFuture = selectedMonth > currentMonth;
-  document.getElementById(ids.income).textContent = formatInsightsBaht(current.income);
-  document.getElementById(ids.expense).textContent = formatInsightsBaht(current.expense);
-  document.getElementById(ids.deduction).textContent = formatInsightsBaht(current.deduction);
-  document.getElementById(ids.balance).textContent = formatInsightsBaht(current.balance);
+  document.getElementById(ids.income).textContent = currentHas.income ? formatInsightsBaht(current.income) : 'N/A';
+  document.getElementById(ids.expense).textContent = currentHas.expense ? formatInsightsBaht(current.expense) : 'N/A';
+  document.getElementById(ids.deduction).textContent = currentHas.deduction ? formatInsightsBaht(current.deduction) : 'N/A';
+  document.getElementById(ids.balance).textContent = currentHas.balance ? formatInsightsBaht(current.balance) : 'N/A';
   document.getElementById(ids.savingsRate).textContent =
-    current.savingsRate === null ? 'N/A' : current.savingsRate.toFixed(1) + '%';
+    !currentHas.balance || current.savingsRate === null ? 'N/A' : current.savingsRate.toFixed(1) + '%';
   renderInsightsMonthlyComparison(comparisonIds.income, current.income, previous.income, {
     currentHasData: currentHas.income, previousHasData: previousHas.income, isFuture, kind: 'income'
   });
@@ -6179,11 +6413,11 @@ function renderInsightsBreakdownComparison(elementId, currentValue, previousValu
     return;
   }
   if (!options.currentHasData) {
-    element.textContent = 'No Data';
+    element.textContent = 'Not confirmed';
     return;
   }
   if (!options.previousHasData) {
-    element.textContent = 'No Previous Month Data';
+    element.textContent = 'Not confirmed';
     return;
   }
   if (previousValue === 0) {
@@ -6255,27 +6489,35 @@ function renderInsightsExpenseBreakdown(state = 'ready') {
   );
   const currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const isFuture = selectedMonth > currentMonth;
-  const currentHasData = current.total > 0;
-  const previousHasData = previous.total > 0;
+  const currentMonthKey = getInsightsMonthCompletionKey(selected);
+  const previousMonthKey = getInsightsMonthCompletionKey(new Date(selected.getFullYear(), selected.getMonth() - 1, 1));
+  const currentHasData = getInsightsCompletionStatus(currentMonthKey, 'Expense');
+  const previousHasData = getInsightsCompletionStatus(previousMonthKey, 'Expense');
+  const currentStatusLabel = getInsightsMonthStatusLabel(
+    currentMonthKey,
+    currentHasData
+  );
   document.getElementById(valueIds.total).textContent =
-    formatInsightsBaht(current.total);
+    currentHasData ? formatInsightsBaht(current.total) : 'N/A';
   [
     ['fixed', 'Fixed'],
     ['variable', 'Variable'],
     ['other', 'Other']
   ].forEach(([key, label]) => {
     const amount = current[key];
-    const share = current.total > 0
+    const share = currentHasData && current.total > 0
       ? (amount / current.total) * 100
       : 0;
     document.getElementById(valueIds[key]).textContent =
-      formatInsightsBaht(amount);
+      currentHasData ? formatInsightsBaht(amount) : 'N/A';
     document.getElementById(
       'insightsBreakdown' + label + 'Bar'
     ).style.width = Math.min(100, Math.max(0, share)) + '%';
     document.getElementById(
       'insightsBreakdown' + label + 'Share'
-    ).textContent = share.toFixed(1) + '%';
+    ).textContent = currentHasData
+      ? (current.total === 0 ? 'No expenses' : share.toFixed(1) + '%')
+      : currentStatusLabel;
     renderInsightsBreakdownComparison(
       comparisonIds[key],
       amount,
@@ -6382,6 +6624,7 @@ async function loadInsightsSpendingDrivers() {
       entries.push(...(result.data || []));
       if (!result.data || result.data.length < pageSize) break;
     }
+    await loadInsightsCompletionStatuses(insightsDriversMonthKey(start), selectedKey);
     if (requestId !== insightsDriversRequestId || selectedKey !== insightsDriversMonthKey(selected)) return;
     insightsDriversEntries = entries;
     renderInsightsSpendingDrivers();
@@ -6400,8 +6643,9 @@ function buildInsightsSpendingDriversData() {
   const grouped = new Map();
   const totals = new Map();
   const getTotal = key => totals.get(key) || 0;
-  const hasCurrentMonthEntries = insightsDriversEntries.some(
-    entry => String(entry.entry_date || '').slice(0, 7) === selectedKey
+  const hasCurrentMonthEntries = getInsightsCompletionStatus(selectedKey, 'Expense');
+  const comparisonComplete = comparison.months.every(key =>
+    getInsightsCompletionStatus(key, 'Expense')
   );
   insightsDriversEntries.forEach(entry => {
     const monthKey = String(entry.entry_date || '').slice(0, 7);
@@ -6424,10 +6668,19 @@ function buildInsightsSpendingDriversData() {
     }
   });
   const baselineDivisor = insightsDriversCompare === 'average' ? 3 : 1;
-  const historyAvailable = !comparison.unavailable;
+  const historyAvailable = !comparison.unavailable && comparisonComplete;
   const baselineTotal = comparison.months.reduce((sum, key) => sum + getTotal(key), 0) / baselineDivisor;
   const currentTotal = getTotal(selectedKey);
   const available = historyAvailable && hasCurrentMonthEntries;
+  const currentStatusLabel = getInsightsMonthStatusLabel(selectedKey, hasCurrentMonthEntries);
+  const incompleteComparisonMonths = comparison.months.filter(key =>
+    !getInsightsCompletionStatus(key, 'Expense')
+  );
+  const comparisonStatusLabel = comparison.unavailable
+    ? 'N/A'
+    : incompleteComparisonMonths.some(isInsightsFutureMonth)
+      ? 'Upcoming'
+      : incompleteComparisonMonths.length ? 'Not confirmed' : '';
   const items = Array.from(grouped.values()).map(item => {
     const current = item.monthly.get(selectedKey) || 0;
     const baseline = comparison.months.reduce((sum, key) => sum + (item.monthly.get(key) || 0), 0) / baselineDivisor;
@@ -6447,6 +6700,7 @@ function buildInsightsSpendingDriversData() {
   return {
     currentTotal, baselineTotal, difference: available ? currentTotal - baselineTotal : null,
     available, historyAvailable, hasCurrentMonthEntries,
+    currentStatusLabel, comparisonStatusLabel,
     baselineLabel: comparison.label, increased, decreased,
     isCurrentMonth: selectedKey === insightsDriversMonthKey(new Date())
   };
@@ -6575,21 +6829,22 @@ function renderInsightsDriversOverview(state, data = null) {
   }
   current.textContent = data.hasCurrentMonthEntries
     ? formatInsightsBaht(data.currentTotal)
-    : 'N/A';
+    : data.currentStatusLabel;
   baseline.textContent = data.historyAvailable
     ? formatInsightsBaht(data.baselineTotal)
-    : 'N/A';
+    : data.comparisonStatusLabel;
   if (!data.hasCurrentMonthEntries) {
-    change.textContent = 'N/A';
-    stateMessage.textContent = 'No entries recorded for this month.';
+    change.textContent = data.currentStatusLabel;
+    stateMessage.textContent = data.currentStatusLabel;
     stateMessage.hidden = false;
     return;
   }
   if (!data.historyAvailable) {
-    change.textContent = 'N/A';
-    stateMessage.textContent = insightsDriversCompare === 'previous'
-      ? 'Previous month data unavailable.'
-      : 'Requires 3 full prior months.';
+    change.textContent = data.comparisonStatusLabel || 'N/A';
+    stateMessage.textContent = data.comparisonStatusLabel ||
+      (insightsDriversCompare === 'previous'
+        ? 'Previous month comparison unavailable.'
+        : 'Requires 3 completed prior months.');
     stateMessage.hidden = false;
     return;
   }
@@ -6627,8 +6882,8 @@ function renderInsightsSpendingDrivers(state = 'ready') {
     const messageText = document.createElement('span');
     messageText.className = 'insights-drivers-unavailable-text';
     messageText.textContent = !data.hasCurrentMonthEntries
-      ? 'No entries recorded for this month.'
-      : 'A comparison will be available when the required history exists.';
+      ? data.currentStatusLabel
+      : data.comparisonStatusLabel || 'A comparison will be available when the required history exists.';
     message.append(messageIcon, messageText);
     groups.appendChild(message);
     lucide.createIcons();
@@ -6856,7 +7111,18 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
   if (!groupedItems.length) {
     content.dataset.loaded = 'true';
     content.className = 'insights-item-table-empty';
-    content.textContent = 'No ' + insightsItemType + ' entries found in this period.';
+    const allMonthsCompleted = monthsInRange.length > 0 &&
+      monthsInRange.every(month =>
+        getInsightsCompletionStatus(formatInsightsMonthKey(month), insightsItemType)
+      );
+    const hasStartedMonth = monthsInRange.some(month =>
+      !isInsightsFutureMonth(formatInsightsMonthKey(month))
+    );
+    content.textContent = insightsItemType === 'Expense' && allMonthsCompleted
+      ? 'No expenses'
+      : !hasStartedMonth
+        ? 'Upcoming'
+        : 'Not confirmed';
     const navigator = document.getElementById('insightsItemNavigator');
     if (navigator) navigator.hidden = true;
     return;
@@ -6893,9 +7159,15 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     const total = document.createElement('div');
     total.className = 'insights-item-card-total';
     const totalValue = document.createElement('strong');
-    totalValue.textContent = formatInsightsBaht(item.periodTotal);
+    const hasUnconfirmedMonth = monthsInRange.some(month =>
+      !isInsightsFutureMonth(formatInsightsMonthKey(month)) &&
+      !getInsightsCompletionStatus(formatInsightsMonthKey(month), insightsItemType)
+    );
+    totalValue.textContent = item.completedMonthCount > 0
+      ? formatInsightsBaht(item.periodTotal)
+      : hasUnconfirmedMonth ? 'Not confirmed' : 'Upcoming';
     const totalCaption = document.createElement('span');
-    totalCaption.textContent = orderedMonths.length + '-month period total';
+    totalCaption.textContent = item.completedMonthCount + ' completed month' + (item.completedMonthCount === 1 ? '' : 's') + ' total';
     total.append(totalValue, totalCaption);
 
     const headingCopy = document.createElement('div');
@@ -6912,11 +7184,14 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     monthList.className = 'insights-item-months';
     const maxMonthlyAmount = Math.max(
       0,
-      ...orderedMonths.map(month => item.monthlyTotals.get(formatInsightsMonthKey(month)) || 0)
+      ...orderedMonths
+        .filter(month => getInsightsCompletionStatus(formatInsightsMonthKey(month), insightsItemType))
+        .map(month => item.monthlyTotals.get(formatInsightsMonthKey(month)) || 0)
     );
 
     orderedMonths.forEach(month => {
       const monthKey = formatInsightsMonthKey(month);
+      const monthComplete = getInsightsCompletionStatus(monthKey, insightsItemType);
       const amount = item.monthlyTotals.get(monthKey) || 0;
       const row = document.createElement('div');
       row.className = 'insights-item-month-row';
@@ -6930,15 +7205,27 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
       track.setAttribute('aria-hidden', 'true');
       const fill = document.createElement('div');
       fill.className = 'insights-item-month-fill';
-      fill.style.width = maxMonthlyAmount > 0
+      fill.style.width = monthComplete && maxMonthlyAmount > 0
         ? ((amount / maxMonthlyAmount) * 100) + '%'
         : '0%';
       track.appendChild(fill);
 
       const amountLabel = document.createElement('span');
       amountLabel.className = 'insights-item-month-amount';
-      amountLabel.textContent = formatInsightsBaht(amount);
-      amountLabel.title = formatInsightsBaht(amount);
+      const monthStatusLabel = getInsightsMonthStatusLabel(
+        monthKey,
+        monthComplete
+      );
+      const isExpenseFreeMonth = insightsItemType === 'Expense' &&
+        monthComplete &&
+        (item.monthTotalsByMonth.get(monthKey) || 0) === 0;
+      const monthValueLabel = monthStatusLabel ||
+        (isExpenseFreeMonth ? 'No expenses' : formatInsightsBaht(amount));
+      amountLabel.textContent = monthValueLabel;
+      amountLabel.title = monthValueLabel;
+      if (monthStatusLabel || isExpenseFreeMonth) {
+        amountLabel.classList.add('is-status');
+      }
 
       row.append(monthLabel, track, amountLabel);
       monthList.appendChild(row);
@@ -6947,7 +7234,9 @@ function renderInsightsItemComparison(monthsInRange, groupedItems, state = 'read
     card.appendChild(monthList);
 
     const highestMonth = orderedMonths.reduce((highest, month) => {
-      const amount = item.monthlyTotals.get(formatInsightsMonthKey(month)) || 0;
+      const monthKey = formatInsightsMonthKey(month);
+      if (!getInsightsCompletionStatus(monthKey, insightsItemType)) return highest;
+      const amount = item.monthlyTotals.get(monthKey) || 0;
       return !highest || amount > highest.amount
         ? { month, amount }
         : highest;
@@ -7008,14 +7297,21 @@ async function loadInsightsItemComparison() {
       allEntries.push(...(result.data || []));
       if (!result.data || result.data.length < pageSize) break;
     }
+    await loadInsightsCompletionStatuses(insightsItemPeriod.start, insightsItemPeriod.end);
     if (requestId !== insightsItemRequestId) return;
     const identityById = new Map(
       entryItemIdentityRecords.map(identity => [String(identity.id), identity])
     );
     const grouped = new Map();
+    const monthTotalsByMonth = new Map();
     allEntries.forEach(entry => {
       const amount = Number(entry.amount) || 0;
       if (amount <= 0) return;
+      const monthKey = String(entry.entry_date || '').slice(0, 7);
+      monthTotalsByMonth.set(
+        monthKey,
+        (monthTotalsByMonth.get(monthKey) || 0) + amount
+      );
       const identity = identityById.get(String(entry.item_identity_id || ''));
       const key = identity
         ? 'identity:' + identity.id
@@ -7030,11 +7326,26 @@ async function loadInsightsItemComparison() {
         });
       }
       const item = grouped.get(key);
-      const monthKey = String(entry.entry_date || '').slice(0, 7);
       item.monthlyTotals.set(monthKey, (item.monthlyTotals.get(monthKey) || 0) + amount);
       item.periodTotal += amount;
     });
-    const groupedItems = Array.from(grouped.values()).sort((a, b) =>
+    const periodMonths = getInsightsMonthRange(startDate, endDate);
+    const groupedItems = Array.from(grouped.values()).map(item => {
+      let completedTotal = 0;
+      let completedMonthCount = 0;
+      periodMonths.forEach(month => {
+        const monthKey = formatInsightsMonthKey(month);
+        if (!getInsightsCompletionStatus(monthKey, insightsItemType)) return;
+        completedTotal += item.monthlyTotals.get(monthKey) || 0;
+        completedMonthCount += 1;
+      });
+      return {
+        ...item,
+        periodTotal: completedTotal,
+        completedMonthCount,
+        monthTotalsByMonth
+      };
+    }).sort((a, b) =>
       b.periodTotal - a.periodTotal || a.name.localeCompare(b.name, 'th', { sensitivity: 'base' })
     );
     renderInsightsItemComparison(
@@ -7553,14 +7864,28 @@ function renderEntries(entries) {
   });
   updateEntriesBulkUI(visibleEntries);
   list.replaceChildren();
-  if (visibleEntries.length === 0) {
+  const isAllView = activeEntriesCategory === 'all';
+  const hasEntryFilters = Boolean(
+    query ||
+    filters.minAmount !== '' ||
+    filters.maxAmount !== '' ||
+    filters.expenseType !== 'all'
+  );
+  const monthKey = getMonthKey(selected);
+  const monthIsFuture = monthKey > getMonthKey(new Date());
+  const showCompletionGroups =
+    !hasEntryFilters &&
+    !entriesSelectionMode &&
+    (
+      isAllView ||
+      ['income', 'expense', 'deduction'].includes(activeEntriesCategory)
+    );
+  if (visibleEntries.length === 0 && !showCompletionGroups) {
     list.hidden = true;
     empty.hidden = false;
     const emptyIcon = document.getElementById('entriesEmptyIcon');
     const emptyTitle = document.getElementById('entriesEmptyTitle');
-    const emptyDescription = document.getElementById(
-      'entriesEmptyDescription'
-    );
+    const emptyDescription = document.getElementById('entriesEmptyDescription');
     if (entries.length === 0) {
       emptyIcon.setAttribute('data-lucide', 'receipt-text');
       emptyTitle.textContent = 'No Entries Yet';
@@ -7575,29 +7900,62 @@ function renderEntries(entries) {
     lucide.createIcons();
     return;
   }
-  visibleEntries.forEach(item => {
+  const typeGroups = [
+    { key: 'income', label: 'Income', entries: filteredGrouped.income },
+    { key: 'expense', label: 'Expense', entries: filteredGrouped.expense },
+    { key: 'deduction', label: 'Deduction', entries: filteredGrouped.deduction }
+  ];
+  const completionGroups = isAllView
+    ? typeGroups
+    : typeGroups.filter(group => group.key === activeEntriesCategory);
+  const entriesToRender = showCompletionGroups
+    ? completionGroups.flatMap(group => group.entries)
+    : visibleEntries;
+  let activeRenderedGroup = '';
+  let currentGroupContainer = null;
+  function appendCompletionHeading(group) {
+    const section = document.createElement('section');
+    section.className = 'entries-type-section';
+    section.dataset.financialType = group.label;
+    const heading = document.createElement('div');
+    heading.className = 'entries-type-heading';
+    const title = document.createElement('h4');
+    title.textContent = group.label;
+    const completed = getInsightsCompletionStatus(monthKey, group.label);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'entries-completion-button' +
+      (!isAllView ? ' is-' + group.key : '') +
+      (completed ? ' is-completed' : '');
+    button.dataset.completeType = group.label;
+    button.textContent = completed ? 'Completed' : 'Complete';
+    button.disabled = completed || monthIsFuture;
+    heading.append(title, button);
+    section.appendChild(heading);
+    list.appendChild(section);
+    return section;
+  }
+  entriesToRender.forEach(item => {
+    const itemType = String(item.financial_type || '').toLowerCase();
+    if (showCompletionGroups && itemType !== activeRenderedGroup) {
+      const group = typeGroups.find(candidate => candidate.key === itemType);
+      currentGroupContainer = appendCompletionHeading(group);
+      activeRenderedGroup = itemType;
+    }
     const type = String(item.financial_type || '').toLowerCase();
     const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
     const note = String(item.note || '').trim();
     const isOther = item.title === 'อื่นๆ' && note;
     const card = document.createElement('div');
-    const isSelected = selectedEntryIds.has(
-      String(item.id)
-    );
+    const isSelected = selectedEntryIds.has(String(item.id));
     card.className =
       `highlight-card${entriesSelectionMode ? ' is-selectable' : ''}` +
       `${isSelected ? ' is-selected' : ''}`;
     card.dataset.entryId = String(item.id);
-    card.setAttribute(
-      'role',
-      entriesSelectionMode ? 'checkbox' : 'button'
-    );
+    card.setAttribute('role', entriesSelectionMode ? 'checkbox' : 'button');
     card.setAttribute('tabindex', '0');
     if (entriesSelectionMode) {
-      card.setAttribute(
-        'aria-checked',
-        String(isSelected)
-      );
+      card.setAttribute('aria-checked', String(isSelected));
     }
     const selectionIndicator = document.createElement('span');
     selectionIndicator.className = 'entry-select-indicator';
@@ -7630,8 +7988,18 @@ function renderEntries(entries) {
     } else {
       card.append(icon, info, amount);
     }
-    list.appendChild(card);
+    (showCompletionGroups ? currentGroupContainer : list).appendChild(card);
   });
+  if (showCompletionGroups) {
+    completionGroups.forEach(group => {
+      if (!group.entries.length) appendCompletionHeading(group);
+    });
+    const sections = Array.from(list.querySelectorAll('.entries-type-section'));
+    const order = new Map(completionGroups.map((group, index) => [group.label, index]));
+    sections.sort((a, b) =>
+      order.get(a.dataset.financialType) - order.get(b.dataset.financialType)
+    ).forEach(section => list.appendChild(section));
+  }
   empty.hidden = true;
   list.hidden = false;
   lucide.createIcons();
@@ -9522,6 +9890,85 @@ document.getElementById('addButton').addEventListener(
   'click',
   openEntryModal
 );
+const entriesCompletionModal =
+  document.getElementById('entriesCompletionModal');
+const entriesCompletionMessage =
+  document.getElementById('entriesCompletionMessage');
+const entriesCompletionConfirm =
+  document.getElementById('entriesCompletionConfirm');
+let pendingEntriesCompletionType = '';
+let entriesCompletionSaving = false;
+function closeEntriesCompletionModal() {
+  if (entriesCompletionSaving) return;
+  entriesCompletionModal.hidden = true;
+  document.documentElement.classList.remove('modal-open');
+  document.body.classList.remove('modal-open');
+  pendingEntriesCompletionType = '';
+}
+function openEntriesCompletionModal(financialType) {
+  if (!['Income', 'Expense', 'Deduction'].includes(financialType)) return;
+  const monthKey = getMonthKey(selected);
+  if (monthKey > getMonthKey(new Date())) {
+    showToast('Future months cannot be completed');
+    return;
+  }
+  if (getInsightsCompletionStatus(monthKey, financialType)) return;
+  pendingEntriesCompletionType = financialType;
+  entriesCompletionMessage.textContent =
+    `Confirm that you have reviewed all ${financialType} entries for ${months[selected.getMonth()]} ${selected.getFullYear()}.`;
+  entriesCompletionConfirm.disabled = false;
+  entriesCompletionConfirm.textContent = 'Confirm Complete';
+  document.documentElement.classList.add('modal-open');
+  document.body.classList.add('modal-open');
+  entriesCompletionModal.hidden = false;
+  lucide.createIcons();
+}
+async function saveEntriesCompletion() {
+  if (entriesCompletionSaving || !pendingEntriesCompletionType) return;
+  const financialType = pendingEntriesCompletionType;
+  const monthKey = getMonthKey(selected);
+  entriesCompletionSaving = true;
+  entriesCompletionConfirm.disabled = true;
+  entriesCompletionConfirm.textContent = 'Saving...';
+  try {
+    const { error } = await supabaseClient.rpc(
+      'set_financial_month_completion',
+      {
+        p_month_start: monthKey + '-01',
+        p_financial_type: financialType,
+        p_is_completed: true
+      }
+    );
+    if (error) throw error;
+    insightsCompletionStatuses.set(
+      insightsCompletionKey(monthKey, financialType),
+      true
+    );
+    entriesCompletionModal.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+    pendingEntriesCompletionType = '';
+    showToast(financialType + ' marked as completed');
+    await fetchOverviewData();
+  } catch (error) {
+    console.error('Complete financial month error:', error);
+    showToast(error?.message || 'Unable to complete month');
+  } finally {
+    entriesCompletionSaving = false;
+    entriesCompletionConfirm.disabled = false;
+    entriesCompletionConfirm.textContent = 'Confirm Complete';
+  }
+}
+document.getElementById('entriesCompletionClose')
+  .addEventListener('click', closeEntriesCompletionModal);
+document.getElementById('entriesCompletionCancel')
+  .addEventListener('click', closeEntriesCompletionModal);
+entriesCompletionConfirm.addEventListener('click', saveEntriesCompletion);
+entriesCompletionModal.addEventListener('click', event => {
+  if (event.target === entriesCompletionModal) {
+    closeEntriesCompletionModal();
+  }
+});
 const entriesList = document.getElementById('entriesList');
 const entryDeleteButton =
   document.getElementById('entryDeleteButton');
@@ -9612,6 +10059,15 @@ entriesSelectAll.addEventListener('change', () => {
   renderEntries(currentEntries);
 });
 entriesList.addEventListener('click', event => {
+  const completionButton = event.target.closest(
+    '.entries-completion-button[data-complete-type]'
+  );
+  if (completionButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    openEntriesCompletionModal(completionButton.dataset.completeType);
+    return;
+  }
   const card = event.target.closest(
     '.highlight-card[data-entry-id]'
   );

@@ -3467,6 +3467,9 @@ body.modal-open{
 }
 
 
+/* iOS Safari: keep Breakdown horizontal swipes native without momentum compositing. */
+#insightsExpenseBreakdownSwipe{-webkit-overflow-scrolling:auto;}
+
 /* Insights Spending Drivers */
 .insights-breakdown-page-nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 14px;transform:none}
 .insights-breakdown-page-nav .insights-summary-page-tab{min-height:43px;padding:0 10px;border:1px solid rgba(255,255,255,.14);border-radius:13px;background:rgba(255,255,255,.065);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 4px 12px rgba(0,0,0,.06);color:rgba(255,255,255,.62);font-size:11px;font-weight:700}

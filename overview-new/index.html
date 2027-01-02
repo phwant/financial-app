@@ -6547,6 +6547,23 @@ function setInsightsBreakdownPage(page, smooth = true) {
   swipe.scrollTo({ left: insightsBreakdownPageIndex * swipe.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
 }
 
+function restoreInsightsBreakdownSwipePosition(page) {
+  const swipe = document.getElementById('insightsExpenseBreakdownSwipe');
+  if (!swipe) return;
+  const targetPage = Math.max(0, Math.min(1, Number(page) || 0));
+  requestAnimationFrame(() => {
+    const previousSnap = swipe.style.scrollSnapType;
+    const previousBehavior = swipe.style.scrollBehavior;
+    swipe.style.scrollSnapType = 'none';
+    swipe.style.scrollBehavior = 'auto';
+    swipe.scrollLeft = targetPage * swipe.clientWidth;
+    requestAnimationFrame(() => {
+      swipe.style.scrollSnapType = previousSnap;
+      swipe.style.scrollBehavior = previousBehavior;
+    });
+  });
+}
+
 function initializeInsightsExpenseBreakdownPages() {
   const swipe = document.getElementById('insightsExpenseBreakdownSwipe');
   const tabs = document.querySelectorAll('[data-breakdown-page].insights-summary-page-tab');
@@ -6765,8 +6782,10 @@ function renderInsightsDriversGroup(container, title, type, items) {
     button.className = 'insights-drivers-view-all';
     button.textContent = expanded ? 'Show less' : 'View all ' + items.length + ' items';
     button.addEventListener('click', () => {
+      const activePage = insightsBreakdownPageIndex;
       insightsDriversExpanded[type] = !insightsDriversExpanded[type];
       renderInsightsSpendingDrivers();
+      restoreInsightsBreakdownSwipePosition(activePage);
     });
     group.appendChild(button);
   }
